@@ -17,71 +17,76 @@ function layoutMosaic(projects, width, height) {
         column.total += 1 / ratio;
     }
 
-    const widths = columns.map(({ items, total }, index) =>
-        (bounds.height * [.96, .9, 1, .94, .98, .92][index % 6] - gap * (items.length - 1)) / total);
-    const total = widths.reduce((sum, columnWidth) => sum + columnWidth, 0);
-    const scale = Math.min(1, (bounds.width - gap * (count - 1)) / total);
+    const weights = columns.map(column => 1 / column.total);
+    const sum = weights.reduce((total, value) => total + value, 0);
     const base = new Map();
-    let x = (width - total * scale - gap * (count - 1)) / 2;
+    let x = bounds.x;
     for (const [index, column] of columns.entries()) {
-        const cardWidth = widths[index] * scale;
-        const contentHeight = cardWidth * column.total + gap * (column.items.length - 1);
-        const offset = Math.max(0, bounds.height - contentHeight);
-        let y = bounds.y + offset * [.18, .7, .34, .82, .46][index % 5];
+        const cardWidth = bounds.width * weights[index] / sum;
+        let y = bounds.y;
         for (const { project, ratio } of column.items) {
-            const cardHeight = cardWidth / ratio;
+            const cardHeight = bounds.height / (column.total * ratio);
             base.set(project.id, { x, y, width: cardWidth, height: cardHeight });
-            y += cardHeight + gap;
+            y += cardHeight;
         }
-        x += cardWidth + gap;
+        x += cardWidth;
     }
-    return { base, bounds };
+    return { base, bounds, gap };
+}
+
+function inset(rect, gap) {
+    return {
+        x: rect.x + gap / 2, y: rect.y + gap / 2,
+        width: rect.width - gap, height: rect.height - gap,
+    };
 }
 
 function axisLens(start, size, nextStart, nextSize, min, max) {
     const end = start + size;
     const nextEnd = nextStart + nextSize;
     return value => {
+        if (value <= min + 1e-6) return min;
+        if (value >= max - 1e-6) return max;
         if (value < start) return min + (value - min) * (nextStart - min) / (start - min);
         if (value > end) return max - (max - value) * (max - nextEnd) / (max - end);
         return nextStart + (value - start) * nextSize / size;
     };
 }
 
-function focusMosaic({ base, bounds }, project) {
-    if (!project) return base;
+function focusStart(start, size, expanded, min, max, context) {
+    if (start - min < 1e-6) return min;
+    if (max - start - size < 1e-6) return max - expanded;
+    return clamp(start + (size - expanded) / 2,
+        min + (start - min) * context,
+        max - (max - start - size) * context - expanded);
+}
+
+function focusMosaic({ base, bounds, gap }, project) {
+    if (!project) return new Map([...base].map(([id, rect]) => [id, inset(rect, gap)]));
     const from = base.get(project.id);
     const ratio = project.width / project.height;
     const context = .55;
     const availableWidth = bounds.width - (bounds.width - from.width) * context;
     const availableHeight = bounds.height - (bounds.height - from.height) * context;
-    const height = Math.min(from.height * 1.67, bounds.height * .57, availableHeight, availableWidth / ratio);
-    const width = height * ratio;
+    const height = gap + Math.min((from.height - gap) * 1.67, bounds.height * .68 - gap,
+        availableHeight - gap, (availableWidth - gap) / ratio);
+    const width = (height - gap) * ratio + gap;
     const endX = bounds.x + bounds.width;
     const endY = bounds.y + bounds.height;
-    const x = clamp(from.x + (from.width - width) / 2,
-        bounds.x + (from.x - bounds.x) * context,
-        endX - (endX - from.x - from.width) * context - width);
-    const y = clamp(from.y + (from.height - height) / 2,
-        bounds.y + (from.y - bounds.y) * context,
-        endY - (endY - from.y - from.height) * context - height);
+    const x = focusStart(from.x, from.width, width, bounds.x, endX, context);
+    const y = focusStart(from.y, from.height, height, bounds.y, endY, context);
     const mapX = axisLens(from.x, from.width, x, width, bounds.x, endX);
     const mapY = axisLens(from.y, from.height, y, height, bounds.y, endY);
 
-    // Monotonic axes keep each frame inside its own space while the focus expands.
+    // Remap shared edges before applying the gutter, so every pixel of the mosaic has a parent tile.
     return new Map([...base].map(([id, rect]) => {
-        if (id === project.id) return [id, { x, y, width, height }];
         const left = mapX(rect.x);
         const top = mapY(rect.y);
-        const spanX = mapX(rect.x + rect.width) - left;
-        const spanY = mapY(rect.y + rect.height) - top;
-        const scale = Math.min(spanX / rect.width, spanY / rect.height, .98);
-        return [id, {
-            x: left + (spanX - rect.width * scale) / 2,
-            y: top + (spanY - rect.height * scale) / 2,
-            width: rect.width * scale,
-            height: rect.height * scale,
-        }];
+        return [id, inset({
+            x: left, y: top,
+            width: mapX(rect.x + rect.width) - left,
+            height: mapY(rect.y + rect.height) - top,
+        }, gap)];
     }));
 }
 
@@ -132,7 +137,10 @@ export function createWall(stage, plane, projects, reducedMotion) {
     return {
         focus: apply,
         rect(id) { return positions?.get(id); },
-        rest(id) { return mosaic?.base.get(id); },
+        rest(id) {
+            const rect = mosaic?.base.get(id);
+            return rect && inset(rect, mosaic.gap);
+        },
         destroy() {
             resize.disconnect();
             for (const animation of animations.values()) animation.cancel();

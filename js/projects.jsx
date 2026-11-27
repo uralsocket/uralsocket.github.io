@@ -58,31 +58,22 @@ function ProjectCard({ project, language, onSelect, onKeyDown, onFocus }) {
     );
 }
 
-function launchAnimation(projection, rectangle, reverse) {
-    if (lessMotion.matches || !rectangle) return;
-    const full = projection.getBoundingClientRect();
-    if (!full.width || !full.height) return;
-    const small = {
-        transform: `translate3d(${rectangle.left - full.left}px,${rectangle.top - full.top}px,0) scale(${rectangle.width / full.width},${rectangle.height / full.height})`,
-    };
-    const large = { transform: 'none' };
-    return projection.animate(reverse ? [large, small] : [small, large], {
-        duration: reverse ? 240 : 390,
-        easing: 'cubic-bezier(.18,.78,.24,1)',
-        fill: reverse ? 'forwards' : 'none',
-    });
+function frameTransform(frame, projection) {
+    return `translate3d(${frame.left - projection.left}px,${frame.top - projection.top}px,0) scale(${frame.width / projection.width},${frame.height / projection.height})`;
 }
 
 function ProjectGallery() {
     const [language, setLanguage] = useState(languageOfPage);
     const [playing, setPlaying] = useState(null);
+    const [phase, setPhase] = useState(null);
     const [error, setError] = useState(false);
     const [muted, setMuted] = useState(false);
     const view = useRef(null);
     const plane = useRef(null);
     const wall = useRef(null);
-    const player = useRef(null);
     const projection = useRef(null);
+    const curtain = useRef(null);
+    const transport = useRef(null);
     const pause = useRef(null);
     const video = useRef(null);
     const slider = useRef(null);
@@ -235,6 +226,30 @@ function ProjectGallery() {
         if (!pointerFrame.current) pointerFrame.current = requestAnimationFrame(previewAtPointer);
     }
 
+    function animatePlayback(session, closing = false) {
+        if (lessMotion.matches) return null;
+        const media = projection.current;
+        const previous = closing ? getComputedStyle(media).transform : 'none';
+        const backdrop = closing ? getComputedStyle(curtain.current).opacity : 0;
+        const controls = closing ? getComputedStyle(transport.current).opacity : 0;
+        session.animations?.forEach(animation => animation.cancel());
+        const full = media.getBoundingClientRect();
+        const frame = session.node.querySelector('.project-surface').getBoundingClientRect();
+        if (!frame.width || !frame.height || !full.width || !full.height) return null;
+
+        const folded = { transform: frameTransform(frame, full), borderRadius: '8px' };
+        const expanded = { transform: 'none', borderRadius: '0' };
+        const options = { duration: closing ? 340 : 460, easing: 'cubic-bezier(.2,.76,.25,1)', fill: 'both' };
+        session.animations = [
+            media.animate(closing ? [{ transform: previous, borderRadius: '0' }, folded] : [folded, expanded], options),
+            curtain.current.animate([{ opacity: backdrop }, { opacity: closing ? 0 : 1 }], options),
+            transport.current.animate(closing
+                ? [{ opacity: controls }, { opacity: 0, offset: .4 }, { opacity: 0 }]
+                : [{ opacity: 0 }, { opacity: 0, offset: .46 }, { opacity: 1 }], options),
+        ];
+        return session.animations[0].finished.catch(() => {});
+    }
+
     function select(project, event) {
         const start = pointerDown.current;
         if (playback.current || (event.detail && start
@@ -242,22 +257,22 @@ function ProjectGallery() {
         cancelHover();
         const button = event.currentTarget;
         const node = button.closest('.project-card');
-        const from = node.querySelector('.project-surface').getBoundingClientRect().toJSON();
         const cue = active.current?.node === node ? active.current.cue : savedTimes.current.get(project.id) || 0;
-        const pageScroll = window.scrollY;
-        const session = { button, node, project, from, pageScroll, anchorTop: from.top + pageScroll };
+        const session = { button, node, project };
         playback.current = session;
         flushSync(() => {
             setError(false);
+            setPhase('opening');
             setPlaying(project);
         });
-        const bounds = player.current.getBoundingClientRect();
-        if (bounds.top < 10) {
-            window.scrollBy({ top: bounds.top - 10, behavior: 'instant' });
-        } else if (bounds.bottom > innerHeight - 12) {
-            window.scrollBy({ top: Math.min(bounds.top - 10, bounds.bottom - innerHeight + 12), behavior: 'instant' });
-        }
-        session.animation = launchAnimation(projection.current, { ...from, top: session.anchorTop - window.scrollY }, false);
+        const opening = animatePlayback(session);
+        const finishOpening = () => {
+            if (playback.current !== session || session.closing) return;
+            setPhase('playing');
+        };
+        if (opening) opening.then(finishOpening);
+        else finishOpening();
+
         const clip = video.current;
         clip.src = project.source;
         clip.currentTime = cue;
@@ -280,20 +295,17 @@ function ProjectGallery() {
             renderCue(active.current, finalTime);
         }
         clip.pause();
-        session.animation?.cancel();
-        if (!failed) {
-            const closing = launchAnimation(projection.current,
-                { ...session.from, top: session.anchorTop - window.scrollY }, true);
-            if (closing) await closing.finished.catch(() => {});
-        }
+        flushSync(() => setPhase('closing'));
+        if (!failed) await animatePlayback(session, true);
+        session.animations?.forEach(animation => animation.cancel());
         clip.removeAttribute('src');
         clip.load();
         playback.current = null;
         flushSync(() => {
             setPlaying(null);
+            setPhase(null);
             setError(failed);
         });
-        window.scrollTo({ top: session.pageScroll, behavior: 'instant' });
         if (!lastPointer || document.elementFromPoint(lastPointer.clientX, lastPointer.clientY)
             ?.closest('.project-card') !== session.node) clearPreview();
         restoringFocus.current = true;
@@ -320,7 +332,8 @@ function ProjectGallery() {
     const strings = locale[language];
     return (
         <>
-            <div className="project-window" ref={view} hidden={playing !== null} onPointerMove={movePointer}
+            <div className={`project-window${phase === 'playing' ? ' is-covered' : ''}`}
+                ref={view} inert={playing !== null} onPointerMove={movePointer}
                 onPointerDown={event => { pointerDown.current = { x: event.clientX, y: event.clientY }; }}
                 onPointerLeave={() => {
                     pointer.current = null;
@@ -341,7 +354,7 @@ function ProjectGallery() {
                     ))}
                 </div>
             </div>
-            <div className="project-player" ref={player} hidden={!playing}
+            <div className="project-player" hidden={!playing} data-phase={phase ?? undefined}
                 style={{ '--project-ratio': playing ? playing.width / playing.height : 1 }}
                 onKeyDown={event => {
                     if (event.key === 'Escape') {
@@ -349,13 +362,14 @@ function ProjectGallery() {
                         closeProject();
                     }
                 }}>
+                <div className="project-curtain" ref={curtain} aria-hidden="true" />
                 <div className="project-projection" ref={projection}>
                     <video ref={video} playsInline preload="none" muted={muted}
                         poster={playing?.poster} aria-label={playing ? tileTitle(playing, language) : undefined}
                         onTimeUpdate={updatePlayerTime} onLoadedMetadata={updatePlayerTime}
                         onEnded={() => closeProject()} onError={() => closeProject(null, true)} onClick={closeProject} />
                 </div>
-                <div className="project-transport">
+                <div className="project-transport" ref={transport}>
                     <button type="button" className="project-pause" ref={pause} onClick={closeProject} aria-label={strings.pause} />
                     <span className="project-clock" ref={elapsed}>00:00</span>
                     <input type="range" min="0" step=".01" max={playing?.duration || 0} defaultValue="0"

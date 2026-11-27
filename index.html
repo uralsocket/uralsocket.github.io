@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n-title-en="Gleb Karavaev | Post-Production" data-i18n-title-ru="Глеб Караваев | Постпродакшн">Gleb Karavaev | Post-Production</title>
-    <link rel="stylesheet" href="css/style.css?v=7">
+    <link rel="preload" href="assets/cover.webp" as="image">
+    <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 
@@ -19,7 +20,7 @@
     </header>
 
     <main>
-        <section class="hero" aria-labelledby="hero-title">
+        <section class="hero" data-scene="hero" aria-labelledby="hero-title">
             <div class="hero-bg"></div>
             <div class="hud-cards">
                 <div class="hud-block hud-block--top" tabindex="0">
@@ -59,7 +60,7 @@
             </div>
         </section>
 
-        <section id="portfolio" class="portfolio-section" aria-labelledby="portfolio-title">
+        <section id="portfolio" data-scene="work" class="portfolio-section" aria-labelledby="portfolio-title">
             <div class="portfolio-heading">
                 <h2 id="portfolio-title" data-i18n="portfolio.h2">Selected projects</h2>
             </div>
@@ -69,7 +70,7 @@
         </section>
     </main>
 
-    <footer id="footer" class="footer-section">
+    <footer id="footer" data-scene="contact" class="footer-section">
         <h2 class="giant-cta" data-i18n="footer.cta">Discuss project</h2>
         <div class="footer-contacts">
             <a href="https://t.me/uralsocket" target="_blank" rel="noopener noreferrer" class="btn-secondary">Telegram</a>
@@ -116,6 +117,7 @@
     </dialog>
 
     <script src="js/main.js?v=5" defer></script>
-    <script src="js/projects.js?v=7" defer></script>
+    <script src="js/projects.js?v=8" defer></script>
+    <script src="js/scenes.js?v=1" defer></script>
 </body>
 </html>

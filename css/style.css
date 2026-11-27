@@ -267,7 +267,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .project-gallery {
     --wall-height: clamp(29rem, 75svh, 51rem);
-    --player-height: clamp(29rem, 73svh, 49rem);
+    --player-height: calc(var(--wall-height) - 3.2rem);
     --cue-color: #e0edc7;
     position: relative;
     min-height: var(--wall-height);
@@ -456,20 +456,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .project-card:not(.is-preview) .project-role { display: none; }
 .is-vertical.is-preview .project-caption { right: 2.4rem; }
 
+.project-window.is-covered { visibility: hidden; }
 .project-player {
-    position: relative;
+    position: absolute;
+    z-index: 8;
+    inset: 0 calc(-1 * var(--gutter));
     display: grid;
     place-items: center;
-    height: calc(var(--player-height) + 3.2rem);
-    margin-inline: calc(-1 * var(--gutter));
     padding-bottom: 3.2rem;
-    background: #080907;
+    isolation: isolate;
 }
+.project-curtain { position: absolute; inset: 0; z-index: -1; background: #080907; }
 .project-projection {
     width: min(100%, calc(var(--player-height) * var(--project-ratio)));
     aspect-ratio: var(--project-ratio);
     max-height: var(--player-height);
+    background: #080907;
+    overflow: hidden;
     transform-origin: left top;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .project-player[data-phase="opening"] :is(.project-curtain, .project-transport) { opacity: 0; }
 }
 .project-projection video { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
 .project-transport {
@@ -514,7 +521,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     border: 1px solid #e3e9d73c;
     border-radius: 8px;
 }
-.project-window[hidden], .project-player[hidden] { display: none; }
+.project-player[hidden] { display: none; }
 
 .footer-section { padding: clamp(5rem, 12vh, 9rem) var(--gutter) 2.2rem; text-align: center; }
 .footer-contacts { margin: 1.4rem auto 2.6rem; }
@@ -531,7 +538,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     }
     .hud-block { position: relative; inset: auto; width: auto; padding: .65rem .75rem; animation: none; }
     .hud-block--top { grid-column: 1 / -1; justify-self: center; }
-    .project-gallery { --wall-height: clamp(30rem, 78svh, 44rem); --player-height: clamp(24rem, 61svh, 32rem); }
+    .project-gallery { --wall-height: clamp(30rem, 78svh, 44rem); }
     .project-card:not(.is-preview) .project-name { font-size: .76rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -659,4 +666,34 @@ button { font: inherit; color: inherit; cursor: pointer; }
     .more-cards { grid-template-columns: 1fr; }
     .more-card { display: grid; grid-template-columns: 38% 1fr; align-items: center; }
     .more-art { height: 100%; aspect-ratio: auto; }
+}
+
+
+[data-scene] { position: relative; scroll-snap-align: start; }
+.ascii-scene {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.ascii-scene[hidden] { display: none; }
+@media (min-width: 850px) and (min-height: 600px) {
+    html { scroll-snap-type: y proximity; }
+    .hero { min-height: 100svh; }
+    .portfolio-section {
+        min-height: 100svh;
+        padding-block: clamp(1rem, 3vh, 2.25rem);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        scroll-margin-top: 0;
+    }
+    .footer-section {
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
 }
