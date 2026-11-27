@@ -1,249 +1,117 @@
-const gap = 19;
 export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export function arrangeProjects(projects) {
-    const perRow = Math.max(1, Math.ceil(Math.sqrt(projects.length * 1.16)));
-    const ordered = [...projects];
-    const featured = ordered.shift();
-    if (featured) {
-        const featuredIndex = Math.min(ordered.length, perRow + Math.floor(perRow / 2));
-        ordered.splice(featuredIndex, 0, featured);
-        const next = featuredIndex + 1;
-        const vertical = ordered.findIndex((project, index) =>
-            index >= perRow && index < perRow * 2 && project !== featured && project.width < project.height);
-        if (vertical >= 0 && next < ordered.length && featuredIndex < perRow * 2 - 1 && vertical !== next) {
-            [ordered[vertical], ordered[next]] = [ordered[next], ordered[vertical]];
-        }
+function arrangeFrames(projects, width, height, focusedId) {
+    const compact = width < 620;
+    const columns = Math.min(projects.length, compact ? 3 : Math.ceil(Math.sqrt(projects.length * 1.2)));
+    const gap = compact ? 7 : 12;
+    const side = compact ? 12 : clamp(width * .04, 28, 58);
+    const edge = compact ? 12 : 24;
+    const availableWidth = width - 2 * side;
+    const rows = [];
+    for (let index = 0; index < projects.length; index += columns) {
+        const frames = projects.slice(index, index + columns);
+        const ratios = frames.map(project => clamp(project.width / project.height, .74, 2.25));
+        const available = availableWidth - gap * (frames.length - 1);
+        const ideal = available / ratios.reduce((sum, ratio) => sum + ratio, 0);
+        rows.push({ frames, ratios, available, ideal: Math.min(ideal, compact ? 115 : 215) });
     }
 
-    const positions = [];
-    let y = 0;
-    let contentWidth = 0;
-    for (let i = 0; i < ordered.length; i += perRow) {
-        const row = i / perRow;
-        const projectsInRow = ordered.slice(i, i + perRow);
-        const rowHeight = [150, 226, 168, 156][row % 4];
-        let x = 0;
-        for (const [column, project] of projectsInRow.entries()) {
-            const originalRatio = project.width / project.height;
-            // Extreme source ratios get a usable thumbnail, then open at the measured ratio.
-            const ratio = clamp(originalRatio, .44, 2.55);
-            const height = Math.round(rowHeight * (project === featured ? 1 : [1, .86, .94][(row + column) % 3]));
-            const width = Math.round(height * ratio);
-            const top = y + Math.round((rowHeight - height) * [0, .5, 1][column % 3]);
-            positions.push({ project, x, y: top, width, height, ratio: originalRatio });
-            x += width + gap;
-        }
-        const rowWidth = x - gap;
-        contentWidth = Math.max(contentWidth, rowWidth);
-        y += rowHeight + gap;
-        for (const position of positions.slice(-projectsInRow.length)) position.rowWidth = rowWidth;
-    }
+    const space = height - 2 * edge - gap * (rows.length - 1);
+    const average = space / rows.reduce((sum, row) => sum + row.ideal, 0);
+    const focusRow = rows.findIndex(row => row.frames.some(project => project.id === focusedId));
+    const baseline = rows.map(row => row.ideal * average);
+    const focusHeight = baseline[focusRow] ?? 0;
+    const extra = focusRow < 0 ? 0 : Math.min(focusHeight * .85, (space - focusHeight) * .27);
+    const reduction = focusRow < 0 || space === focusHeight ? 1 : 1 - extra / (space - focusHeight);
 
-    const contentHeight = Math.max(1, y - gap);
-    for (const position of positions) {
-        position.x += (contentWidth - position.rowWidth) / 2;
-        delete position.rowWidth;
+    const output = new Map();
+    let rowTop = edge;
+    for (const [index, row] of rows.entries()) {
+        const isFocusRow = index === focusRow;
+        const rowHeight = isFocusRow ? baseline[index] + extra : baseline[index] * reduction;
+        const focusIndex = row.frames.findIndex(project => project.id === focusedId);
+        const heights = row.frames.map((_, column) => {
+            if (!isFocusRow || column === focusIndex) return rowHeight;
+            const distance = Math.abs(column - focusIndex);
+            return baseline[index] * (distance === 1 ? .7 : .83);
+        });
+        const widths = row.ratios.map((ratio, column) => {
+            const project = row.frames[column];
+            return heights[column] * (column === focusIndex ? project.width / project.height : ratio);
+        });
+        const rawWidth = widths.reduce((sum, value) => sum + value, 0);
+        const factor = Math.min(1, row.available / rawWidth);
+        const totalWidth = rawWidth * factor + gap * (row.frames.length - 1);
+        let x = (width - totalWidth) / 2;
+        if (isFocusRow) {
+            const neutralWidths = row.ratios.map(ratio => ratio * baseline[index]);
+            const neutralWidth = neutralWidths.reduce((sum, value) => sum + value, 0);
+            const neutralFactor = Math.min(1, row.available / neutralWidth);
+            const neutralLeft = (width - neutralWidth * neutralFactor - gap * (row.frames.length - 1)) / 2;
+            const leftOfFocus = list => list.slice(0, focusIndex).reduce((sum, value) => sum + value, 0) + list[focusIndex] / 2;
+            x = clamp(neutralLeft + leftOfFocus(neutralWidths) * neutralFactor - leftOfFocus(widths) * factor,
+                side, Math.max(side, width - side - totalWidth));
+        }
+        for (const [column, project] of row.frames.entries()) {
+            const targetHeight = heights[column] * factor;
+            const targetWidth = widths[column] * factor;
+            output.set(project.id, {
+                x, y: rowTop + (rowHeight - targetHeight) / 2,
+                width: targetWidth, height: targetHeight,
+            });
+            x += targetWidth + gap;
+        }
+        rowTop += rowHeight + gap;
     }
-    return {
-        positions,
-        contentWidth,
-        contentHeight,
-        width: Math.max(1450, contentWidth + gap * 4),
-        height: Math.max(785, contentHeight + gap * 4),
-        featured: positions.find(item => item.project === featured),
-    };
+    return output;
 }
 
-export function createCamera(view, plane, layout, clearPreview) {
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const cards = layout.positions.map(position => ({
-        ...position,
-        node: plane.querySelector(`[data-id="${position.project.id}"]`),
-        wrapX: 0, wrapY: 0,
-    })).map(card => ({ ...card, button: card.node.querySelector('button') }));
-    let width = view.clientWidth;
-    let height = view.clientHeight;
-    let frame = 0;
-    let overview = false;
-    let frozen = false;
-    let offsetX = 0;
-    let offsetY = 0;
-    let originX = 0;
-    let originY = 0;
-    let scale = 1;
-    let x;
-    let y;
-    let fullWidthScale;
-    const defaultCenter = layout.featured
-        ? { x: layout.featured.x + layout.featured.width / 2, y: layout.featured.y + layout.featured.height / 2 }
-        : { x: layout.contentWidth / 2, y: layout.contentHeight / 2 };
-    let lastCenter = { ...defaultCenter };
-    x = defaultCenter.x;
-    y = defaultCenter.y;
+export function createWall(stage, plane, projects, reducedMotion) {
+    const frames = new Map([...plane.children].map(node => [node.dataset.id, node]));
+    const animations = new Map();
+    let selected = null;
+    let previousWidth = 0;
+    let previousHeight = 0;
+    let positions;
 
-    function compactScale() {
-        const largest = layout.featured || { width: 280, height: 200 };
-        return Math.max(.62, Math.min(1.24, width / 1220),
-            width / Math.max(1, layout.width - largest.width - 60),
-            height / Math.max(1, layout.height - largest.height - 45));
-    }
-
-    function mapScale() {
-        return Math.min((width - Math.min(78, width * .13)) / Math.max(1, layout.contentWidth),
-            (height - 45) / layout.contentHeight, 1.1);
-    }
-
-    function measure() {
-        if (view.clientWidth === 0 || view.clientHeight === 0) return;
-        width = view.clientWidth;
-        height = view.clientHeight;
-        fullWidthScale = compactScale();
-        scale = overview ? mapScale() : fullWidthScale;
-        paint();
-    }
-
-    function paint() {
-        const viewX = width / 2;
-        const viewY = height / 2;
-        const radiusX = viewX / scale;
-        const radiusY = viewY / scale;
-        for (const card of cards) {
-            const wrapX = overview ? originX : Math.round((x - card.x - card.width / 2) / layout.width) * layout.width;
-            const wrapY = overview ? originY : Math.round((y - card.y - card.height / 2) / layout.height) * layout.height;
-            if (wrapX !== card.wrapX || wrapY !== card.wrapY) {
-                card.node.style.setProperty('--wrap-x', `${wrapX}px`);
-                card.node.style.setProperty('--wrap-y', `${wrapY}px`);
-                card.wrapX = wrapX;
-                card.wrapY = wrapY;
-            }
-            const left = card.x + wrapX - x;
-            const top = card.y + wrapY - y;
-            const visible = overview || (left < radiusX - 24 && top < radiusY - 24
-                && left + card.width > 24 - radiusX && top + card.height > 24 - radiusY);
-            if (card.button.tabIndex !== (visible ? 0 : -1)) card.button.tabIndex = visible ? 0 : -1;
+    function apply(id, animate = true) {
+        const width = stage.clientWidth;
+        const height = stage.clientHeight;
+        if (!width || !height || !projects.length) return;
+        if (selected === id && width === previousWidth && height === previousHeight) return;
+        const before = animate && positions && !reducedMotion.matches
+            ? new Map([...frames].map(([key, node]) => [key, node.getBoundingClientRect()]))
+            : null;
+        positions = arrangeFrames(projects, width, height, id);
+        previousWidth = width;
+        previousHeight = height;
+        selected = id;
+        for (const [key, node] of frames) {
+            animations.get(key)?.cancel();
+            const { x, y, width: w, height: h } = positions.get(key);
+            Object.assign(node.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+            node.classList.toggle('is-preview', key === id);
         }
-        offsetX = viewX - x * scale;
-        offsetY = viewY - y * scale;
-        plane.style.transform = `translate3d(${offsetX}px,${offsetY}px,0) scale(${scale})`;
-    }
-
-    function stop() {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        view.classList.remove('is-moving');
-    }
-
-    function pan(dx, dy) {
-        if (overview || frozen) return;
-        stop();
-        x += dx / scale;
-        y += dy / scale;
-        // Rebase long sessions before coordinates lose subpixel precision.
-        if (Math.abs(x) > layout.width * 32) x %= layout.width;
-        if (Math.abs(y) > layout.height * 32) y %= layout.height;
-        paint();
-    }
-
-    function glide(vx, vy) {
-        if (overview || frozen || motion.matches || Math.hypot(vx, vy) < .09) return;
-        view.classList.add('is-moving');
-        let last = performance.now();
-        function step(now) {
-            const elapsed = Math.min(24, now - last);
-            last = now;
-            x += vx * elapsed / scale;
-            y += vy * elapsed / scale;
-            const resistance = Math.exp(-elapsed / 117);
-            vx *= resistance;
-            vy *= resistance;
-            paint();
-            if (Math.hypot(vx, vy) > .032) frame = requestAnimationFrame(step);
-            else stop();
-        }
-        frame = requestAnimationFrame(step);
-    }
-
-    function animateTo(nextX, nextY, nextScale) {
-        const startX = x;
-        const startY = y;
-        const startScale = scale;
-        const startTime = performance.now();
-        if (motion.matches) {
-            x = nextX;
-            y = nextY;
-            scale = nextScale;
-            paint();
-            return;
-        }
-        view.classList.add('is-moving');
-        function step(now) {
-            const fraction = clamp((now - startTime) / 430, 0, 1);
-            const easing = 1 - (1 - fraction) ** 4;
-            x = startX + (nextX - startX) * easing;
-            y = startY + (nextY - startY) * easing;
-            scale = startScale + (nextScale - startScale) * easing;
-            paint();
-            if (fraction < 1) frame = requestAnimationFrame(step);
-            else stop();
-        }
-        frame = requestAnimationFrame(step);
-    }
-
-    function showOverview(enabled, targetId) {
-        if (frozen || !width || !height || (enabled === overview && !targetId)) return;
-        stop();
-        clearPreview();
-        const selected = cards.find(item => item.project.id === targetId);
-        if (enabled) {
-            lastCenter = { x, y };
-            originX = Math.round((x - layout.contentWidth / 2) / layout.width) * layout.width;
-            originY = Math.round((y - layout.contentHeight / 2) / layout.height) * layout.height;
-        }
-        overview = enabled;
-        view.classList.toggle('is-overview', overview);
-        if (overview) {
-            animateTo(originX + layout.contentWidth / 2, originY + layout.contentHeight / 2, mapScale());
-        } else if (selected) {
-            animateTo(selected.x + selected.wrapX + selected.width / 2,
-                selected.y + selected.wrapY + selected.height / 2, fullWidthScale);
-        } else {
-            animateTo(lastCenter.x, lastCenter.y, fullWidthScale);
+        if (!before) return;
+        const stageRect = stage.getBoundingClientRect();
+        for (const [key, node] of frames) {
+            const old = before.get(key);
+            const next = positions.get(key);
+            const move = `translate3d(${old.left - stageRect.left - next.x}px,${old.top - stageRect.top - next.y}px,0) scale(${old.width / next.width},${old.height / next.height})`;
+            animations.set(key, node.animate([{ transform: move }, { transform: 'none' }],
+                { duration: 360, easing: 'cubic-bezier(.17,.75,.24,1)' }));
         }
     }
 
-    function screenRect(card) {
-        return {
-            x: (card.x + card.wrapX) * scale + offsetX,
-            y: (card.y + card.wrapY) * scale + offsetY,
-            width: card.width * scale,
-            height: card.height * scale,
-        };
-    }
-
-    const resize = new ResizeObserver(() => {
-        if (view.clientWidth === width && view.clientHeight === height) return;
-        if (!view.clientWidth || !view.clientHeight) return;
-        stop();
-        if (!frozen) clearPreview();
-        measure();
-    });
-    resize.observe(view);
-    measure();
-
+    const resize = new ResizeObserver(() => apply(selected, false));
+    resize.observe(stage);
+    apply(null, false);
     return {
-        cards, screenRect, pan, glide, showOverview, stop,
-        get scale() { return scale; },
-        get overview() { return overview; },
-        get busy() { return frame !== 0; },
-        freeze(value) {
-            frozen = value;
-            if (value) stop();
-            else measure();
-        },
+        focus: apply,
+        rect(id) { return positions?.get(id); },
         destroy() {
-            stop();
             resize.disconnect();
+            for (const animation of animations.values()) animation.cancel();
         },
     };
 }

@@ -4,14 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n-title-en="Gleb Karavaev | Post-Production" data-i18n-title-ru="Глеб Караваев | Постпродакшн">Gleb Karavaev | Post-Production</title>
-    <link rel="stylesheet" href="css/style.css?v=5">
+    <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
     <header class="header">
-        <a class="logo" href="#" data-i18n="nav.logo">Gleb Karavaev.</a>
         <div class="header-actions">
-            <a href="#footer" data-i18n="nav.contact">Contact</a>
             <div class="lang-switch" id="lang-switch">
                 <button type="button" class="lang-opt" data-lang="en" lang="en" aria-label="English">EN</button>
                 <span class="divider" aria-hidden="true">/</span>
@@ -55,7 +53,8 @@
                 </p>
                 <div class="hero-buttons">
                     <a href="#portfolio" class="btn-primary" data-i18n="hero.btn1">View projects</a>
-                    <a href="#footer"   class="btn-secondary" data-i18n="hero.btn2">Discuss project</a>
+                    <a href="#footer" class="btn-secondary" data-i18n="hero.btn2">Discuss project</a>
+                    <button class="btn-secondary" id="more-trigger" type="button" aria-haspopup="dialog" aria-controls="more-projects" aria-expanded="false" data-i18n="more.title">What else I do</button>
                 </div>
             </div>
         </section>
@@ -63,10 +62,9 @@
         <section id="portfolio" class="portfolio-section" aria-labelledby="portfolio-title">
             <div class="portfolio-heading">
                 <h2 id="portfolio-title" data-i18n="portfolio.h2">Selected projects</h2>
-                <p id="portfolio-hint" data-i18n="portfolio.hint">Drag the canvas · Move across a frame to skim the video</p>
             </div>
-            <p id="portfolio-keys" class="sr-only" data-i18n="portfolio.keys">Use arrow keys on the canvas to move. Tab to a frame and use left or right to skim. Enter plays the video and Escape pauses.</p>
-            <div class="project-gallery" id="project-gallery" role="region" aria-labelledby="portfolio-title" aria-describedby="portfolio-hint portfolio-keys">
+            <p id="portfolio-keys" class="sr-only" data-i18n="portfolio.keys">Tab to focus a frame, use left or right to skim. Enter plays the video and Escape pauses.</p>
+            <div class="project-gallery" id="project-gallery" role="region" aria-labelledby="portfolio-title" aria-describedby="portfolio-keys">
             </div>
         </section>
     </main>
@@ -81,7 +79,43 @@
         <p class="footer-copy" data-i18n="footer.copy">© 2026 Gleb Karavaev. All rights reserved.</p>
     </footer>
 
-    <script src="js/main.js?v=4" defer></script>
-    <script src="js/projects.js?v=5" defer></script>
+    <dialog id="more-projects" class="more-dialog" aria-labelledby="more-title">
+        <div class="more-panel">
+            <div class="more-header">
+                <h2 id="more-title" data-i18n="more.title">What else I do</h2>
+                <button class="more-close" type="button" aria-label="Close" data-i18n-label="more.close" autofocus></button>
+            </div>
+            <div class="more-cards">
+                <a class="more-card" href="/cmprs/">
+                    <div class="more-art more-art--cmprs" aria-hidden="true">
+                        <img src="cmprs/assets/app-compact-en.png" width="420" height="560" alt="" loading="lazy" decoding="async" draggable="false">
+                    </div>
+                    <div class="more-info">
+                        <h3>CMPRS</h3>
+                        <p data-i18n="more.cmprs">A desktop app for compressing video locally on macOS and Windows.</p>
+                    </div>
+                </a>
+                <a class="more-card" href="/finhelper/">
+                    <div class="more-art more-art--finhelper" aria-hidden="true">
+                        <img src="finhelper/assets/en-overview.webp" width="1206" height="2622" alt="" loading="lazy" decoding="async" draggable="false">
+                    </div>
+                    <div class="more-info">
+                        <h3>FinHelper</h3>
+                        <p data-i18n="more.finhelper">An iPhone app for freelancers to track clients, payments and expenses.</p>
+                    </div>
+                </a>
+                <a class="more-card" href="/life/">
+                    <div class="more-art more-art--life" aria-hidden="true"><span></span></div>
+                    <div class="more-info">
+                        <h3 data-i18n="more.lifeTitle">Life Calendar</h3>
+                        <p data-i18n="more.life">An interactive calendar that makes the scale of a lifetime visible in days.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="js/main.js?v=5" defer></script>
+    <script src="js/projects.js?v=6" defer></script>
 </body>
 </html>

@@ -1,7 +1,5 @@
 const translations = {
     en: {
-        'nav.logo':      'Gleb Karavaev.',
-        'nav.contact':   'Contact',
         'hero.line1':    'Gleb Karavaev.',
         'hero.line2':    'Full-cycle video editor.',
         'hero.desc':     'I handle the full post-production process, from editing and motion graphics to sound design and color grading.',
@@ -9,8 +7,7 @@ const translations = {
         'hero.btn2':     'Discuss project',
 
         'portfolio.h2':  'Selected projects',
-        'portfolio.hint': 'Drag the canvas · Move across a frame to skim the video',
-        'portfolio.keys': 'Use arrow keys on the canvas to move. Tab to a frame and use left or right to skim. Enter plays the video and Escape pauses.',
+        'portfolio.keys': 'Tab to focus a frame, use left or right to skim. Enter plays the video and Escape pauses.',
 
         'hud.top.h3':    '10 years of experience',
         'hud.top.p':     '10 years in video production. I evolved from a camera operator to an editor—I know the entire pipeline from the inside out.',
@@ -23,12 +20,16 @@ const translations = {
         'hud.rb.h3':     'Zero burnout',
         'hud.rb.p':      'I live a real life, recharge between projects, and don\'t go crazy over work. My presence guarantees 100% dedication.',
 
+        'more.title': 'What else I do',
+        'more.close': 'Close',
+        'more.cmprs': 'A desktop app for compressing video locally on macOS and Windows.',
+        'more.finhelper': 'An iPhone app for freelancers to track clients, payments and expenses.',
+        'more.lifeTitle': 'Life Calendar',
+        'more.life': 'An interactive calendar that makes the scale of a lifetime visible in days.',
         'footer.cta':    'Discuss project',
         'footer.copy':   '© 2026 Gleb Karavaev. All rights reserved.',
     },
     ru: {
-        'nav.logo':      'Глеб Караваев.',
-        'nav.contact':   'Контакты',
         'hero.line1':    'Глеб Караваев.',
         'hero.line2':    'Режиссёр монтажа полного цикла.',
         'hero.desc':     'Беру на себя весь постпродакшн: монтаж, моушн-графику, саунд-дизайн и цветокоррекцию.',
@@ -36,8 +37,7 @@ const translations = {
         'hero.btn2':     'Обсудить проект',
 
         'portfolio.h2':  'Избранные проекты',
-        'portfolio.hint': 'Перетаскивайте поле · Ведите по кадру для промотки',
-        'portfolio.keys': 'Стрелки перемещают поле. Tab выбирает кадр, стрелки влево и вправо проматывают. Enter запускает видео, Escape ставит на паузу.',
+        'portfolio.keys': 'Tab выбирает кадр, стрелки влево и вправо проматывают. Enter запускает видео, Escape ставит на паузу.',
 
         'hud.top.h3':    '10 лет опыта',
         'hud.top.p':     'Работаю в производстве видео 10 лет. Вырос из оператора и ушел в монтаж — отлично знаю весь пайплайн изнутри.',
@@ -50,6 +50,12 @@ const translations = {
         'hud.rb.h3':     'Без выгорания',
         'hud.rb.p':      'Живу жизнь, умею перезагружаться между проектами и не схожу с ума от работы. Мое участие в проекте гарантирует 100% отдачу.',
 
+        'more.title': 'Чем я ещё занимаюсь',
+        'more.close': 'Закрыть',
+        'more.cmprs': 'Приложение для локального сжатия видео на macOS и Windows.',
+        'more.finhelper': 'Приложение для фрилансеров, чтобы вести клиентов, платежи и расходы на iPhone.',
+        'more.lifeTitle': 'Календарь жизни',
+        'more.life': 'Интерактивный календарь, в котором видно, как складывается жизнь из дней.',
         'footer.cta':    'Обсудить проект',
         'footer.copy':   '© 2026 Глеб Караваев. Все права защищены.',
     }
@@ -62,6 +68,9 @@ function applyLanguage(lang) {
     document.title = document.querySelector('title').getAttribute(`data-i18n-title-${lang}`);
     for (const element of document.querySelectorAll('[data-i18n]')) {
         element.textContent = copy[element.dataset.i18n];
+    }
+    for (const element of document.querySelectorAll('[data-i18n-label]')) {
+        element.setAttribute('aria-label', copy[element.dataset.i18nLabel]);
     }
     for (const button of languageButtons) {
         button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
@@ -119,3 +128,60 @@ for (const element of document.querySelectorAll('.btn-primary, .btn-secondary, .
     element.addEventListener('pointercancel', resetMagnet);
     motion.addEventListener('change', resetMagnet);
 }
+
+const moreTrigger = document.getElementById('more-trigger');
+const moreDialog = document.getElementById('more-projects');
+const morePanel = moreDialog.querySelector('.more-panel');
+const moreClose = moreDialog.querySelector('.more-close');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let moreAnimation;
+let closingMore = false;
+let sourceButton;
+
+function buttonPose(buttonBounds) {
+    const panel = morePanel.getBoundingClientRect();
+    return {
+        transform: `translate3d(${buttonBounds.left - panel.left}px, ${buttonBounds.top - panel.top}px, 0) scale(${buttonBounds.width / panel.width}, ${buttonBounds.height / panel.height})`,
+        borderRadius: '44px',
+    };
+}
+
+moreTrigger.addEventListener('click', () => {
+    if (moreDialog.open) return;
+    sourceButton = moreTrigger.getBoundingClientRect();
+    moreDialog.showModal();
+    document.documentElement.classList.add('more-open');
+    moreTrigger.setAttribute('aria-expanded', 'true');
+    if (!reducedMotion.matches) {
+        moreAnimation = morePanel.animate([buttonPose(sourceButton), { transform: 'none', borderRadius: '24px' }],
+            { duration: 440, easing: 'cubic-bezier(.16,1,.3,1)' });
+    }
+    moreClose.focus({ preventScroll: true });
+});
+
+async function closeMore() {
+    if (!moreDialog.open || closingMore) return;
+    closingMore = true;
+    if (!reducedMotion.matches) {
+        const current = getComputedStyle(morePanel).transform;
+        moreAnimation?.cancel();
+        moreAnimation = morePanel.animate([{ transform: current }, buttonPose(sourceButton)],
+            { duration: 245, easing: 'cubic-bezier(.4,0,.36,1)', fill: 'forwards' });
+        await moreAnimation.finished.catch(() => {});
+    }
+    moreDialog.close();
+    moreAnimation?.cancel();
+    document.documentElement.classList.remove('more-open');
+    moreTrigger.setAttribute('aria-expanded', 'false');
+    moreTrigger.focus({ preventScroll: true });
+    closingMore = false;
+}
+
+moreClose.addEventListener('click', closeMore);
+moreDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeMore();
+});
+moreDialog.addEventListener('click', event => {
+    if (event.target === moreDialog) closeMore();
+});
