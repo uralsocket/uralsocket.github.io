@@ -415,7 +415,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     display: flex;
     align-items: center;
     gap: .55rem;
-    inset: auto .75rem .67rem;
+    inset: auto var(--skim-inset, .75rem) .67rem;
     font: .69rem/1 ui-monospace, "SFMono-Regular", Menlo, monospace;
     font-variant-numeric: tabular-nums;
     color: #f3f9eb;

@@ -90,6 +90,7 @@ function ProjectGallery() {
     const active = useRef(null);
     const pointerFrame = useRef(0);
     const pointer = useRef(null);
+    const hoverCandidate = useRef(null);
     const pointerDown = useRef(null);
     const playback = useRef(null);
     const savedTimes = useRef(new Map());
@@ -101,6 +102,7 @@ function ProjectGallery() {
         return () => {
             wall.current.destroy();
             cancelAnimationFrame(pointerFrame.current);
+            cancelHover();
         };
     }, []);
 
@@ -110,7 +112,14 @@ function ProjectGallery() {
         return () => document.removeEventListener('portfolio-languagechange', update);
     }, []);
 
+    function cancelHover() {
+        if (!hoverCandidate.current) return;
+        clearTimeout(hoverCandidate.current.timer);
+        hoverCandidate.current = null;
+    }
+
     function clearPreview() {
+        cancelHover();
         if (!active.current) return;
         active.current.node.classList.remove('has-preview-frame');
         active.current = null;
@@ -118,13 +127,15 @@ function ProjectGallery() {
     }
 
     function positionPreview(node, point) {
+        cancelHover();
         if (active.current?.node === node) return active.current;
         active.current?.node.classList.remove('has-preview-frame');
         const project = projects.find(item => item.id === node.dataset.id);
-        const original = wall.current.rect(project.id);
         wall.current.focus(project.id);
+        const bounds = wall.current.rect(project.id);
+        node.style.setProperty('--skim-inset', `${skimInset(bounds)}px`);
         const selection = {
-            node, project, original,
+            node, project, settleUntil: performance.now() + (lessMotion.matches ? 0 : 450),
             cue: savedTimes.current.get(project.id) || 0,
             scrubbed: false, entered: point, frame: -1,
         };
@@ -161,9 +172,30 @@ function ProjectGallery() {
         }
     }
 
-    function within(rect, point) {
-        return rect && point.x >= rect.x && point.y >= rect.y
-            && point.x <= rect.x + rect.width && point.y <= rect.y + rect.height;
+    function within(rect, point, padding = 0) {
+        return rect && point.x >= rect.x - padding && point.y >= rect.y - padding
+            && point.x <= rect.x + rect.width + padding && point.y <= rect.y + rect.height + padding;
+    }
+
+    function skimInset(bounds) {
+        return clamp(Math.min(bounds.width, bounds.height) * .10, 8, 20);
+    }
+
+    function hoveredTile(clientX, clientY) {
+        return document.elementFromPoint(clientX, clientY)?.closest('.project-card');
+    }
+
+    function scheduleHover(tile, point) {
+        if (hoverCandidate.current?.tile === tile) return;
+        cancelHover();
+        const timer = setTimeout(() => {
+            hoverCandidate.current = null;
+            if (!pointer.current || playback.current) return;
+            const { clientX, clientY } = pointer.current;
+            if (tile && hoveredTile(clientX, clientY) === tile) positionPreview(tile, point);
+            else if (!tile && !hoveredTile(clientX, clientY)) clearPreview();
+        }, tile ? 80 : 105);
+        hoverCandidate.current = { tile, timer };
     }
 
     function previewAtPointer() {
@@ -173,20 +205,28 @@ function ProjectGallery() {
         const stage = view.current.getBoundingClientRect();
         const point = { x: clientX - stage.left, y: clientY - stage.top };
         const hit = document.elementFromPoint(clientX, clientY);
-        const current = active.current;
-        const bounds = current && wall.current.rect(current.project.id);
         const tile = hit?.closest('.project-card');
-        if (current && (tile === current.node || !tile && (within(bounds, point) || within(current.original, point)))) {
-            if (hit?.closest('.project-play, .project-caption')) return;
-            if (!current.entered || Math.abs(point.x - current.entered.x) > 3 || current.scrubbed) {
+        const current = active.current;
+        if (current) {
+            const id = current.project.id;
+            const bounds = wall.current.rect(id);
+            const inTransition = performance.now() < current.settleUntil;
+            const original = inTransition && wall.current.rest(id);
+            if (within(bounds, point, 8) || tile === current.node || within(original, point, 5)) {
+                cancelHover();
+                if (hit?.closest('.project-play, .project-caption')) return;
+                const inset = skimInset(bounds);
+                if (!within(bounds, point, -inset)) return;
+                if (current.entered && Math.abs(point.x - current.entered.x) <= 3 && !current.scrubbed) return;
                 current.scrubbed = true;
-                const fraction = clamp((point.x - bounds.x) / bounds.width, 0, 1);
+                const fraction = (point.x - bounds.x - inset) / (bounds.width - inset * 2);
                 renderCue(current, Math.min(current.project.duration - .05, fraction * current.project.duration));
+                return;
             }
-            return;
         }
-        if (tile && plane.current.contains(tile)) positionPreview(tile, point);
-        else clearPreview();
+        if (tile && plane.current.contains(tile)) scheduleHover(tile, point);
+        else if (current) scheduleHover(null, point);
+        else cancelHover();
     }
 
     function movePointer(event) {
@@ -199,6 +239,7 @@ function ProjectGallery() {
         const start = pointerDown.current;
         if (playback.current || (event.detail && start
             && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8)) return;
+        cancelHover();
         const button = event.currentTarget;
         const node = button.closest('.project-card');
         const from = node.querySelector('.project-surface').getBoundingClientRect().toJSON();
@@ -283,6 +324,7 @@ function ProjectGallery() {
                 onPointerDown={event => { pointerDown.current = { x: event.clientX, y: event.clientY }; }}
                 onPointerLeave={() => {
                     pointer.current = null;
+                    cancelHover();
                     if (!playback.current && !document.activeElement?.matches('.project-tile:focus-visible')) clearPreview();
                 }}
                 onBlur={event => {
