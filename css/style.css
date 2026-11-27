@@ -792,3 +792,20 @@ html.scene-mode, .scene-mode body {
     from { opacity: 0; transform: translateY(.55rem) scale(.97); }
     to { opacity: 1; transform: none; }
 }
+
+.project-card { container-type: size; }
+@container (max-height: 43px) {
+    .project-card:not(.is-preview) .project-caption {
+        inset: 0 .45rem;
+        align-content: center;
+    }
+    .project-card:not(.is-preview) .project-name {
+        display: block;
+        font-size: .68rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}
+@container (max-height: 23px) {
+    .project-card:not(.is-preview) .project-caption { display: none; }
+}
