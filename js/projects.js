@@ -1,6 +1,11 @@
 const gallery = document.querySelector('.project-gallery');
+const gridWindow = gallery.querySelector('.project-window');
+const plane = gallery.querySelector('.project-plane');
+const player = gallery.querySelector('.project-player');
+const video = player.querySelector('video');
+const pauseButton = player.querySelector('.project-pause');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const mouseHover = matchMedia('(any-hover: hover)');
+
 const formats = {
     landscape: 16 / 9,
     portrait: 9 / 16,
@@ -14,187 +19,418 @@ const projectFormats = [
 ];
 const hues = [210, 277, 160, 25, 332, 182, 232, 43, 311, 142,
     195, 357, 255, 76, 14, 292, 171, 216, 115, 325];
+const projects = projectFormats.map((format, index) => ({
+    number: String(index + 1).padStart(2, '0'),
+    format,
+    hue: hues[index],
+    time: 0,
+}));
 
+for (let index = projects.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [projects[index], projects[other]] = [projects[other], projects[index]];
+}
+
+const visible = new Map();
+const spare = [];
+const tileLookup = new WeakMap();
+const gap = 12;
+let layout;
+let x = 30;
+let y = 22;
+let targetX = x;
+let targetY = y;
+let startCol;
+let startRow;
+let originCol = 0;
+let originRow = 0;
+let frame = 0;
 let preview = null;
+let centered = null;
+let drag = null;
+let dragFrame = 0;
 let playing = null;
-let returnLeft = 0;
-let scrollAnimation = 0;
-let wheelTarget = null;
-let lastWheelTime = -Infinity;
-let wheelCaptured = false;
+let playerAnimation;
+let keyboard = false;
 
-const cards = projectFormats.map((format, index) => {
-    const card = document.createElement('article');
-    card.className = 'project-card';
-    card.dataset.format = format;
-    card.style.setProperty('--ratio', formats[format]);
-    card.style.setProperty('--hue', hues[index]);
-    card.style.setProperty('--tint', `${hues[index] - 210}deg`);
-    card.innerHTML = `
-        <div class="project-cover" aria-hidden="true"></div>
-        <h3 class="project-title"></h3>
-        <button class="project-toggle" type="button"></button>
-    `;
+function projectAt(col, row) {
+    // Adjacent coordinates use disjoint sets. Revisiting a tile gives the same project.
+    const group = (col & 1) + (row & 1) * 2;
+    let hash = Math.imul(col, 0x9e3779b1) ^ Math.imul(row, 0x85ebca77);
+    hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+    return projects[group * 5 + ((hash ^ (hash >>> 16)) >>> 0) % 5];
+}
 
-    const title = card.querySelector('.project-title');
-    const button = card.querySelector('.project-toggle');
-    const project = { card, title, button, format, number: String(index + 1).padStart(2, '0'), video: null };
-    button.addEventListener('click', () => togglePlayback(project));
-    gallery.append(card);
-    return project;
-});
+function titleFor(project) {
+    return `${document.documentElement.lang === 'ru' ? 'Проект' : 'Project'} ${project.number}`;
+}
 
-const projectsByCard = new Map(cards.map(project => [project.card, project]));
+function labelTile(tile) {
+    const title = titleFor(tile.project);
+    const play = document.documentElement.lang === 'ru' ? 'Смотреть' : 'Play';
+    tile.title.textContent = title;
+    tile.button.setAttribute('aria-label', `${play} — ${title}`);
+}
 
-function updateLabels() {
-    const russian = document.documentElement.lang === 'ru';
-    for (const project of cards) {
-        const title = `${russian ? 'Проект' : 'Project'} ${project.number}`;
-        const action = playing === project ? (russian ? 'Пауза' : 'Pause') : (russian ? 'Смотреть' : 'Play');
-        project.title.textContent = title;
-        project.button.setAttribute('aria-label', `${action} — ${title}`);
+function makeTile() {
+    const element = document.createElement('div');
+    element.className = 'project-slot';
+    element.innerHTML = `
+        <button type="button" class="project-tile" tabindex="-1">
+            <span class="project-title"></span>
+            <span class="project-icon" aria-hidden="true"></span>
+        </button>`;
+    const button = element.firstElementChild;
+    const tile = { element, button, title: button.firstElementChild };
+    tileLookup.set(button, tile);
+    return tile;
+}
+
+function positionTile(tile) {
+    tile.element.style.left = `${(tile.col - originCol) * layout.cellW}px`;
+    tile.element.style.top = `${(tile.row - originRow) * layout.cellH}px`;
+}
+
+function updateTiles(firstCol, firstRow) {
+    const endCol = firstCol + layout.cols;
+    const endRow = firstRow + layout.rows;
+    for (const [key, tile] of visible) {
+        if (tile.col >= firstCol && tile.col < endCol && tile.row >= firstRow && tile.row < endRow) continue;
+        visible.delete(key);
+        spare.push(tile);
     }
-}
 
-function setPreview(project) {
-    if (preview === project) return;
-    preview?.card.classList.remove('is-previewing');
-    preview = project;
-    preview?.card.classList.add('is-previewing');
-}
+    const nextOriginCol = Math.floor(firstCol / 24) * 24;
+    const nextOriginRow = Math.floor(firstRow / 24) * 24;
+    if (originCol !== nextOriginCol || originRow !== nextOriginRow) {
+        originCol = nextOriginCol;
+        originRow = nextOriginRow;
+        for (const tile of visible.values()) positionTile(tile);
+    }
 
-function fitPreview() {
-    if (!preview || playing || wheelTarget !== null) return;
-    const frame = gallery.getBoundingClientRect();
-    const card = preview.card.getBoundingClientRect();
-    if (card.left < frame.left) gallery.scrollLeft += card.left - frame.left;
-    else if (card.right > frame.right) gallery.scrollLeft += card.right - frame.right;
-}
-
-const previewObserver = new ResizeObserver(() => {
-    if (playing) gallery.scrollLeft = playing.card.offsetLeft;
-    else if (!scrollAnimation) fitPreview();
-});
-for (const {card} of cards) previewObserver.observe(card);
-previewObserver.observe(gallery);
-
-function moveGalleryTo(left) {
-    cancelAnimationFrame(scrollAnimation);
-    const start = gallery.scrollLeft;
-    const started = performance.now();
-    const animate = now => {
-        const progress = reducedMotion.matches ? 1 : Math.min(1, (now - started) / 330);
-        gallery.scrollLeft = start + (left - start) * (1 - (1 - progress) ** 3);
-        if (progress < 1) scrollAnimation = requestAnimationFrame(animate);
-        else {
-            scrollAnimation = 0;
-            wheelTarget = null;
-            fitPreview();
+    const batch = document.createDocumentFragment();
+    for (let row = firstRow; row < endRow; row++) {
+        for (let col = firstCol; col < endCol; col++) {
+            const key = `${col},${row}`;
+            if (visible.has(key)) continue;
+            const tile = spare.pop() || makeTile();
+            tile.col = col;
+            tile.row = row;
+            tile.project = projectAt(col, row);
+            tile.element.className = 'project-slot';
+            tile.element.style.cssText = '';
+            tile.element.style.setProperty('--hue', tile.project.hue);
+            positionTile(tile);
+            labelTile(tile);
+            if (!tile.element.isConnected) batch.append(tile.element);
+            visible.set(key, tile);
         }
+    }
+    plane.append(batch);
+    for (const tile of spare) tile.element.remove();
+}
+
+function centerTile() {
+    const col = Math.floor((x + layout.width / 2 + gap / 2) / layout.cellW);
+    const row = Math.floor((y + layout.height / 2 + gap / 2) / layout.cellH);
+    return visible.get(`${col},${row}`);
+}
+
+function highlightCenter() {
+    const tile = keyboard ? centerTile() : null;
+    if (centered === tile) return;
+    centered?.element.classList.remove('is-centered');
+    centered = tile;
+    centered?.element.classList.add('is-centered');
+}
+
+function render() {
+    const col = Math.floor(x / layout.cellW) - 1;
+    const row = Math.floor(y / layout.cellH) - 1;
+    if (col !== startCol || row !== startRow) {
+        centered?.element.classList.remove('is-centered');
+        updateTiles(col, row);
+        startCol = col;
+        startRow = row;
+        centered = null;
+    }
+    plane.style.transform = `translate3d(${originCol * layout.cellW - x}px, ${originRow * layout.cellH - y}px, 0)`;
+    highlightCenter();
+}
+
+function measure(width, height) {
+    if (!width || !height) return;
+    setPreview(null);
+    centered?.element.classList.remove('is-centered');
+    centered = null;
+    const columns = Math.max(2, Math.round(width / 260));
+    const tileW = Math.floor((width - gap * (columns - 1)) / columns);
+    const tileH = Math.round(Math.max(115, Math.min(178, tileW * .63)));
+    const cellW = tileW + gap;
+    const cellH = tileH + gap;
+    if (layout) {
+        x *= cellW / layout.cellW;
+        y *= cellH / layout.cellH;
+        for (const tile of visible.values()) spare.push(tile);
+        visible.clear();
+    }
+    targetX = x;
+    targetY = y;
+    layout = {
+        width, height, tileW, tileH, cellW, cellH,
+        cols: Math.ceil(width / cellW) + 3,
+        rows: Math.ceil(height / cellH) + 3,
     };
-    if (reducedMotion.matches) animate(started);
-    else scrollAnimation = requestAnimationFrame(animate);
+    plane.style.setProperty('--tile-width', `${tileW}px`);
+    plane.style.setProperty('--tile-height', `${tileH}px`);
+    startCol = undefined;
+    render();
 }
+const gallerySize = new ResizeObserver(([entry]) => measure(entry.contentRect.width, entry.contentRect.height));
+gallerySize.observe(gridWindow);
 
-function createVideo(project) {
-    const video = document.createElement('video');
-    video.className = 'project-video';
-    video.preload = 'none';
-    video.playsInline = true;
-    video.muted = true;
-    video.setAttribute('aria-hidden', 'true');
-    video.src = `assets/project-${project.format}.mp4`;
-    video.addEventListener('pause', () => finishPlayback(project));
-    video.addEventListener('ended', () => finishPlayback(project));
-    project.card.prepend(video);
-    return video;
-}
-
-function finishPlayback(project) {
-    if (playing !== project) return;
-    playing = null;
-    gallery.classList.remove('is-playing');
-    project.card.classList.remove('is-playing');
-    const keyboardFocus = project.button.matches(':focus-visible');
-    if (project.card.matches(':hover') || keyboardFocus) setPreview(project);
-    moveGalleryTo(keyboardFocus ? project.card.offsetLeft : returnLeft);
-    updateLabels();
-}
-
-function togglePlayback(project) {
-    if (playing === project) {
-        project.video.pause();
-        finishPlayback(project);
+function setPreview(tile) {
+    if (preview === tile) return;
+    if (preview) {
+        preview.element.classList.remove('is-previewing');
+        preview.element.classList.add('is-collapsing');
+    }
+    preview = tile;
+    if (!tile) {
+        for (const item of visible.values()) {
+            for (const prop of ['--shift-x', '--shift-y', '--preview-width', '--preview-height']) {
+                item.element.style.removeProperty(prop);
+            }
+        }
         return;
     }
-    if (playing) return;
-    returnLeft = gallery.scrollLeft;
-    cancelAnimationFrame(scrollAnimation);
-    scrollAnimation = 0;
-    wheelTarget = null;
+
+    const ratio = formats[tile.project.format];
+    const height = Math.min(layout.height - 20, (layout.width - 20) / ratio,
+        ratio < 1 ? layout.tileH * 2.9 : layout.tileH * 1.65);
+    const width = height * ratio;
+    const left = tile.col * layout.cellW - x;
+    const top = tile.row * layout.cellH - y;
+    const localLeft = Math.max(8, Math.min(layout.width - width - 8, left + (layout.tileW - width) / 2));
+    const localTop = Math.max(8, Math.min(layout.height - height - 8, top + (layout.tileH - height) / 2));
+    const dx = localLeft - left;
+    const dy = localTop - top;
+
+    for (const item of visible.values()) {
+        if (item === tile) {
+            item.element.style.setProperty('--preview-width', `${width}px`);
+            item.element.style.setProperty('--preview-height', `${height}px`);
+            item.element.style.setProperty('--shift-x', `${dx}px`);
+            item.element.style.setProperty('--shift-y', `${dy}px`);
+            item.element.classList.remove('is-collapsing');
+            item.element.classList.add('is-previewing');
+        } else {
+            item.element.style.removeProperty('--preview-width');
+            item.element.style.removeProperty('--preview-height');
+            const gx = item.row === tile.row
+                ? (item.col < tile.col ? Math.min(dx, 0) : Math.max(dx + width - layout.tileW, 0))
+                : 0;
+            const gy = item.row === tile.row ? 0 : item.row < tile.row ? Math.min(dy, 0) : Math.max(dy + height - layout.tileH, 0);
+            item.element.style.setProperty('--shift-x', `${gx}px`);
+            item.element.style.setProperty('--shift-y', `${gy}px`);
+        }
+    }
+}
+
+function stopPan() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    targetX = x;
+    targetY = y;
+    gridWindow.classList.remove('is-moving');
+}
+
+function panBy(dx, dy) {
+    if (!layout) return;
+    gridWindow.classList.add('is-moving');
     setPreview(null);
-    playing = project;
-    project.video ??= createVideo(project);
-    project.card.classList.add('is-playing');
-    gallery.classList.add('is-playing');
-    gallery.scrollLeft = project.card.offsetLeft;
-    updateLabels();
-    project.video.play().catch(() => finishPlayback(project));
-
-    const top = gallery.getBoundingClientRect().top;
-    const headerBottom = document.querySelector('.header').getBoundingClientRect().bottom;
-    if (top < headerBottom || top + innerHeight * 0.68 > innerHeight) {
-        window.scrollBy({ top: top - headerBottom, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    targetX += dx;
+    targetY += dy;
+    if (reducedMotion.matches) {
+        x = targetX;
+        y = targetY;
+        render();
+        stopPan();
+    } else if (!frame) {
+        lastFrame = performance.now();
+        frame = requestAnimationFrame(animatePan);
     }
 }
 
-gallery.addEventListener('pointermove', event => {
-    if (!mouseHover.matches || event.pointerType === 'touch' || playing || wheelTarget !== null) return;
-    const project = projectsByCard.get(event.target.closest('.project-card'));
-    setPreview(project ?? null);
-});
-gallery.addEventListener('pointerleave', () => setPreview(null));
-gallery.addEventListener('focusin', event => {
-    if (!playing && event.target.matches(':focus-visible')) {
-        const project = projectsByCard.get(event.target.closest('.project-card'));
-        if (project) setPreview(project);
+let lastFrame = 0;
+function animatePan(now) {
+    const progress = 1 - Math.exp(-Math.min(40, now - lastFrame) / 56);
+    lastFrame = now;
+    x += (targetX - x) * progress;
+    y += (targetY - y) * progress;
+    if (Math.hypot(targetX - x, targetY - y) < .35) {
+        x = targetX;
+        y = targetY;
+        stopPan();
+    } else {
+        frame = requestAnimationFrame(animatePan);
     }
-});
-gallery.addEventListener('focusout', event => {
-    if (event.target.matches('.project-toggle') && !preview?.card.matches(':hover')) setPreview(null);
-});
+    render();
+}
 
-gallery.addEventListener('wheel', event => {
-    if (event.ctrlKey) return;
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    if (!delta) return;
-    if (playing) {
-        event.preventDefault();
-        return;
-    }
-    const time = performance.now();
-    const max = gallery.scrollWidth - gallery.clientWidth;
-    if (time - lastWheelTime > 160) {
-        wheelCaptured = delta < 0 ? gallery.scrollLeft > 1 : gallery.scrollLeft < max - 1;
-    }
-    lastWheelTime = time;
-    if (!wheelCaptured) return;
+gridWindow.addEventListener('wheel', event => {
+    if (event.ctrlKey || playing || !layout) return;
     event.preventDefault();
-    setPreview(null);
-    const multiplier = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? gallery.clientWidth : 1;
-    wheelTarget = Math.max(0, Math.min(max, (wheelTarget ?? gallery.scrollLeft) + delta * multiplier));
-    moveGalleryTo(wheelTarget);
+    keyboard = false;
+    const factor = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? layout.height : 1;
+    const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+    panBy(dx * factor, (event.shiftKey && !event.deltaX ? 0 : event.deltaY) * factor);
 }, { passive: false });
 
+gridWindow.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || playing || !layout) return;
+    keyboard = false;
+    highlightCenter();
+    stopPan();
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+});
+gridWindow.addEventListener('pointermove', event => {
+    if (playing || !layout) return;
+    if (drag?.id === event.pointerId) {
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+        if (!drag.moved) {
+            drag.moved = true;
+            gridWindow.setPointerCapture(event.pointerId);
+            gridWindow.classList.add('is-dragging', 'is-moving');
+            setPreview(null);
+        }
+        x -= dx;
+        y -= dy;
+        targetX = x;
+        targetY = y;
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        if (!dragFrame) dragFrame = requestAnimationFrame(() => {
+            dragFrame = 0;
+            render();
+        });
+        return;
+    }
+    if (frame || event.pointerType !== 'mouse') return;
+    keyboard = false;
+    highlightCenter();
+    setPreview(tileLookup.get(event.target.closest('.project-tile')) ?? null);
+});
+function endDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    gridWindow.classList.remove('is-dragging', 'is-moving');
+}
+gridWindow.addEventListener('pointerup', endDrag);
+gridWindow.addEventListener('pointercancel', endDrag);
+gridWindow.addEventListener('lostpointercapture', endDrag);
+gridWindow.addEventListener('pointerleave', event => {
+    if (drag?.id === event.pointerId && !drag.moved) endDrag(event);
+    if (!playing && !drag) setPreview(null);
+});
+gridWindow.addEventListener('click', event => {
+    const tile = tileLookup.get(event.target.closest('.project-tile'));
+    if (tile && !playing) openProject(tile);
+});
+
+gallery.addEventListener('focus', () => {
+    if (!layout || !gallery.matches(':focus-visible')) return;
+    keyboard = true;
+    highlightCenter();
+});
+gallery.addEventListener('blur', () => {
+    keyboard = false;
+    centered?.element.classList.remove('is-centered');
+    centered = null;
+});
 gallery.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && playing) {
-        togglePlayback(playing);
-    } else if (!playing && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    if (playing) {
+        if (event.key === 'Escape') closeProject();
+        return;
+    }
+    if (!layout || event.target !== gallery) return;
+    const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (direction) {
         event.preventDefault();
-        setPreview(null);
-        moveGalleryTo(gallery.scrollLeft + (event.key === 'ArrowLeft' ? -1 : 1) * gallery.clientWidth * 0.65);
+        keyboard = true;
+        panBy(direction[0] * layout.cellW, direction[1] * layout.cellH);
+    } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        const tile = centerTile();
+        if (tile) openProject(tile);
     }
 });
 
-document.addEventListener('portfolio-languagechange', updateLabels);
-updateLabels();
+function playerTransform(tile) {
+    const from = tile.button.getBoundingClientRect();
+    const to = player.getBoundingClientRect();
+    return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+}
+
+function setPauseLabel() {
+    const pause = document.documentElement.lang === 'ru' ? 'Пауза' : 'Pause';
+    pauseButton.setAttribute('aria-label', playing ? `${pause} — ${titleFor(playing.project)}` : pause);
+}
+
+function openProject(tile) {
+    stopPan();
+    playing = { project: tile.project, tile };
+    const asset = `assets/project-${tile.project.format}.mp4`;
+    if (video.getAttribute('src') !== asset) video.src = asset;
+    video.currentTime = tile.project.time;
+    video.style.filter = `hue-rotate(${tile.project.hue - 210}deg)`;
+    player.hidden = false;
+    gridWindow.inert = true;
+    setPauseLabel();
+    if (!reducedMotion.matches) {
+        playerAnimation = player.animate([
+            { transform: playerTransform(tile), opacity: .45, borderRadius: '13px' },
+            { transform: 'none', opacity: 1, borderRadius: '0px' },
+        ], { duration: 330, easing: 'cubic-bezier(.18, .78, .24, 1)' });
+    }
+    pauseButton.focus({ preventScroll: true });
+    video.play().catch(() => {
+        if (playing?.tile === tile) closeProject();
+    });
+
+    const bounds = gallery.getBoundingClientRect();
+    if (bounds.top < 12 || bounds.bottom > innerHeight) {
+        window.scrollBy({ top: bounds.top - 12, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    }
+}
+
+async function closeProject() {
+    if (!playing || playing.closing) return;
+    playing.closing = true;
+    playing.project.time = video.ended ? 0 : video.currentTime;
+    video.pause();
+    playerAnimation?.cancel();
+    const tile = playing.tile;
+    // A resize can recycle this tile while the full-width player is open.
+    if (!reducedMotion.matches && tile.project === playing.project && tile.element.isConnected) {
+        playerAnimation = player.animate([
+            { transform: 'none', opacity: 1, borderRadius: '0px' },
+            { transform: playerTransform(tile), opacity: 0, borderRadius: '13px' },
+        ], { duration: 260, easing: 'cubic-bezier(.18, .78, .24, 1)' });
+        await playerAnimation.finished.catch(() => {});
+    }
+    const restoreFocus = document.activeElement === pauseButton;
+    player.hidden = true;
+    gridWindow.inert = false;
+    playing = null;
+    if (restoreFocus) gallery.focus({ preventScroll: true });
+}
+
+pauseButton.addEventListener('click', closeProject);
+video.addEventListener('ended', closeProject);
+document.addEventListener('portfolio-languagechange', () => {
+    for (const tile of visible.values()) labelTile(tile);
+    setPauseLabel();
+});
