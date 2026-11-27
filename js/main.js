@@ -9,8 +9,8 @@ const translations = {
         'hero.btn2':     'Discuss project',
 
         'portfolio.h2':  'Selected projects',
-        'portfolio.hint': 'Scroll or drag to explore',
-        'portfolio.keys': 'Use the arrow keys to move and Enter to play the project in the center.',
+        'portfolio.hint': 'Drag the canvas · Move across a frame to skim the video',
+        'portfolio.keys': 'Use arrow keys on the canvas to move. Tab to a frame and use left or right to skim. Enter plays the video and Escape pauses.',
 
         'hud.top.h3':    '10 years of experience',
         'hud.top.p':     '10 years in video production. I evolved from a camera operator to an editor—I know the entire pipeline from the inside out.',
@@ -36,8 +36,8 @@ const translations = {
         'hero.btn2':     'Обсудить проект',
 
         'portfolio.h2':  'Избранные проекты',
-        'portfolio.hint': 'Листайте колесом или перетаскивайте',
-        'portfolio.keys': 'Стрелки перемещают поле, Enter запускает проект в центре.',
+        'portfolio.hint': 'Перетаскивайте поле · Ведите по кадру для промотки',
+        'portfolio.keys': 'Стрелки перемещают поле. Tab выбирает кадр, стрелки влево и вправо проматывают. Enter запускает видео, Escape ставит на паузу.',
 
         'hud.top.h3':    '10 лет опыта',
         'hud.top.p':     'Работаю в производстве видео 10 лет. Вырос из оператора и ушел в монтаж — отлично знаю весь пайплайн изнутри.',
@@ -85,3 +85,37 @@ const heroObserver = new IntersectionObserver(([entry]) => {
     hero.classList.toggle('hero-visible', entry.isIntersecting);
 });
 heroObserver.observe(hero);
+
+// Magnetic movement is local to the element under the pointer.
+const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+for (const element of document.querySelectorAll('.btn-primary, .btn-secondary, .hud-block')) {
+    const strength = element.classList.contains('hud-block') ? .09 : .15;
+    let frame = 0;
+    let point = null;
+
+    function updateMagnet() {
+        frame = 0;
+        if (!point) return;
+        const bounds = element.getBoundingClientRect();
+        element.style.setProperty('--magnet-x', `${(point.x - bounds.left - bounds.width / 2) * strength}px`);
+        element.style.setProperty('--magnet-y', `${(point.y - bounds.top - bounds.height / 2) * strength}px`);
+    }
+
+    element.addEventListener('pointermove', event => {
+        if (!motion.matches || event.pointerType !== 'mouse') return;
+        point = { x: event.clientX, y: event.clientY };
+        if (!frame) frame = requestAnimationFrame(updateMagnet);
+    });
+
+    function resetMagnet() {
+        point = null;
+        cancelAnimationFrame(frame);
+        frame = 0;
+        element.style.removeProperty('--magnet-x');
+        element.style.removeProperty('--magnet-y');
+    }
+
+    element.addEventListener('pointerleave', resetMagnet);
+    element.addEventListener('pointercancel', resetMagnet);
+    motion.addEventListener('change', resetMagnet);
+}

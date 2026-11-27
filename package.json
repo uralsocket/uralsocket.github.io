@@ -1,0 +1,15 @@
+{
+  "name": "gleb-day-portfolio",
+  "private": true,
+  "scripts": {
+    "build": "esbuild js/projects.jsx --bundle --jsx=automatic --minify --legal-comments=linked --target=es2020 --outfile=js/projects.js",
+    "add-project": "node scripts/add-project.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

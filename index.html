@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n-title-en="Gleb Karavaev | Post-Production" data-i18n-title-ru="Глеб Караваев | Постпродакшн">Gleb Karavaev | Post-Production</title>
-    <link rel="stylesheet" href="css/style.css?v=3">
+    <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 
@@ -63,15 +63,10 @@
         <section id="portfolio" class="portfolio-section" aria-labelledby="portfolio-title">
             <div class="portfolio-heading">
                 <h2 id="portfolio-title" data-i18n="portfolio.h2">Selected projects</h2>
-                <p id="portfolio-hint" data-i18n="portfolio.hint">Scroll or drag to explore</p>
+                <p id="portfolio-hint" data-i18n="portfolio.hint">Drag the canvas · Move across a frame to skim the video</p>
             </div>
-            <p id="portfolio-keys" class="sr-only" data-i18n="portfolio.keys">Use the arrow keys to move and Enter to play the project in the center.</p>
-            <div class="project-gallery" id="project-gallery" role="region" aria-labelledby="portfolio-title" aria-describedby="portfolio-hint portfolio-keys" tabindex="0">
-                <div class="project-window"><div class="project-plane"></div></div>
-                <div class="project-player" hidden>
-                    <video playsinline muted preload="none" aria-hidden="true"></video>
-                    <button type="button" class="project-pause" aria-label="Pause"></button>
-                </div>
+            <p id="portfolio-keys" class="sr-only" data-i18n="portfolio.keys">Use arrow keys on the canvas to move. Tab to a frame and use left or right to skim. Enter plays the video and Escape pauses.</p>
+            <div class="project-gallery" id="project-gallery" role="region" aria-labelledby="portfolio-title" aria-describedby="portfolio-hint portfolio-keys">
             </div>
         </section>
     </main>
@@ -86,7 +81,7 @@
         <p class="footer-copy" data-i18n="footer.copy">© 2026 Gleb Karavaev. All rights reserved.</p>
     </footer>
 
-    <script src="js/main.js?v=2" defer></script>
-    <script src="js/projects.js?v=3" defer></script>
+    <script src="js/main.js?v=4" defer></script>
+    <script src="js/projects.js?v=5" defer></script>
 </body>
 </html>
