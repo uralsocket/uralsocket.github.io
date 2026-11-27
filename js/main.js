@@ -1,5 +1,9 @@
 const translations = {
     en: {
+        'scene.navigation': 'Sections',
+        'scene.intro': 'Introduction',
+        'scene.work': 'Projects',
+        'scene.contact': 'Contact',
         'hero.line1':    'Gleb Karavaev.',
         'hero.line2':    'Full-cycle video editor.',
         'hero.desc':     'I handle the full post-production process, from editing and motion graphics to sound design and color grading.',
@@ -30,6 +34,10 @@ const translations = {
         'footer.copy':   '© 2026 Gleb Karavaev. All rights reserved.',
     },
     ru: {
+        'scene.navigation': 'Разделы',
+        'scene.intro': 'Вступление',
+        'scene.work': 'Работы',
+        'scene.contact': 'Контакты',
         'hero.line1':    'Глеб Караваев.',
         'hero.line2':    'Режиссёр монтажа полного цикла.',
         'hero.desc':     'Беру на себя весь постпродакшн: монтаж, моушн-графику, саунд-дизайн и цветокоррекцию.',

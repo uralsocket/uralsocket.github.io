@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Редактор портфолио · gleb.day</title>
+    <link rel="stylesheet" href="/editor.css">
+    <script src="/editor.js" type="module"></script>
+</head>
+<body>
+    <header>
+        <div><p class="hostname">gleb.day</p><h1>Редактор портфолио</h1></div>
+        <button class="primary" id="publish" type="button" disabled>Опубликовать на сайте</button>
+    </header>
+    <p id="status" role="status">Подключаюсь к редактору…</p>
+    <main id="workspace" hidden>
+        <aside>
+            <button class="new" id="new" type="button">＋ Новая работа</button>
+            <label for="projects">Работы</label>
+            <select id="projects" size="13" aria-label="Работы"></select>
+        </aside>
+        <form id="project">
+            <div class="fields">
+                <label>Название <input id="title-ru" maxlength="140" required></label>
+                <label>Название на английском <input id="title-en" maxlength="140"></label>
+                <label>Роль <input id="role-ru" maxlength="140" placeholder="Монтаж, цвет…"></label>
+                <label>Роль на английском <input id="role-en" maxlength="140"></label>
+            </div>
+            <label id="file-field">Видеофайл <input type="file" id="source" accept="video/*,.mov,.mkv,.mxf"></label>
+            <video id="preview" controls preload="metadata" playsinline hidden></video>
+            <section aria-labelledby="notes-label">
+                <div class="heading"><h2 id="notes-label">Комментарии</h2>
+                    <button id="add-note" type="button">＋ На текущем кадре</button>
+                </div>
+                <div id="notes"></div>
+            </section>
+            <div class="form-footer">
+                <button class="primary" id="save" type="submit">Сохранить работу</button>
+            </div>
+        </form>
+    </main>
+    <template id="note-template">
+        <div class="note">
+            <label>Таймкод <input class="at" placeholder="00:12.500" required></label>
+            <label>Показ, сек. <input class="length" type="number" min="1" max="30" value="6" required></label>
+            <button class="seek" type="button">К кадру</button>
+            <button class="remove" type="button" aria-label="Удалить комментарий">×</button>
+            <label class="message">Комментарий <textarea class="ru" rows="2" maxlength="240"></textarea></label>
+            <label class="message">Комментарий на английском <textarea class="en" rows="2" maxlength="240"></textarea></label>
+        </div>
+    </template>
+</body>
+</html>

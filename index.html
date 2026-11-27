@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n-title-en="Gleb Karavaev | Post-Production" data-i18n-title-ru="Глеб Караваев | Постпродакшн">Gleb Karavaev | Post-Production</title>
     <link rel="preload" href="assets/cover.webp" as="image">
-    <link rel="stylesheet" href="css/style.css?v=8">
+    <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 
@@ -20,7 +20,7 @@
     </header>
 
     <main>
-        <section class="hero" data-scene="hero" aria-labelledby="hero-title">
+        <section id="intro" class="hero" data-scene="hero" aria-labelledby="hero-title">
             <div class="hero-bg"></div>
             <div class="hud-cards">
                 <div class="hud-block hud-block--top" tabindex="0">
@@ -80,6 +80,12 @@
         <p class="footer-copy" data-i18n="footer.copy">© 2026 Gleb Karavaev. All rights reserved.</p>
     </footer>
 
+    <nav class="scene-nav" aria-label="Sections" data-i18n-label="scene.navigation" hidden>
+        <a href="#intro" aria-label="Introduction" data-i18n-label="scene.intro"></a>
+        <a href="#portfolio" aria-label="Projects" data-i18n-label="scene.work"></a>
+        <a href="#footer" aria-label="Contact" data-i18n-label="scene.contact"></a>
+    </nav>
+
     <dialog id="more-projects" class="more-dialog" aria-labelledby="more-title">
         <div class="more-panel">
             <div class="more-header">
@@ -116,8 +122,8 @@
         </div>
     </dialog>
 
-    <script src="js/main.js?v=5" defer></script>
-    <script src="js/projects.js?v=8" defer></script>
-    <script src="js/scenes.js?v=1" defer></script>
+    <script src="js/main.js?v=6" defer></script>
+    <script src="js/projects.js?v=9" defer></script>
+    <script src="js/scenes.js?v=2" defer></script>
 </body>
 </html>

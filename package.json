@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "esbuild js/projects.jsx --bundle --jsx=automatic --minify --legal-comments=linked --target=es2020 --outfile=js/projects.js",
+    "editor": "node _editor/server.mjs",
     "add-project": "node scripts/add-project.mjs"
   },
   "dependencies": {

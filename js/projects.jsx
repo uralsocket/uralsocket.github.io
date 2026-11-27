@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import projects from '../assets/projects.json';
+import fallbackProjects from '../assets/projects.json';
 import { clamp, createWall } from './project-wall.js';
 
 const gallery = document.getElementById('project-gallery');
@@ -9,9 +9,9 @@ const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const languageOfPage = () => document.documentElement.lang === 'ru' ? 'ru' : 'en';
 const locale = {
     en: { play: 'Play', pause: 'Pause', sound: 'Sound', timeline: 'Video position',
-        failed: 'The video could not be opened. Please try again.' },
+        note: 'Editing note', failed: 'The video could not be opened. Please try again.' },
     ru: { play: 'Смотреть', pause: 'Пауза', sound: 'Звук', timeline: 'Позиция в видео',
-        failed: 'Видео не открылось. Попробуйте ещё раз.' },
+        note: 'Комментарий к монтажу', failed: 'Видео не открылось. Попробуйте ещё раз.' },
 };
 
 function timecode(seconds) {
@@ -62,18 +62,20 @@ function frameTransform(frame, projection) {
     return `translate3d(${frame.left - projection.left}px,${frame.top - projection.top}px,0) scale(${frame.width / projection.width},${frame.height / projection.height})`;
 }
 
-function ProjectGallery() {
+function ProjectGallery({ projects }) {
     const [language, setLanguage] = useState(languageOfPage);
     const [playing, setPlaying] = useState(null);
     const [phase, setPhase] = useState(null);
     const [error, setError] = useState(false);
     const [muted, setMuted] = useState(false);
+    const [visibleNotes, setVisibleNotes] = useState([]);
     const view = useRef(null);
     const plane = useRef(null);
     const wall = useRef(null);
     const projection = useRef(null);
     const curtain = useRef(null);
     const transport = useRef(null);
+    const noteArea = useRef(null);
     const pause = useRef(null);
     const video = useRef(null);
     const slider = useRef(null);
@@ -99,8 +101,17 @@ function ProjectGallery() {
 
     useEffect(() => {
         const update = () => setLanguage(languageOfPage());
+        const chapter = gallery.closest('[data-scene]');
+        const leave = () => {
+            if (playback.current) closeProject();
+            else clearPreview();
+        };
         document.addEventListener('portfolio-languagechange', update);
-        return () => document.removeEventListener('portfolio-languagechange', update);
+        chapter.addEventListener('sceneleave', leave);
+        return () => {
+            document.removeEventListener('portfolio-languagechange', update);
+            chapter.removeEventListener('sceneleave', leave);
+        };
     }, []);
 
     function cancelHover() {
@@ -122,8 +133,9 @@ function ProjectGallery() {
         if (active.current?.node === node) return active.current;
         active.current?.node.classList.remove('has-preview-frame');
         const project = projects.find(item => item.id === node.dataset.id);
-        wall.current.focus(project.id);
+        wall.current.focus(project.id, point);
         const bounds = wall.current.rect(project.id);
+        if (!bounds) return;
         node.style.setProperty('--skim-inset', `${skimInset(bounds)}px`);
         const selection = {
             node, project, settleUntil: performance.now() + (lessMotion.matches ? 0 : 450),
@@ -155,6 +167,7 @@ function ProjectGallery() {
         if (label.textContent !== display) label.textContent = display;
         const frame = Math.round(fraction * (project.frames - 1));
         if (selection.frame !== frame) {
+            if (!project.preview) return;
             const rows = Math.ceil(project.frames / 6);
             const image = node.querySelector('.project-preview');
             image.style.backgroundSize = `600% ${rows * 100}%`;
@@ -220,6 +233,13 @@ function ProjectGallery() {
         else cancelHover();
     }
 
+    function enterPointer(event) {
+        if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+        const target = event.target.closest('.project-card');
+        if (!target || target.contains(event.relatedTarget)) return;
+        movePointer(event);
+    }
+
     function movePointer(event) {
         if (event.buttons || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return;
         pointer.current = { clientX: event.clientX, clientY: event.clientY };
@@ -232,6 +252,7 @@ function ProjectGallery() {
         const previous = closing ? getComputedStyle(media).transform : 'none';
         const backdrop = closing ? getComputedStyle(curtain.current).opacity : 0;
         const controls = closing ? getComputedStyle(transport.current).opacity : 0;
+        const notes = closing ? getComputedStyle(noteArea.current).opacity : 0;
         session.animations?.forEach(animation => animation.cancel());
         const full = media.getBoundingClientRect();
         const frame = session.node.querySelector('.project-surface').getBoundingClientRect();
@@ -243,6 +264,7 @@ function ProjectGallery() {
         session.animations = [
             media.animate(closing ? [{ transform: previous, borderRadius: '0' }, folded] : [folded, expanded], options),
             curtain.current.animate([{ opacity: backdrop }, { opacity: closing ? 0 : 1 }], options),
+            noteArea.current.animate([{ opacity: notes }, { opacity: closing ? 0 : 1 }], options),
             transport.current.animate(closing
                 ? [{ opacity: controls }, { opacity: 0, offset: .4 }, { opacity: 0 }]
                 : [{ opacity: 0 }, { opacity: 0, offset: .46 }, { opacity: 1 }], options),
@@ -257,11 +279,11 @@ function ProjectGallery() {
         cancelHover();
         const button = event.currentTarget;
         const node = button.closest('.project-card');
-        const cue = active.current?.node === node ? active.current.cue : savedTimes.current.get(project.id) || 0;
         const session = { button, node, project };
         playback.current = session;
         flushSync(() => {
             setError(false);
+            setVisibleNotes([]);
             setPhase('opening');
             setPlaying(project);
         });
@@ -275,7 +297,8 @@ function ProjectGallery() {
 
         const clip = video.current;
         clip.src = project.source;
-        clip.currentTime = cue;
+        clip.currentTime = 0;
+        updatePlayerTime();
         pause.current.focus({ preventScroll: true });
         clip.play().catch(() => {
             if (playback.current === session && !session.closing) closeProject(null, true);
@@ -309,7 +332,7 @@ function ProjectGallery() {
         if (!lastPointer || document.elementFromPoint(lastPointer.clientX, lastPointer.clientY)
             ?.closest('.project-card') !== session.node) clearPreview();
         restoringFocus.current = true;
-        session.button.focus({ preventScroll: true });
+        if (!gallery.closest('[data-scene]').inert) session.button.focus({ preventScroll: true });
         restoringFocus.current = false;
     }
 
@@ -317,6 +340,7 @@ function ProjectGallery() {
         if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
         event.preventDefault();
         const selection = positionPreview(event.currentTarget.closest('.project-card'), null);
+        if (!selection) return;
         selection.scrubbed = true;
         const delta = event.key === 'ArrowRight' ? 1 : -1;
         renderCue(selection, clamp(selection.cue + delta, 0, selection.project.duration - .05));
@@ -327,13 +351,21 @@ function ProjectGallery() {
         const time = video.current.currentTime;
         slider.current.value = time;
         elapsed.current.textContent = timecode(time);
+        const session = playback.current;
+        if (!session || session.closing) return;
+        const notes = (session.project.notes || []).filter(note => time >= note.at && time < note.at + (note.length || 6));
+        const key = notes.map(note => note.at + ':' + note.text.ru + ':' + note.text.en).join('\n');
+        if (key !== session.noteKey) {
+            session.noteKey = key;
+            setVisibleNotes(notes);
+        }
     }
 
     const strings = locale[language];
     return (
         <>
             <div className={`project-window${phase === 'playing' ? ' is-covered' : ''}`}
-                ref={view} inert={playing !== null} onPointerMove={movePointer}
+                ref={view} inert={playing !== null} onPointerMove={movePointer} onPointerOver={enterPointer}
                 onPointerDown={event => { pointerDown.current = { x: event.clientX, y: event.clientY }; }}
                 onPointerLeave={() => {
                     pointer.current = null;
@@ -354,7 +386,7 @@ function ProjectGallery() {
                     ))}
                 </div>
             </div>
-            <div className="project-player" hidden={!playing} data-phase={phase ?? undefined}
+            <div className={`project-player${playing?.notes?.length ? ' has-notes' : ''}`} hidden={!playing} data-phase={phase ?? undefined}
                 style={{ '--project-ratio': playing ? playing.width / playing.height : 1 }}
                 onKeyDown={event => {
                     if (event.key === 'Escape') {
@@ -366,8 +398,16 @@ function ProjectGallery() {
                 <div className="project-projection" ref={projection}>
                     <video ref={video} playsInline preload="none" muted={muted}
                         poster={playing?.poster} aria-label={playing ? tileTitle(playing, language) : undefined}
-                        onTimeUpdate={updatePlayerTime} onLoadedMetadata={updatePlayerTime}
+                        onTimeUpdate={updatePlayerTime} onLoadedMetadata={updatePlayerTime} onSeeked={updatePlayerTime}
                         onEnded={() => closeProject()} onError={() => closeProject(null, true)} onClick={closeProject} />
+                </div>
+                <div className="project-notes" ref={noteArea} role="status" aria-label={strings.note}>
+                    {visibleNotes.map((note, index) => (
+                        <p className="project-note" key={`${note.at}-${note.text.ru || note.text.en}-${index}`}>
+                            <time>{timecode(note.at)}{note.at % 1 ? '.' + String(Math.round(note.at * 1000) % 1000).padStart(3, '0') : ''}</time>
+                            <span>{note.text[language] || note.text.ru || note.text.en}</span>
+                        </p>
+                    ))}
                 </div>
                 <div className="project-transport" ref={transport}>
                     <button type="button" className="project-pause" ref={pause} onClick={closeProject} aria-label={strings.pause} />
@@ -385,4 +425,11 @@ function ProjectGallery() {
     );
 }
 
-createRoot(gallery).render(<ProjectGallery />);
+const app = createRoot(gallery);
+fetch('assets/projects.json', { cache: 'no-cache' })
+    .then(response => {
+        if (!response.ok) throw new Error('Project catalog unavailable');
+        return response.json();
+    })
+    .catch(() => fallbackProjects)
+    .then(projects => app.render(<ProjectGallery projects={projects} />));

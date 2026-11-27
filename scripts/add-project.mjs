@@ -1,8 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
+import { localized, normalizeNotes } from '../_editor/notes.mjs';
 
-const [source, name, role] = process.argv.slice(2);
+const [source, name, role = '', metadataPath] = process.argv.slice(2);
+const options = metadataPath ? JSON.parse(readFileSync(metadataPath, 'utf8')) : {};
+const title = localized(options.title || { ru: name, en: name }, 'Название', true);
+const credit = localized(options.role || { ru: role, en: role }, 'Роль');
 if (!source || !name?.trim() || !existsSync(source) || !statSync(source).isFile()) {
     process.stderr.write('Usage: pnpm run add-project "/path/to/video.mov" "Project name" ["Role"]\n');
     process.exit(1);
@@ -21,7 +25,7 @@ function run(command, args, capture = false) {
 const manifest = 'assets/projects.json';
 const original = readFileSync(manifest, 'utf8');
 const projects = JSON.parse(original);
-const stem = (name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+const stem = (title.en.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '').slice(0, 52) || 'project');
 const directory = 'assets/reels';
 let id = stem;
@@ -31,6 +35,7 @@ for (let suffix = 2; existsSync(join(directory, id)) || projects.some(project =>
 
 const destination = join(directory, id);
 const temporary = mkdtempSync(join(directory, '.prepare-'));
+const nextManifest = `${temporary}.json`;
 let moved = false;
 let changed = false;
 try {
@@ -64,20 +69,23 @@ try {
     }
 
     const record = {
-        id, title: { en: name.trim(), ru: name.trim() },
+        id, title,
         source: `${destination}/video.mp4`, poster: `${destination}/poster.jpg`,
         preview: `${destination}/preview.jpg`, frames, width, height, duration,
-        ...(role?.trim() ? { role: { en: role.trim(), ru: role.trim() } } : {}),
+        ...(credit ? { role: credit } : {}),
     };
+    const notes = normalizeNotes(options.notes || [], duration);
+    if (notes.length) record.notes = notes;
     const firstPlaceholder = projects.findIndex(project => project.placeholder);
     if (firstPlaceholder >= 0) projects.splice(firstPlaceholder, 1);
     projects.unshift(record);
 
+    writeFileSync(nextManifest, `${JSON.stringify(projects, null, 2)}\n`);
     renameSync(temporary, destination);
     moved = true;
-    writeFileSync(manifest, `${JSON.stringify(projects, null, 2)}\n`);
+    renameSync(nextManifest, manifest);
     changed = true;
-    run('pnpm', ['run', 'build']);
+    if (!metadataPath) run('pnpm', ['run', 'build']);
     process.stdout.write(`Added "${record.title.en}" from ${basename(source)}.\n`);
 } catch (error) {
     if (changed) writeFileSync(manifest, original);
@@ -86,4 +94,5 @@ try {
     process.exitCode = 1;
 } finally {
     rmSync(temporary, { recursive: true, force: true });
+    rmSync(nextManifest, { force: true });
 }
