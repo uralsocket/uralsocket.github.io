@@ -36,8 +36,8 @@ const spare = [];
 const tileLookup = new WeakMap();
 const gap = 12;
 let layout;
-let x = 30;
-let y = 22;
+let x = 0;
+let y = 0;
 let targetX = x;
 let targetY = y;
 let startCol;
@@ -100,8 +100,8 @@ function updateTiles(firstCol, firstRow) {
         spare.push(tile);
     }
 
-    const nextOriginCol = Math.floor(firstCol / 24) * 24;
-    const nextOriginRow = Math.floor(firstRow / 24) * 24;
+    const nextOriginCol = Math.round(firstCol / 4) * 4;
+    const nextOriginRow = Math.round(firstRow / 4) * 4;
     if (originCol !== nextOriginCol || originRow !== nextOriginRow) {
         originCol = nextOriginCol;
         originRow = nextOriginRow;

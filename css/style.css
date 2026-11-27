@@ -72,7 +72,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .hero-content { width: min(100%, 56rem); }
 .hero h1 {
-    font-size: clamp(2.5rem, 5.5vw, 5.1rem);
+    font-size: clamp(2.5rem, 4.7vw, 4.6rem);
     font-weight: 690;
     line-height: 1.01;
     letter-spacing: -.065em;
@@ -82,7 +82,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero-role {
     display: block;
     margin-top: .55em;
-    font-size: .48em;
+    font-size: .52em;
     letter-spacing: -.035em;
     color: #e5e5e9;
 }
@@ -119,7 +119,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hud-cards {
     position: relative;
     width: min(100%, 65rem);
-    min-height: clamp(15rem, 43svh, 30rem);
+    min-height: clamp(15rem, 37svh, 27rem);
 }
 .hud-block {
     --float-delay: 0s;
