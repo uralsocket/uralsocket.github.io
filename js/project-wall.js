@@ -47,7 +47,20 @@ export function restingFrames(projects, width, height) {
     return new Map([...base].map(([id, bounds]) => [id, inset(bounds, gap)]));
 }
 
-export function createWall(stage, plane, projects) {
+export function previewFrame(tile, field, ratio, anchor) {
+    // Keep the frame inside the opaque area of the gallery's feathered edge.
+    const edgeX = field.width * .06;
+    const edgeY = field.height * .09;
+    const coverWidth = Math.max(tile.width, tile.height * ratio) * 1.15;
+    const areaWidth = Math.sqrt(tile.width * tile.height * ratio) * 1.38;
+    const width = Math.min(coverWidth, areaWidth, field.width - 2 * edgeX, (field.height - 2 * edgeY) * ratio);
+    const height = width / ratio;
+    const x = clamp(tile.x + (tile.width - width) * anchor.x, edgeX, field.width - edgeX - width);
+    const y = clamp(tile.y + (tile.height - height) * anchor.y, edgeY, field.height - edgeY - height);
+    return { x, y, width, height };
+}
+
+export function createWall(stage, plane, projects, onLayout) {
     const cards = [...plane.children];
     let positions;
 
@@ -60,6 +73,7 @@ export function createWall(stage, plane, projects) {
                 left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px`,
             });
         }
+        onLayout?.();
     }
 
     const resize = new ResizeObserver(layout);

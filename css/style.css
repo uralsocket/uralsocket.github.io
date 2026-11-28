@@ -326,13 +326,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .project-lens {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-    transform-origin: var(--lens-x, 50%) var(--lens-y, 50%);
-    transition: transform .26s cubic-bezier(.2,.7,.28,1);
+    transition: top .26s, left .26s, width .26s, height .26s;
+    transition-timing-function: cubic-bezier(.2,.7,.28,1);
 }
 .project-card.is-preview .project-lens {
-    transform: scale(1.15);
+    top: var(--lens-y);
+    left: var(--lens-x);
+    width: var(--lens-width);
+    height: var(--lens-height);
     transition-duration: .34s;
 }
 .project-surface {
@@ -341,6 +347,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     display: block;
     overflow: hidden;
     isolation: isolate;
+    container-type: size;
     border: 1px solid #e8eed23a;
     border-radius: 8px;
     background: #1c201a;
@@ -357,13 +364,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .project-poster, .project-preview { position: absolute; inset: 0; width: 100%; height: 100%; }
 .project-poster { object-fit: cover; }
+.project-card.is-preview .project-poster { object-fit: contain; }
 .project-preview {
     display: none;
     inset: auto;
     top: 50%;
     left: 50%;
-    width: max(100%, calc(100cqh * var(--clip-ratio)));
-    height: max(100%, calc(100cqw / var(--clip-ratio)));
+    width: min(100%, calc(100cqh * var(--clip-ratio)));
+    height: min(100%, calc(100cqw / var(--clip-ratio)));
     transform: translate(-50%, -50%);
     background-repeat: no-repeat;
 }
@@ -1056,8 +1064,4 @@ html.scene-mode, .scene-mode body {
     color: #f2f5ec;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .project-card.is-preview .project-lens { transform: none; }
 }

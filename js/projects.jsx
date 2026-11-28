@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import fallbackProjects from '../assets/projects.json';
-import { clamp, createWall } from './project-wall.js';
+import { clamp, createWall, previewFrame } from './project-wall.js';
 
 const gallery = document.getElementById('project-gallery');
 const playingHeading = document.getElementById('portfolio-playing-title');
@@ -104,7 +104,9 @@ function ProjectGallery({ projects }) {
     const restoringFocus = useRef(false);
 
     useLayoutEffect(() => {
-        wall.current = createWall(view.current, plane.current, projects);
+        wall.current = createWall(view.current, plane.current, projects, () => {
+            if (active.current) placeLens(active.current);
+        });
         const clip = video.current;
         return () => {
             const session = playback.current;
@@ -150,23 +152,37 @@ function ProjectGallery({ projects }) {
         active.current = null;
     }
 
+    function placeLens(selection) {
+        const { node, project, anchor } = selection;
+        const tile = wall.current.rect(project.id);
+        if (!tile) return;
+        const { clientWidth: width, clientHeight: height } = view.current;
+        const frame = previewFrame(tile, { width, height }, project.width / project.height, anchor);
+        node.style.setProperty('--lens-x', `${frame.x - tile.x}px`);
+        node.style.setProperty('--lens-y', `${frame.y - tile.y}px`);
+        node.style.setProperty('--lens-width', `${frame.width}px`);
+        node.style.setProperty('--lens-height', `${frame.height}px`);
+        node.style.setProperty('--skim-inset', `${skimInset(frame)}px`);
+    }
+
     function positionPreview(node, point) {
         if (active.current?.node === node) return active.current;
         const project = projects.find(item => item.id === node.dataset.id);
         const bounds = wall.current.rect(project.id);
         if (!bounds) return;
         clearPreview();
-        const axis = (position, start, size) => `${clamp((position - start) / size, 0, 1) * 100}%`;
-        node.style.setProperty('--lens-x', point ? axis(point.x, bounds.x, bounds.width) : '50%');
-        node.style.setProperty('--lens-y', point ? axis(point.y, bounds.y, bounds.height) : '50%');
-        node.style.setProperty('--skim-inset', `${skimInset(bounds)}px`);
-        node.classList.add('is-preview');
+        const anchor = point ? {
+            x: clamp((point.x - bounds.x) / bounds.width, 0, 1),
+            y: clamp((point.y - bounds.y) / bounds.height, 0, 1),
+        } : { x: .5, y: .5 };
         const selection = {
-            node, project,
+            node, project, anchor,
             cue: savedTimes.current.get(project.id) || 0,
             scrubbed: false, frame: -1,
         };
         active.current = selection;
+        placeLens(selection);
+        node.classList.add('is-preview');
         if (sprite.current?.node !== node && project.preview) {
             const old = sprite.current?.node;
             if (old) {
