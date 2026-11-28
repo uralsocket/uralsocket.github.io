@@ -114,7 +114,7 @@ function copyFor(lang, profile = mode) {
     return profile === 'drone' ? { ...translations[lang], ...droneCopy[lang] } : translations[lang];
 }
 
-function applyLanguage(lang, deferredCopy) {
+function applyLanguage(lang) {
     const copy = copyFor(lang);
     const attributes = mode === 'drone'
         ? { ru: 'Глеб Караваев | Оператор квадрокоптера', en: 'Gleb Karavaev | Drone Operator' }
@@ -126,7 +126,6 @@ function applyLanguage(lang, deferredCopy) {
     }
     document.title = attributes?.[lang] || document.querySelector('title').getAttribute(`data-i18n-title-${lang}`);
     for (const element of document.querySelectorAll('[data-i18n]')) {
-        if (deferredCopy?.has(element)) continue;
         const content = copy[element.dataset.i18n];
         if (element.textContent !== content) element.textContent = content;
     }
@@ -170,11 +169,11 @@ roleSwitch.href = switchHref();
 roleSwitch.addEventListener('pointerenter', preloadDrone, { once: true });
 roleSwitch.addEventListener('focus', preloadDrone, { once: true });
 
-function applyMode(next, deferredCopy) {
+function applyMode(next) {
     if (mode === next) return;
     mode = next;
     document.documentElement.dataset.portfolioMode = mode;
-    applyLanguage(language, deferredCopy);
+    applyLanguage(language);
     roleSwitch.href = switchHref();
     document.dispatchEvent(new Event('portfolio-modechange'));
 }
@@ -187,6 +186,77 @@ function finishRoleTransition(session) {
     applyLanguage(language);
 }
 
+function transitionRole(session, next, url) {
+    const direction = next === 'drone' ? 1 : -1;
+    const hero = document.querySelector('.hero');
+    const { left, top, width, height } = hero.getBoundingClientRect();
+    const controls = [...document.querySelectorAll('.hud-block, .hero-buttons > *, .role-switch, .lang-switch, .scene-nav')];
+    const copy = [...document.querySelectorAll('.hero-role [data-i18n], .hero .body-text [data-i18n]')];
+    const images = [...hero.querySelectorAll('.hero-bg > div')];
+    const incoming = images.find(element => element.classList.contains(`hero-${next}-photo`));
+    const outgoing = images.find(element => element !== incoming);
+    const together = effects => Promise.allSettled(effects.map(effect => effect.finished));
+    const atRest = { opacity: 1, filter: 'blur(0px)', transform: 'none' };
+
+    function animate(element, frames, options) {
+        const effect = element.animate(frames, { fill: 'both', ...options });
+        session.animations.push(effect);
+        return effect;
+    }
+
+    function scatter(element, i, entering) {
+        const bounds = element.getBoundingClientRect();
+        const cx = bounds.left + bounds.width / 2 - (left + width / 2);
+        const cy = bounds.top + bounds.height / 2 - (top + height * .47);
+        const angle = Math.atan2(cy, cx);
+        const distance = Math.min(156, Math.max(70, width * .13));
+        const rest = { ...atRest, transform: getComputedStyle(element).transform };
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance * .84;
+        const gone = { opacity: 0, filter: 'blur(13px)', transform: `translate3d(${x}px,${y}px,0) scale(.94)` };
+        return animate(element, entering ? [gone, rest] : [rest, gone], {
+            duration: entering ? 605 : 462,
+            delay: i % 6 * 19,
+            easing: entering ? 'cubic-bezier(.16,.76,.24,1)' : 'cubic-bezier(.47,.07,.66,.32)',
+        });
+    }
+
+    function exchangeText(element, i, entering) {
+        const diffuse = { opacity: 0, filter: 'blur(10px)' };
+        const sharp = { opacity: 1, filter: 'blur(0px)' };
+        return animate(element, entering ? [diffuse, sharp] : [sharp, diffuse], {
+            duration: entering ? 438 : 382,
+            delay: (entering ? 95 : 65) + i * 72,
+            easing: entering ? 'cubic-bezier(.19,.67,.23,1)' : 'cubic-bezier(.43,.1,.61,1)',
+        });
+    }
+
+    const camera = { duration: 1290, easing: 'cubic-bezier(.34,.1,.25,1)' };
+    function photo(shift, zoom, blur, opacity, offset) {
+        return { transform: `translate3d(${shift * direction}%,0,0) scale(${zoom})`, filter: `blur(${blur}px)`, opacity, offset };
+    }
+    const backgrounds = [
+        animate(outgoing, [photo(0,1,0,1,0), photo(-4.2,1.12,8,.9,.48), photo(-9,1.24,14,0,1)], camera),
+        animate(incoming, [photo(9,1.24,14,0,0), photo(4.1,1.12,9,.72,.48), photo(0,1,0,1,1)], camera),
+    ];
+    const leave = [
+        ...controls.map((element, i) => scatter(element, i, false)),
+        ...copy.map((element, i) => exchangeText(element, i, false)),
+    ];
+
+    return together(leave).then(() => {
+        if (roleTransition !== session) return;
+        history.pushState(null, '', url);
+        applyMode(next);
+        leave.forEach(effect => effect.cancel());
+        const enter = [
+            ...controls.map((element, i) => scatter(element, i, true)),
+            ...copy.map((element, i) => exchangeText(element, i, true)),
+        ];
+        return together([...backgrounds, ...enter]);
+    });
+}
+
 roleSwitch.addEventListener('click', async event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -196,44 +266,15 @@ roleSwitch.addEventListener('click', async event => {
     document.documentElement.classList.add('role-changing');
     const next = mode === 'drone' ? 'post' : 'drone';
     const url = switchHref();
-    const copyGroups = [
-        [...document.querySelectorAll('.hero-role [data-i18n], .hero .body-text [data-i18n]')],
-        ...[...document.querySelectorAll('.hud-block')].map(block => [...block.querySelectorAll('[data-i18n]')]),
-        [...document.querySelectorAll('.hero-buttons a[data-i18n]')],
-    ];
-    const copyElements = new Set(copyGroups.flat());
     if (next === 'drone') await Promise.race([preloadDrone(), new Promise(resolve => setTimeout(resolve, 200))]);
     if (roleTransition !== session) return;
 
-    history.pushState(null, '', url);
-    const animate = !reducedMotion.matches && roleSwitch.animate;
-    if (!animate) {
+    if (!reducedMotion.matches && roleSwitch.animate) {
+        await transitionRole(session, next, url);
+    } else {
+        history.pushState(null, '', url);
         applyMode(next);
-        finishRoleTransition(session);
-        return;
     }
-
-    applyMode(next, copyElements);
-    const effects = copyGroups.map(async (elements, index) => {
-        const visible = elements.filter(element => Number(getComputedStyle(element).opacity) > .1);
-        const initial = { filter: 'blur(0px)', opacity: 1 };
-        const blurred = { filter: 'blur(7px)', opacity: 0 };
-        const phase = (frames, duration, delay, easing) => visible.map(element => {
-            const effect = element.animate(frames, { duration, delay, easing, fill: 'forwards' });
-            session.animations.push(effect);
-            return effect;
-        });
-        const out = phase([initial, blurred], 155, index * 24, 'cubic-bezier(.47,.1,.62,1)');
-        await Promise.allSettled(out.map(animation => animation.finished));
-        if (roleTransition !== session) return;
-        const copy = copyFor(language);
-        elements.forEach(element => { element.textContent = copy[element.dataset.i18n]; });
-        const incoming = phase([blurred, initial], 258, 0, 'cubic-bezier(.16,.67,.25,1)');
-        out.forEach(animation => animation.cancel());
-        await Promise.allSettled(incoming.map(animation => animation.finished));
-        incoming.forEach(animation => animation.cancel());
-    });
-    await Promise.allSettled(effects);
     finishRoleTransition(session);
 });
 window.addEventListener('popstate', () => {

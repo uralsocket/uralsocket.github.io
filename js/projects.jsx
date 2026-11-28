@@ -145,7 +145,7 @@ function ProjectGallery({ projects }) {
         if (!bounds) return;
         node.style.setProperty('--skim-inset', `${skimInset(bounds)}px`);
         const selection = {
-            node, project, settleUntil: performance.now() + (lessMotion.matches ? 0 : 450),
+            node, project,
             cue: savedTimes.current.get(project.id) || 0,
             scrubbed: false, entered: point, frame: -1,
         };
@@ -203,34 +203,47 @@ function ProjectGallery({ projects }) {
         return document.elementFromPoint(clientX, clientY)?.closest('.project-card');
     }
 
-    function scheduleHover(tile, point) {
+    function stagePoint(clientX, clientY) {
+        const stage = view.current.getBoundingClientRect();
+        return { x: clientX - stage.left, y: clientY - stage.top };
+    }
+
+    function atHoverOrigin(selection, point) {
+        const origin = selection?.entered;
+        return origin && Math.hypot(point.x - origin.x, point.y - origin.y) <= 12;
+    }
+
+    function scheduleHover(tile) {
         if (hoverCandidate.current?.tile === tile) return;
         cancelHover();
         const timer = setTimeout(() => {
             hoverCandidate.current = null;
-            if (!pointer.current || playback.current) return;
+            if (!pointer.current || playback.current || wall.current.moving()) return;
             const { clientX, clientY } = pointer.current;
-            if (tile && hoveredTile(clientX, clientY) === tile) positionPreview(tile, point);
-            else if (!tile && !hoveredTile(clientX, clientY)) clearPreview();
-        }, tile ? 80 : 105);
+            const point = stagePoint(clientX, clientY);
+            if (atHoverOrigin(active.current, point)) return;
+            const hit = hoveredTile(clientX, clientY);
+            if (tile && hit === tile) positionPreview(tile, point);
+            else if (!tile && !hit) clearPreview();
+        }, tile ? 75 : 110);
         hoverCandidate.current = { tile, timer };
     }
 
     function previewAtPointer() {
         pointerFrame.current = 0;
         if (!pointer.current || playback.current) return;
+        if (wall.current.moving()) {
+            cancelHover();
+            return;
+        }
         const { clientX, clientY } = pointer.current;
-        const stage = view.current.getBoundingClientRect();
-        const point = { x: clientX - stage.left, y: clientY - stage.top };
+        const point = stagePoint(clientX, clientY);
         const hit = document.elementFromPoint(clientX, clientY);
         const tile = hit?.closest('.project-card');
         const current = active.current;
         if (current) {
-            const id = current.project.id;
-            const bounds = wall.current.rect(id);
-            const inTransition = performance.now() < current.settleUntil;
-            const original = inTransition && wall.current.rest(id);
-            if (within(bounds, point, 8) || tile === current.node || within(original, point, 5)) {
+            const bounds = wall.current.rect(current.project.id);
+            if (atHoverOrigin(current, point) || tile === current.node || (!tile && within(bounds, point, 8))) {
                 cancelHover();
                 if (hit?.closest('.project-play, .project-caption')) return;
                 const inset = skimInset(bounds);
@@ -242,8 +255,8 @@ function ProjectGallery({ projects }) {
                 return;
             }
         }
-        if (tile && plane.current.contains(tile)) scheduleHover(tile, point);
-        else if (current) scheduleHover(null, point);
+        if (tile && plane.current.contains(tile)) scheduleHover(tile);
+        else if (current) scheduleHover(null);
         else cancelHover();
     }
 
@@ -256,7 +269,9 @@ function ProjectGallery({ projects }) {
 
     function movePointer(event) {
         if (event.buttons || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return;
-        pointer.current = { clientX: event.clientX, clientY: event.clientY };
+        const { clientX, clientY } = event;
+        if (pointer.current?.clientX === clientX && pointer.current.clientY === clientY) return;
+        pointer.current = { clientX, clientY };
         if (!pointerFrame.current) pointerFrame.current = requestAnimationFrame(previewAtPointer);
     }
 
@@ -291,8 +306,11 @@ function ProjectGallery({ projects }) {
         if (playback.current || (event.detail && start
             && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8)) return;
         cancelHover();
-        const button = event.currentTarget;
+        const locked = event.detail && atHoverOrigin(active.current, stagePoint(event.clientX, event.clientY))
+            ? active.current : null;
+        const button = locked?.node.querySelector('.project-tile') || event.currentTarget;
         const node = button.closest('.project-card');
+        project = locked?.project || project;
         const session = { button, node, project };
         playback.current = session;
         flushSync(() => {
