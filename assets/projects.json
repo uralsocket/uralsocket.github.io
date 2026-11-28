@@ -1,5 +1,28 @@
 [
   {
+    "id": "kolundrov-diplomat-grill",
+    "title": {
+      "ru": "Kolundrov – мангал «Дипломат»",
+      "en": "Kolundrov – “Diplomat” Grill"
+    },
+    "collection": "post",
+    "source": "assets/reels/kolundrov-diplomat-grill/video.mp4",
+    "poster": "assets/reels/kolundrov-diplomat-grill/poster.webp",
+    "preview": "assets/reels/kolundrov-diplomat-grill/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 103.2,
+    "role": {
+      "ru": "Постановка, Режиссура, монтаж, цвет, звук, графика",
+      "en": "Production, Direction, Editing, Color, Sound, Graphics"
+    },
+    "description": {
+      "ru": "Складной мангал сам рассказывает, зачем брать его в поездку. Через демонстрацию локаций, еды, аксессуаров и конструкции раскрывается идея свободы локаций для приготовления еды с помощью этого мангала.",
+      "en": "This foldable grill speaks for itself, it’s clear why you’d want to take it on a trip. By showcasing different locations, foods, accessories, and the grill’s design, it highlights the freedom to cook anywhere using this grill."
+    }
+  },
+  {
     "id": "time-to-be-together",
     "title": {
       "ru": "Время Быть Вместе",
@@ -138,29 +161,6 @@
     }
   },
   {
-    "id": "jetour-a-travel-aftermovie",
-    "title": {
-      "ru": "JETOUR - Афтермуви о путешествии",
-      "en": "JETOUR - A Travel Aftermovie"
-    },
-    "collection": "post",
-    "source": "assets/reels/jetour-a-travel-aftermovie/video.mp4",
-    "poster": "assets/reels/jetour-a-travel-aftermovie/poster.webp",
-    "preview": "assets/reels/jetour-a-travel-aftermovie/preview.webp",
-    "frames": 48,
-    "width": 1920,
-    "height": 1080,
-    "duration": 117.08,
-    "role": {
-      "ru": "Режиссура, монтаж, цвет, звук",
-      "en": "Direction, Editing, Color, Sound"
-    },
-    "description": {
-      "ru": "JETOUR фан-клуб это официальный клуб от авто-бренда для владельцев авто и в рамках промо-компании новых моделей случайным образом были отобраны участники и приглашены на большой тест-драйв новых авто в Казахстан. Главный вызов: Передать насыщенность программы в крайне сжатом формате, Найти баланс между красотами видов Алматинской природы и содержанием самого трёхдневного тест-драйва.",
-      "en": "The JETOUR Fan Club is the official club run by the automaker for car owners. As part of a promotional campaign for new models, participants were randomly selected and invited to a large-scale test drive of the new cars in Kazakhstan. The main challenge: To convey the richness of the program in an extremely condensed format and to strike a balance between the beauty of Almaty’s natural landscapes and the content of the three-day test drive itself."
-    }
-  },
-  {
     "id": "nachalo-real-estate-brand-film",
     "title": {
       "ru": "«Начало» — имиджевый фильм о доме",
@@ -182,6 +182,30 @@
       "ru": "Пожалуй наиболее объёмный имиджевый фильм о жилом доме из тех что делал на данный момент. Главный вызов: через историю места обозначить удобство расположения и привлекательность проживания в данном доме.",
       "en": "This is probably the most comprehensive promotional video about a residential building that I've made so far. The main challenge: to use the history of the location to highlight the convenience of its location and the appeal of living in this building."
     }
+  },
+  {
+    "id": "jetour-a-travel-aftermovie",
+    "title": {
+      "ru": "JETOUR - Афтермуви о путешествии",
+      "en": "JETOUR - A Travel Aftermovie"
+    },
+    "collection": "post",
+    "source": "assets/reels/jetour-a-travel-aftermovie/video.mp4",
+    "poster": "assets/reels/jetour-a-travel-aftermovie/poster.webp",
+    "preview": "assets/reels/jetour-a-travel-aftermovie/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 117.08,
+    "role": {
+      "ru": "Режиссура, монтаж, цвет, звук",
+      "en": "Direction, Editing, Color, Sound"
+    },
+    "description": {
+      "ru": "JETOUR фан-клуб это официальный клуб от авто-бренда для владельцев авто и в рамках промо-компании новых моделей случайным образом были отобраны участники и приглашены на большой тест-драйв новых авто в Казахстан. Главный вызов: Передать насыщенность программы в крайне сжатом формате, Найти баланс между красотами видов Алматинской природы и содержанием самого трёхдневного тест-драйва.",
+      "en": "The JETOUR Fan Club is the official club run by the automaker for car owners. As part of a promotional campaign for new models, participants were randomly selected and invited to a large-scale test drive of the new cars in Kazakhstan. The main challenge: To convey the richness of the program in an extremely condensed format and to strike a balance between the beauty of Almaty’s natural landscapes and the content of the three-day test drive itself."
+    },
+    "notes": []
   },
   {
     "id": "baumana-real-estate-lifestyle-film",
