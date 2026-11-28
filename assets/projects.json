@@ -21,5 +21,28 @@
       "ru": "Промо-ролик для ФК «Елимай» (Семей) с анонсом нового тренера команды. Главный вызов: собрать ролик менее чем за два часа прямо на съёмочной площадке.",
       "en": "A promotional video for FC \"Elimai\" (Semey) announcing the team's new coach. The main challenge: to shoot the video in less than two hours right on set."
     }
+  },
+  {
+    "id": "roads-that-connect",
+    "title": {
+      "ru": "Дороги которые объединяют",
+      "en": "Roads That Connect"
+    },
+    "collection": "post",
+    "source": "assets/reels/roads-that-connect/video.mp4",
+    "poster": "assets/reels/roads-that-connect/poster.webp",
+    "preview": "assets/reels/roads-that-connect/preview.webp",
+    "frames": 48,
+    "width": 1280,
+    "height": 720,
+    "duration": 311.16,
+    "role": {
+      "ru": "Режиссура монтажа, сценарий, саунд-дизайн, графика",
+      "en": "Editing Direction, Screenplay, Sound Design, Graphics"
+    },
+    "description": {
+      "ru": "Масштабный видео-альманах с достижениями дорожного строительства в Пермском крае за 2026 год. Главный вызов: переосмыслить более 500 гигабайт исходных материалов и собрать это в единую цельную и выразительную историю.",
+      "en": "A large-scale video anthology showcasing the achievements in road construction in the Perm Krai in 2026. The main challenge: to reinterpret over 500 gigabytes of source material and weave it into a single, cohesive, and compelling narrative."
+    }
   }
 ]
