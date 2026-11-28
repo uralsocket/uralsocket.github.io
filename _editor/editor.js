@@ -1,4 +1,5 @@
 import { restingFrames } from '/wall.js';
+import { createSiteEditor } from '/site-editor.js';
 
 const $ = id => document.getElementById(id);
 const launchKey = location.hash.slice(1);
@@ -288,6 +289,8 @@ async function operation(message, execute) {
     if (busy) return;
     busy = true;
     $('workspace').inert = true;
+    $('site-workspace').inert = true;
+    document.querySelector('.editor-tabs').inert = true;
     $('publish').disabled = true;
     status(message);
     try { await execute(); }
@@ -295,6 +298,8 @@ async function operation(message, execute) {
     finally {
         busy = false;
         $('workspace').inert = false;
+        $('site-workspace').inert = false;
+        document.querySelector('.editor-tabs').inert = false;
         $('publish').disabled = false;
     }
 }
@@ -336,7 +341,7 @@ select.addEventListener('change', () => {
     else select.value = current?.id || '';
 });
 window.addEventListener('beforeunload', event => {
-    if (dirty || busy) { event.preventDefault(); event.returnValue = ''; }
+    if (dirty || siteEditor.dirty || busy) { event.preventDefault(); event.returnValue = ''; }
 });
 
 $('project').addEventListener('submit', event => {
@@ -371,9 +376,27 @@ $('project').addEventListener('submit', event => {
         status('Сохранено на Маке. Чтобы обновить сайт, нажмите «Опубликовать на сайте».');
     });
 });
+const siteEditor = createSiteEditor({ api, status, operation, openProject(id) {
+    if (current?.id !== id && !canSwitch()) return;
+    if (current?.id !== id) show(projects.find(project => project.id === id));
+    select.value = id;
+    switchPanel(false);
+} });
+
+function switchPanel(site) {
+    $('workspace').hidden = site;
+    $('site-workspace').hidden = !site;
+    $('tab-projects').setAttribute('aria-pressed', String(!site));
+    $('tab-site').setAttribute('aria-pressed', String(site));
+    if (site) siteEditor.open().catch(error => status(error.message, true));
+}
+
+$('tab-projects').addEventListener('click', () => switchPanel(false));
+$('tab-site').addEventListener('click', () => switchPanel(true));
 $('publish').addEventListener('click', () => {
+    if (siteEditor.dirty) return status('Сначала сохрани черновик сайта.', true);
     if (dirty) return status('Сначала сохраните текущую работу.', true);
-    operation('Отправляю сохранённые работы в GitHub…', async () => {
+    operation('Отправляю сохранённые изменения на сайт…', async () => {
         const result = await api('publish', {});
         status(result.alreadyLive ? 'Все сохранённые изменения уже отправлены.'
             : `Изменения отправлены (${result.commit}). GitHub Pages обновит gleb.day после сборки.`);
@@ -381,6 +404,7 @@ $('publish').addEventListener('click', () => {
 });
 try {
     await refresh();
+    document.querySelector('.editor-tabs').hidden = false;
     $('workspace').hidden = false;
     $('publish').disabled = false;
     status('Выберите работу или добавьте новую.');

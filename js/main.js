@@ -110,8 +110,18 @@ let mode = modeFromUrl();
 document.documentElement.dataset.portfolioMode = mode;
 
 const languageButtons = document.querySelectorAll('.lang-opt');
+function sourceCopy(lang, name, profile = mode) {
+    const specific = profile === 'drone' && Object.hasOwn(droneCopy[lang], name);
+    return { profile: specific ? 'drone' : 'shared', value: specific ? droneCopy[lang][name] : translations[lang][name] };
+}
+
+window.glebPortfolioCopy = sourceCopy;
+
 function copyFor(lang, profile = mode) {
-    return profile === 'drone' ? { ...translations[lang], ...droneCopy[lang] } : translations[lang];
+    return Object.fromEntries(Object.keys(translations[lang]).map(name => {
+        const source = sourceCopy(lang, name, profile);
+        return [name, window.glebCopyOverride?.(lang, source.profile, name) ?? source.value];
+    }));
 }
 
 function applyLanguage(lang) {
@@ -145,6 +155,7 @@ try {
     const saved = localStorage.getItem('lang');
     if (saved === 'ru' || saved === 'en') language = saved;
 } catch {}
+document.addEventListener('portfolio-content-change', () => applyLanguage(language));
 applyLanguage(language);
 for (const button of languageButtons) {
     button.addEventListener('click', () => { language = button.dataset.lang; applyLanguage(language); });

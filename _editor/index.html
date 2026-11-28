@@ -13,6 +13,10 @@
         <button class="primary" id="publish" type="button" disabled>Опубликовать на сайте</button>
     </header>
     <p id="status" role="status">Подключаюсь к редактору…</p>
+    <nav class="editor-tabs" aria-label="Кабинет" hidden>
+        <button type="button" id="tab-projects" aria-controls="workspace" aria-pressed="true">Работы</button>
+        <button type="button" id="tab-site" aria-controls="site-workspace" aria-pressed="false">Тексты и изображения</button>
+    </nav>
     <main id="workspace" hidden>
         <aside>
             <button class="new" id="new" type="button">＋ Новая работа</button>
@@ -87,5 +91,51 @@
             <label class="message">Комментарий на английском <textarea class="en" rows="2" maxlength="240"></textarea></label>
         </div>
     </template>
+
+    <section id="site-workspace" hidden aria-label="Визуальный редактор сайта">
+        <div class="site-toolbar">
+            <label>Страница
+                <select id="site-page">
+                    <option value="/">Постпродакшн</option>
+                    <option value="/?mode=drone">Аэросъёмка</option>
+                    <option value="/cmprs/">CMPRS</option>
+                    <option value="/cmprs/support/">CMPRS · поддержка</option>
+                    <option value="/cmprs/privacy/">CMPRS · конфиденциальность</option>
+                    <option value="/finhelper/">FinHelper</option>
+                    <option value="/finhelper/support/">FinHelper · поддержка</option>
+                    <option value="/finhelper/privacy/">FinHelper · конфиденциальность</option>
+                    <option value="/finhelper/privacy/archive-2026-09.html">FinHelper · архив политики</option>
+                    <option value="/life/">Календарь жизни</option>
+                </select>
+            </label>
+            <label id="site-section-field">Раздел
+                <select id="site-section">
+                    <option value="intro">Главная</option>
+                    <option value="portfolio">Работы</option>
+                    <option value="contact">Обсудить проект</option>
+                    <option value="more-projects">Чем я ещё занимаюсь</option>
+                </select>
+            </label>
+            <label>Язык <select id="site-language"><option value="ru">Русский</option><option value="en">English</option></select></label>
+            <label>Экран <select id="site-viewport"><option value="desktop">Компьютер</option><option value="phone">Телефон</option></select></label>
+            <button type="button" id="site-interact" aria-pressed="false">Навигация</button>
+            <button type="button" id="site-save" class="primary" disabled>Сохранить черновик</button>
+        </div>
+        <div class="site-body">
+            <div class="site-stage"><iframe id="site-preview" title="Предпросмотр страницы" sandbox="allow-scripts allow-same-origin"></iframe></div>
+            <aside class="site-inspector" aria-label="Правка выбранного элемента">
+                <p id="site-hint">Выбери текст или изображение прямо на странице. Для переходов и раскрытия плашек включи «Навигация».</p>
+                <label id="site-backgrounds-field" hidden>Фон и обложки <select id="site-backgrounds"></select></label>
+                <button id="site-title" type="button">Заголовок вкладки</button>
+                <label id="site-choices-field" hidden>Фрагмент <select id="site-choices"></select></label>
+                <div id="site-text-field" hidden><label>Текст <textarea id="site-text" rows="8" maxlength="16000"></textarea></label></div>
+                <div class="site-image-fields" id="site-image-field" hidden>
+                    <img id="site-image-preview" alt="Выбранное изображение" hidden>
+                    <label>Заменить изображение <input type="file" id="site-image" accept="image/*,.avif,.tiff"></label>
+                </div>
+                <button id="site-reset" type="button" hidden>Вернуть исходное</button>
+            </aside>
+        </div>
+    </section>
 </body>
 </html>

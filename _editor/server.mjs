@@ -9,6 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { contentPaths, readContent, saveContent, servePreview } from './content.mjs';
 import { collectionOf, localized, normalizeNotes, placeProject, posterArguments } from './notes.mjs';
 
 const folder = dirname(fileURLToPath(import.meta.url));
@@ -45,12 +46,12 @@ function authenticated(req) {
     return header.length === expected.length && timingSafeEqual(header, expected);
 }
 
-async function readJSON(req) {
+async function readJSON(req, limit = 128 * 1024) {
     const chunks = [];
     let size = 0;
     for await (const chunk of req) {
         size += chunk.length;
-        if (size > 128 * 1024) throw new Error('Слишком большой объём данных.');
+        if (size > limit) throw new Error('Слишком большой объём данных.');
         chunks.push(chunk);
     }
     return JSON.parse(Buffer.concat(chunks));
@@ -64,8 +65,8 @@ async function exclusive(action) {
 }
 
 async function stageMedia(req, kind) {
-    const limit = kind === 'cover' ? coverLimit : videoLimit;
-    const tooLarge = kind === 'cover' ? 'Выберите изображение до 25 МБ.' : 'Выберите исходник размером до 4 ГБ.';
+    const limit = kind === 'video' ? videoLimit : coverLimit;
+    const tooLarge = kind !== 'video' ? 'Выберите изображение до 25 МБ.' : 'Выберите исходник размером до 4 ГБ.';
     const size = Number(req.headers['content-length']);
     if (size > limit) throw new Error(tooLarge);
     const directory = await mkdtemp(join(tmpdir(), 'gleb-portfolio-'));
@@ -189,6 +190,42 @@ async function removeProject({ id }) {
     return { id };
 }
 
+async function saveWebsite(changes) {
+    const used = new Set();
+    const result = await saveContent(repo, changes, async (upload, target) => {
+        const file = takeUpload(upload, 'image');
+        if (!file) throw new Error('Выберите изображение для загрузки.');
+        const format = await run('ffprobe', ['-v', 'error', '-protocol_whitelist', 'file', '-show_entries', 'format=format_name:format_tags=major_brand:stream=codec_name,width,height',
+            '-select_streams', 'v:0', '-of', 'json', file.input]);
+        const probe = JSON.parse(format);
+        const stream = probe.streams?.[0];
+        const stillFormat = /^(?:image2|png_pipe|jpeg_pipe|webp_pipe|gif|bmp_pipe|tiff_pipe|avif|ico|jxl_pipe)$/;
+        const avif = stream?.codec_name === 'av1' && ['avif', 'avis'].includes(probe.format?.tags?.major_brand);
+        if (!stream?.width || !stream.height || stream.width * stream.height > 64_000_000
+            || (!avif && !stillFormat.test(probe.format?.format_name))) {
+            throw new Error('Выберите изображение JPG, PNG, WebP, AVIF, GIF, BMP или TIFF размером до 64 мегапикселей.');
+        }
+        const frame = join(file.directory, 'frame.png');
+        await run('ffmpeg', ['-v', 'error', '-y', '-protocol_whitelist', 'file', '-i', file.input, '-map', '0:v:0', '-frames:v', '1',
+            '-vf', "scale=w='min(iw,2560)':h='min(ih,2560)':force_original_aspect_ratio=decrease,format=rgba",
+            '-update', '1', frame]);
+        await run('cwebp', ['-quiet', '-q', '86', frame, '-o', target]).catch(error => {
+            if (error.cause?.code === 'ENOENT') throw new Error('Для обработки изображений установите WebP (cwebp).');
+            throw error;
+        });
+        await stat(target);
+        used.add(upload);
+    });
+    await Promise.all([...used].map(async upload => {
+        const file = pending.get(upload);
+        if (!file) return;
+        clearTimeout(file.timeout);
+        pending.delete(upload);
+        await rm(file.directory, { recursive: true, force: true }).catch(() => {});
+    }));
+    return result;
+}
+
 async function gitWithAccess(args) {
     const env = { ...process.env, GIT_TERMINAL_PROMPT: '0' };
     const sibling = resolve(repo, '..');
@@ -216,7 +253,8 @@ async function publish() {
         throw new Error('В этой копии есть другие неопубликованные коммиты.');
     }
     const projects = await catalog();
-    const allowed = new Set([...catalogFiles, ...projects.flatMap(({ source, poster, preview }) => [source, poster, preview])]);
+    const websiteFiles = contentPaths(await readContent(repo));
+    const allowed = new Set([...catalogFiles, ...websiteFiles, ...projects.flatMap(({ source, poster, preview }) => [source, poster, preview])]);
     const old = JSON.parse(await git('show', `HEAD:${manifest}`));
     const removed = old.filter(previous => !projects.some(project => project.id === previous.id));
     const deletedFolders = removed.map(project => ownedFolder(project.id) + '/');
@@ -238,6 +276,7 @@ const assets = new Map([
     ['/', ['index.html', 'text/html; charset=utf-8']],
     ['/editor.css', ['editor.css', 'text/css; charset=utf-8']],
     ['/editor.js', ['editor.js', 'text/javascript; charset=utf-8']],
+    ['/site-editor.js', ['site-editor.js', 'text/javascript; charset=utf-8']],
     ['/wall.js', ['../js/project-wall.js', 'text/javascript; charset=utf-8']],
 ]);
 
@@ -246,7 +285,7 @@ const server = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; media-src 'self' blob:; img-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; media-src 'self' blob:; img-src 'self' blob:; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
     try {
         if (req.headers.host !== new URL(origin).host || (req.headers.origin && req.headers.origin !== origin)) {
             return json(res, 403, { error: 'Откройте редактор по локальной ссылке.' });
@@ -277,10 +316,25 @@ const server = createServer(async (req, res) => {
             createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
             return;
         }
+        if (req.method === 'GET' && url.pathname.startsWith('/site-preview/')) {
+            const cookie = (req.headers.cookie || '').split('; ').find(value => value.startsWith('gleb-preview='))?.slice(13);
+            if (cookie !== key) return json(res, 401, { error: 'Откройте предпросмотр из кабинета.' });
+            return await servePreview(repo, req, res, url.pathname.slice('/site-preview'.length));
+        }
         if (!authenticated(req)) return json(res, 401, { error: 'Запустите редактор с Мака, чтобы получить ссылку доступа.' });
         if (req.method === 'GET' && url.pathname === '/api/projects') {
             res.setHeader('Set-Cookie', `gleb-editor=${key}; HttpOnly; SameSite=Strict; Path=/assets/reels/`);
             return json(res, 200, await catalog());
+        }
+        if (req.method === 'GET' && url.pathname === '/api/site-content') {
+            res.setHeader('Set-Cookie', `gleb-preview=${key}; HttpOnly; SameSite=Strict; Path=/site-preview/`);
+            return json(res, 200, await readContent(repo));
+        }
+        if (req.method === 'POST' && url.pathname === '/api/site-content') {
+            return json(res, 200, await exclusive(async () => saveWebsite(await readJSON(req, 1024 * 1024))));
+        }
+        if (req.method === 'POST' && url.pathname === '/api/site-image') {
+            return json(res, 201, await exclusive(() => stageMedia(req, 'image')));
         }
         if (req.method === 'POST' && url.pathname === '/api/upload') return json(res, 201, await exclusive(() => stageMedia(req, 'video')));
         if (req.method === 'POST' && url.pathname === '/api/cover') return json(res, 201, await exclusive(() => stageMedia(req, 'cover')));

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n-title-en="Gleb Karavaev | Post-Production" data-i18n-title-ru="Глеб Караваев | Постпродакшн">Gleb Karavaev | Post-Production</title>
     <link rel="preload" href="assets/cover.webp" as="image">
-    <link rel="stylesheet" href="css/style.css?v=18">
+    <link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body>
 
@@ -22,8 +22,9 @@
     <main>
         <section id="intro" class="hero" data-scene="hero" aria-labelledby="hero-title">
             <div class="hero-bg" aria-hidden="true">
-                <div class="hero-post-photo"></div>
-                <div class="hero-drone-photo"></div>
+                <div class="hero-post-photo" data-content-image="post-photo" data-content-original="assets/cover.webp"></div>
+                <div class="hero-drone-photo" data-content-image="drone-wide" data-content-original="assets/cover-drone-wide.webp"></div>
+                <span hidden data-content-image="drone-tall" data-content-original="assets/cover-drone-tall.webp"></span>
             </div>
             <div class="hud-cards">
                 <div class="hud-block hud-block--top" tabindex="0">
@@ -113,7 +114,7 @@
                     </div>
                 </a>
                 <a class="more-card" href="/life/">
-                    <div class="more-art more-art--life" aria-hidden="true"><span></span></div>
+                    <div class="more-art more-art--life" data-content-image="life-cover" aria-hidden="true"><span></span></div>
                     <div class="more-info">
                         <h3 data-i18n="more.lifeTitle">Life Calendar</h3>
                         <p data-i18n="more.life">An interactive calendar that makes the scale of a lifetime visible in days.</p>
@@ -138,8 +139,8 @@
         </div>
     </dialog>
 
-    <script src="js/main.js?v=12" defer></script>
+    <script src="js/main.js?v=13" defer></script>
     <script src="js/projects.js?v=17" defer></script>
     <script src="js/scenes.js?v=6" defer></script>
-</body>
+<script defer src="js/site-content.js?v=1"></script></body>
 </html>
