@@ -23,29 +23,6 @@
     }
   },
   {
-    "id": "time-to-be-together",
-    "title": {
-      "ru": "Время Быть Вместе",
-      "en": "Time to Be Together"
-    },
-    "collection": "post",
-    "source": "assets/reels/time-to-be-together/video.mp4",
-    "poster": "assets/reels/time-to-be-together/poster.webp",
-    "preview": "assets/reels/time-to-be-together/preview.webp",
-    "frames": 48,
-    "width": 960,
-    "height": 540,
-    "duration": 1470.4,
-    "role": {
-      "ru": "Режиссура, монтаж, звук, цвет, графика",
-      "en": "Режиссура, монтаж, звук, цвет, графика"
-    },
-    "description": {
-      "ru": "«Время Быть Вместе» - короткометражный документальный фильм о преображении общественных мест Пермского края рассказанный голосами и судьбами жителей региона.",
-      "en": "\"Time to Be Together\" is a short documentary film about the transformation of public spaces in the Perm Krai, told through the voices and stories of the region's residents."
-    }
-  },
-  {
     "id": "tentorium-thermal-baths",
     "title": {
       "ru": "Термы Тенториум",
@@ -298,5 +275,29 @@
       "ru": "Афтермуви о том как прошёл литературный фестиваль КОМПРОС в 2026 году. Главный вызов: в течение суток отсмотреть все кадры и создать цельное повествование передающее в первую очередь атмосферу мероприятия.",
       "en": "A behind-the-scenes look at the 2026 KOMPROS literary festival. The main challenge: to review all the footage within 24 hours and create a cohesive narrative that, above all, captures the atmosphere of the event."
     }
+  },
+  {
+    "id": "time-to-be-together",
+    "title": {
+      "ru": "Время Быть Вместе",
+      "en": "Time to Be Together"
+    },
+    "collection": "post",
+    "source": "assets/reels/time-to-be-together/video.mp4",
+    "poster": "assets/reels/time-to-be-together/poster.webp",
+    "preview": "assets/reels/time-to-be-together/preview.webp",
+    "frames": 48,
+    "width": 960,
+    "height": 540,
+    "duration": 1470.4,
+    "role": {
+      "ru": "Режиссура, монтаж, звук, цвет, графика",
+      "en": "Режиссура, монтаж, звук, цвет, графика"
+    },
+    "description": {
+      "ru": "«Время Быть Вместе» - короткометражный документальный фильм о преображении общественных мест Пермского края рассказанный голосами и судьбами жителей региона.",
+      "en": "\"Time to Be Together\" is a short documentary film about the transformation of public spaces in the Perm Krai, told through the voices and stories of the region's residents."
+    },
+    "notes": []
   }
 ]
