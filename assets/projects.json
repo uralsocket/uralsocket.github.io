@@ -1,5 +1,51 @@
 [
   {
+    "id": "the-portrait-of-a-person",
+    "title": {
+      "ru": "Портрет личности",
+      "en": "The Portrait of a Person"
+    },
+    "collection": "post",
+    "source": "assets/reels/the-portrait-of-a-person/video.mp4",
+    "poster": "assets/reels/the-portrait-of-a-person/poster.webp",
+    "preview": "assets/reels/the-portrait-of-a-person/preview.webp",
+    "frames": 48,
+    "width": 1280,
+    "height": 720,
+    "duration": 124.04,
+    "role": {
+      "ru": "Режиссура, монтаж, звук",
+      "en": "Direction, Editing, Sound"
+    },
+    "description": {
+      "ru": "Ролик из серии портретов личности – связь между человеком, его делом и его взглядом на мир.",
+      "en": "This video is part of a series of personal portraits—exploring the connection between a person, their work, and their view of the world."
+    }
+  },
+  {
+    "id": "airastana-larnaka",
+    "title": {
+      "ru": "AirAstana – Larnaka",
+      "en": "AirAstana – Larnaka"
+    },
+    "collection": "post",
+    "source": "assets/reels/airastana-larnaka/video.mp4",
+    "poster": "assets/reels/airastana-larnaka/poster.webp",
+    "preview": "assets/reels/airastana-larnaka/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 49.48,
+    "role": {
+      "ru": "Монтаж, цвет, звук, ИИ, графика",
+      "en": "Editing, Color, Sound, AI, Graphics"
+    },
+    "description": {
+      "ru": "Промо в честь открытия нового направления полётов авиакомпании AirAstana. Главный вызов: за двое суток подобрать и сгенерировать видеоряд отражающий плюсы Ларнаки в качестве направления для отдыха.",
+      "en": "A promotional campaign to celebrate the launch of AirAstana’s new flight route. The main challenge: to select and produce footage within two days that highlights the benefits of Larnaca as a vacation destination."
+    }
+  },
+  {
     "id": "jetour-a-travel-aftermovie",
     "title": {
       "ru": "JETOUR - Афтермуви о путешествии",
