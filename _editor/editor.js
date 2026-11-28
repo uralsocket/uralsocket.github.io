@@ -87,6 +87,7 @@ function show(project) {
     $('title-en').value = project?.title.en || '';
     $('role-ru').value = project?.role?.ru || '';
     $('role-en').value = project?.role?.en || '';
+    $('collection').value = project?.collection || 'post';
     $('file-field').hidden = Boolean(project);
     $('source').required = !project;
     $('source').value = '';
@@ -139,6 +140,7 @@ $('project').addEventListener('submit', event => {
     operation('Сохраняю работу…', async () => {
         const data = {
             id: current?.id,
+            collection: $('collection').value,
             title: { ru: $('title-ru').value, en: $('title-en').value },
             role: { ru: $('role-ru').value, en: $('role-en').value },
             notes: [...notes.children].map(row => ({

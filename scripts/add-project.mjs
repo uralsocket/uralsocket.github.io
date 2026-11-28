@@ -7,6 +7,7 @@ const [source, name, role = '', metadataPath] = process.argv.slice(2);
 const options = metadataPath ? JSON.parse(readFileSync(metadataPath, 'utf8')) : {};
 const title = localized(options.title || { ru: name, en: name }, 'Название', true);
 const credit = localized(options.role || { ru: role, en: role }, 'Роль');
+const collection = options.collection === 'drone' ? 'drone' : 'post';
 if (!source || !name?.trim() || !existsSync(source) || !statSync(source).isFile()) {
     process.stderr.write('Usage: pnpm run add-project "/path/to/video.mov" "Project name" ["Role"]\n');
     process.exit(1);
@@ -69,14 +70,14 @@ try {
     }
 
     const record = {
-        id, title,
+        id, title, collection,
         source: `${destination}/video.mp4`, poster: `${destination}/poster.jpg`,
         preview: `${destination}/preview.jpg`, frames, width, height, duration,
         ...(credit ? { role: credit } : {}),
     };
     const notes = normalizeNotes(options.notes || [], duration);
     if (notes.length) record.notes = notes;
-    const firstPlaceholder = projects.findIndex(project => project.placeholder);
+    const firstPlaceholder = projects.findIndex(project => project.placeholder && (project.collection || 'post') === collection);
     if (firstPlaceholder >= 0) projects.splice(firstPlaceholder, 1);
     projects.unshift(record);
 

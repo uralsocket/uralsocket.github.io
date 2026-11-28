@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n-title-en="Gleb Karavaev | Post-Production" data-i18n-title-ru="Глеб Караваев | Постпродакшн">Gleb Karavaev | Post-Production</title>
     <link rel="preload" href="assets/cover.webp" as="image">
-    <link rel="stylesheet" href="css/style.css?v=11">
+    <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 
@@ -21,7 +21,7 @@
 
     <main>
         <section id="intro" class="hero" data-scene="hero" aria-labelledby="hero-title">
-            <div class="hero-bg"></div>
+            <div class="hero-bg" aria-hidden="true"><div class="hero-drone-photo"></div></div>
             <div class="hud-cards">
                 <div class="hud-block hud-block--top" tabindex="0">
                     <h3 data-i18n="hud.top.h3">10 years of experience</h3>
@@ -47,8 +47,13 @@
             <div class="hero-content">
                 <h1 id="hero-title">
                     <span data-i18n="hero.line1">Gleb Karavaev.</span>
-                    <span class="hero-role" data-i18n="hero.line2">Full-cycle video editor.</span>
                 </h1>
+                <div class="hero-role">
+                    <span data-i18n="hero.line2">Full-cycle video editor.</span>
+                    <a class="role-switch" href="?mode=drone" data-i18n-label="hero.switch" aria-label="Switch to drone operator" title="Switch to drone operator">
+                        <span class="role-arrow" aria-hidden="true"></span>
+                    </a>
+                </div>
                 <p class="body-text" data-i18n="hero.desc">
                     I handle the full post-production process, from editing and motion graphics to sound design and color grading.
                 </p>
@@ -77,6 +82,7 @@
     </nav>
 
     <dialog id="more-projects" class="more-dialog" aria-labelledby="more-title">
+        <div class="dialog-surface" aria-hidden="true"></div>
         <div class="more-panel">
             <div class="more-header">
                 <h2 id="more-title" data-i18n="more.title">What else I do</h2>
@@ -113,6 +119,7 @@
     </dialog>
 
     <dialog id="contact" class="more-dialog contact-dialog" aria-labelledby="contact-title">
+        <div class="dialog-surface" aria-hidden="true"></div>
         <div class="more-panel">
             <div class="more-header">
                 <h2 id="contact-title" data-i18n="hero.btn2">Discuss project</h2>
@@ -126,8 +133,8 @@
         </div>
     </dialog>
 
-    <script src="js/main.js?v=7" defer></script>
-    <script src="js/projects.js?v=10" defer></script>
-    <script src="js/scenes.js?v=3" defer></script>
+    <script src="js/main.js?v=8" defer></script>
+    <script src="js/projects.js?v=11" defer></script>
+    <script src="js/scenes.js?v=4" defer></script>
 </body>
 </html>

@@ -8,9 +8,9 @@ const gallery = document.getElementById('project-gallery');
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const languageOfPage = () => document.documentElement.lang === 'ru' ? 'ru' : 'en';
 const locale = {
-    en: { play: 'Play', pause: 'Pause', sound: 'Sound', timeline: 'Video position',
+    en: { play: 'Play', pause: 'Pause', sound: 'Sound', timeline: 'Video position', demo: 'Demo', empty: 'New work will appear here.',
         note: 'Editing note', failed: 'The video could not be opened. Please try again.' },
-    ru: { play: 'Смотреть', pause: 'Пауза', sound: 'Звук', timeline: 'Позиция в видео',
+    ru: { play: 'Смотреть', pause: 'Пауза', sound: 'Звук', timeline: 'Позиция в видео', demo: 'Пример', empty: 'Здесь появятся новые работы.',
         note: 'Комментарий к монтажу', failed: 'Видео не открылось. Попробуйте ещё раз.' },
 };
 
@@ -33,15 +33,17 @@ function tileTitle(project, language) {
 function ProjectCard({ project, language, onSelect, onKeyDown, onFocus }) {
     const title = tileTitle(project, language);
     const role = project.role?.[language] || project.role?.en;
+    const isDemo = project.collection === 'drone' && project.placeholder;
     return (
-        <article className={`project-card${project.width < project.height ? ' is-vertical' : ''}`} data-id={project.id}>
+        <article className={`project-card${project.width < project.height ? ' is-vertical' : ''}${isDemo ? ' is-placeholder' : ''}`} data-id={project.id}>
             <button className="project-tile" type="button"
-                aria-label={`${locale[language].play} — ${title}`}
+                aria-label={`${locale[language].play} — ${title}${isDemo ? ` (${locale[language].demo})` : ''}`}
                 onClick={event => onSelect(project, event)} onKeyDown={onKeyDown} onFocus={onFocus}>
                 <span className="project-surface">
                     <img className="project-poster" src={project.poster} alt="" decoding="async" draggable="false" />
                     <span className="project-preview" aria-hidden="true" />
                 </span>
+                {isDemo && <span className="project-demo" aria-hidden="true">{locale[language].demo}</span>}
                 <span className="project-format" aria-hidden="true">{aspectLabel(project)}</span>
                 <span className="project-caption">
                     <span className="project-name">{title}</span>
@@ -92,7 +94,12 @@ function ProjectGallery({ projects }) {
 
     useLayoutEffect(() => {
         wall.current = createWall(view.current, plane.current, projects, lessMotion);
+        const clip = video.current;
         return () => {
+            const session = playback.current;
+            playback.current = null;
+            session?.animations?.forEach(animation => animation.cancel());
+            clip.pause();
             wall.current.destroy();
             cancelAnimationFrame(pointerFrame.current);
             cancelHover();
@@ -320,6 +327,7 @@ function ProjectGallery({ projects }) {
         clip.pause();
         flushSync(() => setPhase('closing'));
         if (!failed) await animatePlayback(session, true);
+        if (playback.current !== session) return;
         session.animations?.forEach(animation => animation.cancel());
         clip.removeAttribute('src');
         clip.load();
@@ -425,6 +433,25 @@ function ProjectGallery({ projects }) {
     );
 }
 
+function ProfileGallery({ catalog }) {
+    const getMode = () => document.documentElement.dataset.portfolioMode === 'drone' ? 'drone' : 'post';
+    const [mode, setMode] = useState(getMode);
+    const [language, setLanguage] = useState(languageOfPage);
+    useEffect(() => {
+        const syncMode = () => setMode(getMode());
+        const syncLanguage = () => setLanguage(languageOfPage());
+        document.addEventListener('portfolio-modechange', syncMode);
+        document.addEventListener('portfolio-languagechange', syncLanguage);
+        return () => {
+            document.removeEventListener('portfolio-modechange', syncMode);
+            document.removeEventListener('portfolio-languagechange', syncLanguage);
+        };
+    }, []);
+    const projects = catalog.filter(project => (project.collection || 'post') === mode);
+    return projects.length ? <ProjectGallery key={mode} projects={projects} />
+        : <p className="project-empty">{locale[language].empty}</p>;
+}
+
 const app = createRoot(gallery);
 fetch('assets/projects.json', { cache: 'no-cache' })
     .then(response => {
@@ -432,4 +459,4 @@ fetch('assets/projects.json', { cache: 'no-cache' })
         return response.json();
     })
     .catch(() => fallbackProjects)
-    .then(projects => app.render(<ProjectGallery projects={projects} />));
+    .then(catalog => app.render(<ProfileGallery catalog={catalog} />));

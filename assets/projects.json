@@ -316,5 +316,69 @@
     "height": 320,
     "duration": 30,
     "placeholder": true
+  },
+  {
+    "id": "drone-demo-river",
+    "title": {
+      "en": "Braided river",
+      "ru": "Речные русла"
+    },
+    "collection": "drone",
+    "source": "assets/reels/drone-demo-river/video.mp4",
+    "poster": "assets/reels/drone-demo-river/poster.jpg",
+    "preview": "assets/reels/drone-demo-river/preview.jpg",
+    "frames": 36,
+    "width": 768,
+    "height": 512,
+    "duration": 12,
+    "placeholder": true
+  },
+  {
+    "id": "drone-demo-architecture",
+    "title": {
+      "en": "Architectural geometry",
+      "ru": "Геометрия квартала"
+    },
+    "collection": "drone",
+    "source": "assets/reels/drone-demo-architecture/video.mp4",
+    "poster": "assets/reels/drone-demo-architecture/poster.jpg",
+    "preview": "assets/reels/drone-demo-architecture/preview.jpg",
+    "frames": 36,
+    "width": 768,
+    "height": 512,
+    "duration": 12,
+    "placeholder": true
+  },
+  {
+    "id": "drone-demo-steppe",
+    "title": {
+      "en": "Road across the steppe",
+      "ru": "Дорога через степь"
+    },
+    "collection": "drone",
+    "source": "assets/reels/drone-demo-steppe/video.mp4",
+    "poster": "assets/reels/drone-demo-steppe/poster.jpg",
+    "preview": "assets/reels/drone-demo-steppe/preview.jpg",
+    "frames": 36,
+    "width": 768,
+    "height": 512,
+    "duration": 12,
+    "placeholder": true
+  },
+  {
+    "id": "drone-demo-city",
+    "title": {
+      "en": "City at blue hour",
+      "ru": "Город в синий час"
+    },
+    "collection": "drone",
+    "source": "assets/reels/drone-demo-city/video.mp4",
+    "poster": "assets/reels/drone-demo-city/poster.jpg",
+    "preview": "assets/reels/drone-demo-city/preview.jpg",
+    "frames": 36,
+    "width": 768,
+    "height": 512,
+    "duration": 12,
+    "placeholder": true
   }
 ]

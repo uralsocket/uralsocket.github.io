@@ -93,12 +93,13 @@ async function stageVideo(req) {
 async function saveProject(data) {
     const title = localized(data.title, 'Название', true);
     const role = localized(data.role, 'Роль');
+    const collection = data.collection === 'drone' ? 'drone' : 'post';
     if (data.upload) {
         const file = pending.get(data.upload);
         if (!file) throw new Error('Загрузите файл повторно.');
         clearTimeout(file.timeout);
         const metadata = join(file.directory, 'metadata.json');
-        await writeFile(metadata, JSON.stringify({ title, role, notes: data.notes }));
+        await writeFile(metadata, JSON.stringify({ title, role, collection, notes: data.notes }));
         try {
             await run(process.execPath, ['scripts/add-project.mjs', file.input, title.en, '', metadata]);
         } finally {
@@ -111,7 +112,7 @@ async function saveProject(data) {
     const projects = await catalog();
     const project = projects.find(item => item.id === data.id);
     if (!project) throw new Error('Работа не найдена.');
-    const updated = { ...project, title, role, notes: normalizeNotes(data.notes, project.duration) };
+    const updated = { ...project, title, role, collection, notes: normalizeNotes(data.notes, project.duration) };
     projects[projects.indexOf(project)] = updated;
     const filename = join(repo, 'assets', '.projects-editor-next.json');
     await writeFile(filename, `${JSON.stringify(projects, null, 2)}\n`);
