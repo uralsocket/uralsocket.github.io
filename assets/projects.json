@@ -1,5 +1,97 @@
 [
   {
+    "id": "time-to-be-together",
+    "title": {
+      "ru": "Время Быть Вместе",
+      "en": "Time to Be Together"
+    },
+    "collection": "post",
+    "source": "assets/reels/time-to-be-together/video.mp4",
+    "poster": "assets/reels/time-to-be-together/poster.webp",
+    "preview": "assets/reels/time-to-be-together/preview.webp",
+    "frames": 48,
+    "width": 960,
+    "height": 540,
+    "duration": 1470.4,
+    "role": {
+      "ru": "Режиссура, монтаж, звук, цвет, графика",
+      "en": "Режиссура, монтаж, звук, цвет, графика"
+    },
+    "description": {
+      "ru": "«Время Быть Вместе» - короткометражный документальный фильм о преображении общественных мест Пермского края рассказанный голосами и судьбами жителей региона.",
+      "en": "\"Time to Be Together\" is a short documentary film about the transformation of public spaces in the Perm Krai, told through the voices and stories of the region's residents."
+    }
+  },
+  {
+    "id": "tentorium-thermal-baths",
+    "title": {
+      "ru": "Термы Тенториум",
+      "en": "Tentorium Thermal Baths"
+    },
+    "collection": "post",
+    "source": "assets/reels/tentorium-thermal-baths/video.mp4",
+    "poster": "assets/reels/tentorium-thermal-baths/poster.webp",
+    "preview": "assets/reels/tentorium-thermal-baths/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 60,
+    "role": {
+      "ru": "Режиссура, монтаж, звук, цвет",
+      "en": "Direction, Editing, Sound, Color"
+    },
+    "description": {
+      "ru": "«Термы Тенториум» – имиджевый ролик термального комплекса. Задача передать атмосферу от посещения термальных источников, показать разные сценарии проведения времени и досуга в комплексе и связать истории в единую канву.",
+      "en": "“Termal Baths Tentorium” is a promotional video for the thermal spa complex. The goal is to convey the atmosphere of a visit to the thermal springs, showcase various ways to spend time and enjoy leisure activities at the complex, and weave these stories into a cohesive narrative."
+    }
+  },
+  {
+    "id": "promotional-video-about-manufacturing",
+    "title": {
+      "ru": "Презентационный ролик о производстве",
+      "en": "Promotional video about manufacturing"
+    },
+    "collection": "post",
+    "source": "assets/reels/promotional-video-about-manufacturing/video.mp4",
+    "poster": "assets/reels/promotional-video-about-manufacturing/poster.webp",
+    "preview": "assets/reels/promotional-video-about-manufacturing/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 130.12,
+    "role": {
+      "ru": "Режиссура, монтаж, цвет, графика, звук",
+      "en": "Direction, editing, color grading, graphics, sound"
+    },
+    "description": {
+      "ru": "Ролик показывает, как устроен завод SMK PRODUKT в Перми: от приёмки сырья и автоматизированного смешивания до лабораторного контроля, фасовки и отгрузки, а 3D-графика показывает её ключевые параметры.",
+      "en": "The video shows how the SMK PRODUKT plant in Perm operates: from raw material receipt and automated mixing to laboratory testing, packaging, and shipping, while 3D graphics illustrate its key specifications."
+    }
+  },
+  {
+    "id": "a-portrait-film-of-the-ceo-of-beeline-kazakhstan",
+    "title": {
+      "ru": "Фильм-портрет CEO Beeline Казахстан",
+      "en": "A Portrait Film of the CEO of Beeline Kazakhstan"
+    },
+    "collection": "post",
+    "source": "assets/reels/a-portrait-film-of-the-ceo-of-beeline-kazakhstan/video.mp4",
+    "poster": "assets/reels/a-portrait-film-of-the-ceo-of-beeline-kazakhstan/poster.webp",
+    "preview": "assets/reels/a-portrait-film-of-the-ceo-of-beeline-kazakhstan/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 201,
+    "role": {
+      "ru": "Режиссура, монтаж, графика, звук",
+      "en": "Direction, Editing, Graphics, Sound"
+    },
+    "description": {
+      "ru": "Короткий документальный фильм о работе Евгения Настрадина во главе Beeline Казахстан. Архивные кадры и репортажные съёмки показывают, как компания развивала мобильную связь, тестировала спутниковые звонки и какие принципы помогали Настрадину собирать команду.",
+      "en": "A short documentary about Evgeny Nastradin’s work as the head of Beeline Kazakhstan. Archival footage and on-the-ground footage show how the company developed mobile communications, tested satellite calls, and what principles guided Nastradin in building his team."
+    }
+  },
+  {
     "id": "the-portrait-of-a-person",
     "title": {
       "ru": "Портрет личности",
