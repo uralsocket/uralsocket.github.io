@@ -5,6 +5,7 @@ import fallbackProjects from '../assets/projects.json';
 import { clamp, createWall } from './project-wall.js';
 
 const gallery = document.getElementById('project-gallery');
+const hoverDwell = 1000;
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const languageOfPage = () => document.documentElement.lang === 'ru' ? 'ru' : 'en';
 const locale = {
@@ -122,8 +123,10 @@ function ProjectGallery({ projects }) {
     }, []);
 
     function cancelHover() {
-        if (!hoverCandidate.current) return;
-        clearTimeout(hoverCandidate.current.timer);
+        const candidate = hoverCandidate.current;
+        if (!candidate) return;
+        clearTimeout(candidate.timer);
+        candidate.tile.classList.remove('is-arming');
         hoverCandidate.current = null;
     }
 
@@ -199,51 +202,47 @@ function ProjectGallery({ projects }) {
         return clamp(Math.min(bounds.width, bounds.height) * .10, 8, 20);
     }
 
-    function hoveredTile(clientX, clientY) {
-        return document.elementFromPoint(clientX, clientY)?.closest('.project-card');
-    }
-
     function stagePoint(clientX, clientY) {
         const stage = view.current.getBoundingClientRect();
         return { x: clientX - stage.left, y: clientY - stage.top };
     }
 
-    function atHoverOrigin(selection, point) {
-        const origin = selection?.entered;
+    function nearHoverOrigin(origin, point) {
         return origin && Math.hypot(point.x - origin.x, point.y - origin.y) <= 12;
     }
 
+    function visualBounds(node) {
+        const bounds = node.getBoundingClientRect();
+        return { ...stagePoint(bounds.left, bounds.top), width: bounds.width, height: bounds.height };
+    }
+
     function scheduleHover(tile) {
-        if (hoverCandidate.current?.tile === tile) return;
+        const candidate = hoverCandidate.current;
+        if (candidate?.tile === tile) return;
         cancelHover();
-        const timer = setTimeout(() => {
-            hoverCandidate.current = null;
-            if (!pointer.current || playback.current || wall.current.moving()) return;
+        if (!tile) return;
+        const armed = { tile };
+        hoverCandidate.current = armed;
+        tile.classList.add('is-arming');
+        // Relayout may move a neighbor under a stationary pointer. Only pointer motion may replace this candidate.
+        armed.timer = setTimeout(() => {
+            if (hoverCandidate.current !== armed || !pointer.current || playback.current) return;
             const { clientX, clientY } = pointer.current;
-            const point = stagePoint(clientX, clientY);
-            if (atHoverOrigin(active.current, point)) return;
-            const hit = hoveredTile(clientX, clientY);
-            if (tile && hit === tile) positionPreview(tile, point);
-            else if (!tile && !hit) clearPreview();
-        }, tile ? 75 : 110);
-        hoverCandidate.current = { tile, timer };
+            positionPreview(tile, stagePoint(clientX, clientY));
+        }, hoverDwell);
     }
 
     function previewAtPointer() {
         pointerFrame.current = 0;
         if (!pointer.current || playback.current) return;
-        if (wall.current.moving()) {
-            cancelHover();
-            return;
-        }
         const { clientX, clientY } = pointer.current;
         const point = stagePoint(clientX, clientY);
         const hit = document.elementFromPoint(clientX, clientY);
         const tile = hit?.closest('.project-card');
         const current = active.current;
         if (current) {
-            const bounds = wall.current.rect(current.project.id);
-            if (atHoverOrigin(current, point) || tile === current.node || (!tile && within(bounds, point, 8))) {
+            const bounds = visualBounds(current.node);
+            if (within(bounds, point, 1)) {
                 cancelHover();
                 if (hit?.closest('.project-play, .project-caption')) return;
                 const inset = skimInset(bounds);
@@ -254,10 +253,9 @@ function ProjectGallery({ projects }) {
                 renderCue(current, Math.min(current.project.duration - .05, fraction * current.project.duration));
                 return;
             }
+            clearPreview();
         }
-        if (tile && plane.current.contains(tile)) scheduleHover(tile);
-        else if (current) scheduleHover(null);
-        else cancelHover();
+        scheduleHover(tile && plane.current.contains(tile) ? tile : null);
     }
 
     function enterPointer(event) {
@@ -306,7 +304,7 @@ function ProjectGallery({ projects }) {
         if (playback.current || (event.detail && start
             && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8)) return;
         cancelHover();
-        const locked = event.detail && atHoverOrigin(active.current, stagePoint(event.clientX, event.clientY))
+        const locked = event.detail && nearHoverOrigin(active.current?.entered, stagePoint(event.clientX, event.clientY))
             ? active.current : null;
         const button = locked?.node.querySelector('.project-tile') || event.currentTarget;
         const node = button.closest('.project-card');

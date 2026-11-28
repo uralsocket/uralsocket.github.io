@@ -152,7 +152,7 @@ for (const button of languageButtons) {
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const dronePhoto = matchMedia('(max-aspect-ratio: 1/1)').matches
-    ? 'assets/cover-drone-tall.webp' : 'assets/cover-drone-wide.webp';
+    ? 'assets/cover-drone-tall.webp?v=2' : 'assets/cover-drone-wide.webp?v=2';
 function preloadDrone() {
     if (!heroPhoto.src) heroPhoto.src = dronePhoto;
     return heroPhoto.decode().catch(() => {});

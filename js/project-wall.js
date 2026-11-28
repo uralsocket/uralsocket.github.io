@@ -6,7 +6,7 @@ function layoutMosaic(projects, width, height) {
     const bounds = { x: compact ? 12 : clamp(width * .042, 29, 56), y: compact ? 14 : 26 };
     bounds.width = width - bounds.x * 2;
     bounds.height = height - bounds.y * 2;
-    const count = Math.min(projects.length, compact ? 3 : Math.max(1,
+    const count = Math.min(Math.ceil(projects.length / 2), compact ? 3 : Math.max(1,
         Math.round(Math.sqrt(projects.length * width / height * .88))));
     const columns = Array.from({ length: count }, () => ({ total: 0, items: [] }));
 
@@ -102,7 +102,6 @@ export function createWall(stage, plane, projects, reducedMotion) {
     let positions;
     let mosaic;
     let anchor;
-    let movement;
 
     function apply(id, animate = true) {
         const width = stage.clientWidth;
@@ -132,9 +131,8 @@ export function createWall(stage, plane, projects, reducedMotion) {
             const next = positions.get(key);
             const move = `translate3d(${old.left - stageRect.left - next.x}px,${old.top - stageRect.top - next.y}px,0) scale(${old.width / next.width},${old.height / next.height})`;
             const effect = node.animate([{ transform: move }, { transform: 'none' }],
-                { duration: 690, easing: 'cubic-bezier(.25,.58,.23,1)' });
+                { duration: id ? 690 : 470, easing: 'cubic-bezier(.25,.58,.23,1)' });
             animations.set(key, effect);
-            movement = effect;
         }
     }
 
@@ -144,7 +142,6 @@ export function createWall(stage, plane, projects, reducedMotion) {
     return {
         focus(id, point) { anchor = point; apply(id); },
         rect(id) { return positions?.get(id); },
-        moving() { return movement?.playState === 'running' || movement?.pending === true; },
         destroy() {
             resize.disconnect();
             for (const animation of animations.values()) animation.cancel();

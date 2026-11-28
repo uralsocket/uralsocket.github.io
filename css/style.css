@@ -400,7 +400,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
     border-block: .23rem solid transparent;
     border-left: .37rem solid currentColor;
 }
+.project-card.is-arming { z-index: 2; }
 .project-card.is-preview { z-index: 3; }
+.project-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px #e3efcbd9, 0 0 13px 2px #e2f6ae9c, 0 0 28px 4px #9bb76d5e;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .19s ease-out;
+}
+.project-card.is-arming::before {
+    opacity: 1;
+    transition-duration: 1s;
+    transition-timing-function: cubic-bezier(.42,0,.65,1);
+}
+.project-card.is-preview::before { opacity: .8; }
 .project-card.is-preview .project-surface, .project-tile:focus-visible .project-surface {
     border-color: #e1eccad4;
 }
@@ -905,12 +922,12 @@ html.scene-mode, .scene-mode body {
 .hero-drone-photo {
     background:
         linear-gradient(180deg, #0c131562 0%, #10181806 21%, #10171412 43%, #0b130f87 68%, #09090af5 100%),
-        url('../assets/cover-drone-wide.webp') center 32% / cover no-repeat;
+        url('../assets/cover-drone-wide.webp?v=2') center 32% / cover no-repeat;
 }
 @media (max-aspect-ratio: 1/1) {
     .hero-drone-photo {
         background-image: linear-gradient(180deg, #0c131562 0%, #10181806 21%, #10171412 43%, #0b130f87 68%, #09090af5 100%),
-            url('../assets/cover-drone-tall.webp');
+            url('../assets/cover-drone-tall.webp?v=2');
         background-position: center, 49% center;
     }
 }
