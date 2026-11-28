@@ -1,5 +1,74 @@
 [
   {
+    "id": "jetour-a-travel-aftermovie",
+    "title": {
+      "ru": "JETOUR - Афтермуви о путешествии",
+      "en": "JETOUR - A Travel Aftermovie"
+    },
+    "collection": "post",
+    "source": "assets/reels/jetour-a-travel-aftermovie/video.mp4",
+    "poster": "assets/reels/jetour-a-travel-aftermovie/poster.webp",
+    "preview": "assets/reels/jetour-a-travel-aftermovie/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 117.08,
+    "role": {
+      "ru": "Режиссура, монтаж, цвет, звук",
+      "en": "Direction, Editing, Color, Sound"
+    },
+    "description": {
+      "ru": "JETOUR фан-клуб это официальный клуб от авто-бренда для владельцев авто и в рамках промо-компании новых моделей случайным образом были отобраны участники и приглашены на большой тест-драйв новых авто в Казахстан. Главный вызов: Передать насыщенность программы в крайне сжатом формате, Найти баланс между красотами видов Алматинской природы и содержанием самого трёхдневного тест-драйва.",
+      "en": "The JETOUR Fan Club is the official club run by the automaker for car owners. As part of a promotional campaign for new models, participants were randomly selected and invited to a large-scale test drive of the new cars in Kazakhstan. The main challenge: To convey the richness of the program in an extremely condensed format and to strike a balance between the beauty of Almaty’s natural landscapes and the content of the three-day test drive itself."
+    }
+  },
+  {
+    "id": "nachalo-real-estate-brand-film",
+    "title": {
+      "ru": "«Начало» — имиджевый фильм о доме",
+      "en": "Nachalo – Real Estate Brand Film"
+    },
+    "collection": "post",
+    "source": "assets/reels/nachalo-real-estate-brand-film/video.mp4",
+    "poster": "assets/reels/nachalo-real-estate-brand-film/poster.webp",
+    "preview": "assets/reels/nachalo-real-estate-brand-film/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 222.2,
+    "role": {
+      "ru": "Сценарий, режиссура, монтаж, цвет, звук, ИИ, графика",
+      "en": "Screenplay, direction, editing, color, sound, AI, graphics"
+    },
+    "description": {
+      "ru": "Пожалуй наиболее объёмный имиджевый фильм о жилом доме из тех что делал на данный момент. Главный вызов: через историю места обозначить удобство расположения и привлекательность проживания в данном доме.",
+      "en": "This is probably the most comprehensive promotional video about a residential building that I've made so far. The main challenge: to use the history of the location to highlight the convenience of its location and the appeal of living in this building."
+    }
+  },
+  {
+    "id": "baumana-real-estate-lifestyle-film",
+    "title": {
+      "ru": "Баумана – имиджевый ролик о жизни в жилом комплексе",
+      "en": "Baumana – Real Estate Lifestyle Film"
+    },
+    "collection": "post",
+    "source": "assets/reels/baumana-real-estate-lifestyle-film/video.mp4",
+    "poster": "assets/reels/baumana-real-estate-lifestyle-film/poster.webp",
+    "preview": "assets/reels/baumana-real-estate-lifestyle-film/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 107.52,
+    "role": {
+      "ru": "Режиссура монтажа, цвет, графика, звук",
+      "en": "Editing, Color, Graphics, Sound"
+    },
+    "description": {
+      "ru": "Ролик о преимуществах покупки квартиры и жизни в ЖК \"Дом на Баумана\". Главный вызов: Раскрыть различные сюжетные линии героев и объединить их вокруг \"главной\" точки на карте - доме.",
+      "en": "A video about the benefits of buying an apartment and living in the \"Dom na Baumana\" residential complex. The main challenge: to explore the characters’ various storylines and bring them together around the \"main\" point on the map—the building."
+    }
+  },
+  {
     "id": "coach-reveal",
     "title": {
       "ru": "COACH REVEAL",
@@ -43,6 +112,29 @@
     "description": {
       "ru": "Масштабный видео-альманах с достижениями дорожного строительства в Пермском крае за 2026 год. Главный вызов: переосмыслить более 500 гигабайт исходных материалов и собрать это в единую цельную и выразительную историю.",
       "en": "A large-scale video anthology showcasing the achievements in road construction in the Perm Krai in 2026. The main challenge: to reinterpret over 500 gigabytes of source material and weave it into a single, cohesive, and compelling narrative."
+    }
+  },
+  {
+    "id": "kompros-literary-festival",
+    "title": {
+      "ru": "Литературный фестиваль КОМПРОС",
+      "en": "KOMPROS Literary Festival"
+    },
+    "collection": "post",
+    "source": "assets/reels/kompros-literary-festival/video.mp4",
+    "poster": "assets/reels/kompros-literary-festival/poster.webp",
+    "preview": "assets/reels/kompros-literary-festival/preview.webp",
+    "frames": 48,
+    "width": 1280,
+    "height": 720,
+    "duration": 187.28,
+    "role": {
+      "ru": "Режиссура, монтаж, звук, цвет",
+      "en": "Direction, Editing, Sound, Color"
+    },
+    "description": {
+      "ru": "Афтермуви о том как прошёл литературный фестиваль КОМПРОС в 2026 году. Главный вызов: в течение суток отсмотреть все кадры и создать цельное повествование передающее в первую очередь атмосферу мероприятия.",
+      "en": "A behind-the-scenes look at the 2026 KOMPROS literary festival. The main challenge: to review all the footage within 24 hours and create a cohesive narrative that, above all, captures the atmosphere of the event."
     }
   }
 ]
