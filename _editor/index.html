@@ -50,6 +50,20 @@
                 <label>Описание на английском <textarea id="description-en" rows="3" maxlength="2500"></textarea></label>
             </div>
             <label id="file-field"><span id="file-label">Видеофайл</span> <input type="file" id="source" accept="video/*,.mov,.mkv,.mxf"></label>
+            <section class="media-tools" id="media-tools" hidden aria-labelledby="media-heading">
+                <h2 id="media-heading">Оптимизация для сайта</h2>
+                <div class="media-actions">
+                    <label>Максимальный вес MP4
+                        <select id="media-budget"><option value="24">24 МиБ</option><option value="48" selected>48 МиБ</option><option value="90">90 МиБ</option></select>
+                    </label>
+                    <button type="button" id="media-prepare">Подготовить и посмотреть</button>
+                </div>
+                <p id="media-result" hidden></p>
+                <div id="media-skim" hidden>
+                    <div id="media-skim-frame" role="img" aria-label="Кадр предпросмотра для скраббинга"></div>
+                    <label>Кадры для скраббинга <input type="range" min="0" max="47" value="0" id="media-skim-range"></label>
+                </div>
+            </section>
             <div id="preview-stage" hidden>
                 <video id="preview" controls preload="metadata" playsinline></video>
                 <div id="preview-frame">
@@ -139,6 +153,7 @@
                 <div class="site-image-fields" id="site-image-field" hidden>
                     <img id="site-image-preview" alt="Выбранное изображение" hidden>
                     <label>Заменить изображение <input type="file" id="site-image" accept="image/*,.avif,.tiff"></label>
+                    <label class="media-lossless"><input type="checkbox" id="site-image-lossless"> WebP без потерь</label>
                 </div>
                 <button id="site-reset" type="button" hidden>Вернуть исходное</button>
             </aside>

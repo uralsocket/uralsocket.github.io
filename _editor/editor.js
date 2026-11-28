@@ -13,7 +13,7 @@ const preview = $('preview');
 const notes = $('notes');
 preview.addEventListener('error', () => {
     if (preview.src.startsWith('blob:')) {
-        status('Браузер не воспроизводит этот исходник. Сохраните работу, затем откройте подготовленный MP4 и добавьте комментарии.');
+        status('Браузер не воспроизводит этот исходник. Нажми «Подготовить и посмотреть», чтобы открыть MP4 и добавить комментарии.');
     }
 });
 const select = $('projects');
@@ -32,6 +32,9 @@ let dirty = false;
 let coverUrl;
 let coverAt = null;
 let positionRow;
+let sourceUpload;
+let coverUpload;
+let preparedMedia;
 
 const collectionOf = project => project.collection || 'post';
 const noteField = (row, name) => row.querySelector('.' + name);
@@ -183,6 +186,8 @@ function showCover(source) {
 }
 
 function resetCover() {
+    coverUpload = null;
+    invalidateMedia();
     coverAt = null;
     $('cover-source').value = '';
     $('cover-reset').hidden = true;
@@ -192,6 +197,8 @@ function resetCover() {
 $('cover-source').addEventListener('change', event => {
     const file = event.target.files[0];
     if (!file) return resetCover();
+    coverUpload = null;
+    invalidateMedia();
     coverAt = null;
     $('cover-reset').hidden = false;
     showCover(file);
@@ -205,6 +212,8 @@ $('cover-frame').addEventListener('click', () => {
         canvas.height = Math.round(canvas.width * preview.videoHeight / preview.videoWidth);
         canvas.getContext('2d').drawImage(preview, 0, 0, canvas.width, canvas.height);
         $('cover-source').value = '';
+        coverUpload = null;
+        invalidateMedia();
         coverAt = Math.min(at, Math.max(0, preview.duration - .05));
         $('cover-reset').hidden = false;
         dirty = true;
@@ -309,6 +318,72 @@ $('layout-save').addEventListener('click', () => operation('Сохраняю р�
     status('Раскладка сохранена на Маке. Опубликуй изменения, чтобы обновить сайт.');
 }));
 
+function invalidateMedia() {
+    preparedMedia = null;
+    $('media-result').hidden = true;
+    $('media-skim').hidden = true;
+    $('media-skim-frame').style.removeProperty('background-image');
+}
+
+const mebibytes = bytes => (bytes / 1024 ** 2).toLocaleString('ru', { maximumFractionDigits: 2 }) + ' МиБ';
+
+async function stagedCover() {
+    const file = $('cover-source').files[0];
+    if (file && !coverUpload) ({ upload: coverUpload } = await api('cover', file, true));
+    return coverUpload;
+}
+
+async function prepareMedia() {
+    if (!sourceUpload) {
+        status('Загружаю исходник в локальный кабинет…');
+        ({ upload: sourceUpload } = await api('upload', $('source').files[0], true));
+    }
+    await stagedCover();
+    status('Читаю параметры исходника…');
+    const poll = setInterval(async () => {
+        try {
+            const { stage } = await api('prepare-status?upload=' + sourceUpload);
+            if (stage && !preparedMedia) status(stage);
+        } catch {}
+    }, 750);
+    let result;
+    try {
+        result = await api('prepare', {
+            id: current?.id, upload: sourceUpload, coverUpload, coverAt, budget: Number($('media-budget').value),
+        });
+    } finally {
+        clearInterval(poll);
+    }
+    preparedMedia = result;
+    const path = `project-preview/${sourceUpload}/${result.media}`;
+    const position = preview.currentTime;
+    if (Number.isFinite(position) && position > 0 && position < result.duration) {
+        preview.addEventListener('loadedmetadata', () => { preview.currentTime = position; }, { once: true });
+    }
+    setPreview(path + '/video.mp4');
+    if (!result.keepsCover) showCover('/' + path + '/poster.webp');
+    const stats = $('media-result');
+    stats.textContent = `Всего ${mebibytes(result.totalBytes)} · MP4 ${mebibytes(result.bytes)} · обложка ${mebibytes(result.coverBytes)} · скраббинг ${mebibytes(result.previewBytes)} · ${result.width} × ${result.height}`
+        + (result.copied ? ' · без повторного сжатия видео' : '');
+    stats.hidden = false;
+    const frame = $('media-skim-frame');
+    frame.style.aspectRatio = result.width + ' / ' + result.height;
+    frame.style.backgroundImage = 'url("/' + path + '/preview.webp")';
+    $('media-skim-range').value = 0;
+    paintSkimFrame();
+    $('media-skim').hidden = false;
+    status('Предпросмотр готов. Проверь видео и скраббинг, затем сохрани работу.');
+}
+
+function paintSkimFrame() {
+    const frame = $('media-skim-range').valueAsNumber;
+    $('media-skim-frame').style.backgroundPosition = (frame % 6 * 20) + '% ' + (Math.floor(frame / 6) * 100 / 7) + '%';
+}
+
+$('media-prepare').addEventListener('click', () => operation('Готовлю предпросмотр…', prepareMedia));
+$('media-budget').addEventListener('change', invalidateMedia);
+$('media-skim-range').addEventListener('input', paintSkimFrame);
+
 function setPreview(source) {
     if (localUrl) URL.revokeObjectURL(localUrl);
     localUrl = source instanceof File ? URL.createObjectURL(source) : undefined;
@@ -340,6 +415,10 @@ function show(project) {
     $('file-label').textContent = project ? 'Заменить видео' : 'Видеофайл';
     $('source').required = !project;
     $('source').value = '';
+    sourceUpload = null;
+    invalidateMedia();
+    $('media-budget').value = '48';
+    $('media-tools').hidden = true;
     setPreview(project?.source);
     notes.replaceChildren();
     for (const note of project?.notes || []) addNote(note);
@@ -364,7 +443,13 @@ async function operation(message, execute) {
     $('publish').disabled = true;
     status(message);
     try { await execute(); }
-    catch (error) { status(error.message, true); }
+    catch (error) {
+        if (error.message === 'Загрузите файл повторно.') {
+            sourceUpload = coverUpload = null;
+            invalidateMedia();
+        }
+        status(error.message, true);
+    }
     finally {
         busy = false;
         $('workspace').inert = false;
@@ -406,6 +491,9 @@ $('remove-project').addEventListener('click', () => {
 $('source').addEventListener('change', event => {
     stopPosition();
     if (coverAt != null) resetCover();
+    sourceUpload = null;
+    invalidateMedia();
+    $('media-tools').hidden = !event.target.files.length;
     setPreview(event.target.files[0] || current?.source);
 });
 $('new').addEventListener('click', () => {
@@ -429,6 +517,10 @@ window.addEventListener('beforeunload', event => {
 
 $('project').addEventListener('submit', event => {
     event.preventDefault();
+    if ($('source').files.length && !preparedMedia) {
+        operation('Готовлю предпросмотр…', prepareMedia);
+        return;
+    }
     operation('Сохраняю работу…', async () => {
         const data = {
             id: current?.id,
@@ -447,12 +539,10 @@ $('project').addEventListener('submit', event => {
                 text: { ru: row.querySelector('.ru').value, en: row.querySelector('.en').value },
             })),
         };
-        const coverFile = $('cover-source').files[0];
-        if (coverFile) ({ upload: data.coverUpload } = await api('cover', coverFile, true));
-        const videoFile = $('source').files[0];
-        if (videoFile) {
-            status('Подготавливаю видео, обложку и кадры для перемотки…');
-            ({ upload: data.upload } = await api('upload', videoFile, true));
+        data.coverUpload = await stagedCover();
+        if (preparedMedia) {
+            data.upload = sourceUpload;
+            data.budget = Number($('media-budget').value);
         }
         const saved = await api('save', data);
         await refresh(saved.id);

@@ -150,8 +150,12 @@ export function createSiteEditor({ api, status, operation, openProject }) {
         const file = image.files[0];
         if (!file || field?.kind !== 'image') return;
         const url = URL.createObjectURL(file);
-        changeField({ file, url });
+        changeField({ file, url, lossless: $('site-image-lossless').checked });
         setImage(url);
+    });
+    $('site-image-lossless').addEventListener('change', event => {
+        const pending = field && draft.get(fieldID(field));
+        if (pending?.file) pending.lossless = event.target.checked;
     });
     $('site-reset').addEventListener('click', () => {
         if (!field) return;

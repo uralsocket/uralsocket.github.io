@@ -51,7 +51,7 @@ export async function saveContent(repo, changes, prepareImage) {
             const target = join(repo, path);
             await mkdir(join(repo, imageFolder), { recursive: true });
             prepared.push(target);
-            await prepareImage(upload, target);
+            await prepareImage(upload, target, change.lossless === true);
             entries[key] = { kind, base, value: path };
         }
         await writeFile(temporary, JSON.stringify(content, null, 2) + '\n', { flag: 'wx' });

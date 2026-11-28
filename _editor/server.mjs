@@ -1,7 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import { createReadStream, createWriteStream, existsSync, readdirSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -9,9 +9,10 @@ import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { budgets, defaultBudget, preparePoster, prepareProjectMedia, projectFiles, webp } from '../scripts/project-media.mjs';
 import { galleryStyles, validGalleryCount } from '../js/gallery-settings.mjs';
 import { contentPaths, readContent, saveContent, servePreview } from './content.mjs';
-import { collectionOf, localized, normalizeNotes, placeProject, posterArguments } from './notes.mjs';
+import { collectionOf, localized, normalizeNotes, placeProject } from './notes.mjs';
 
 const folder = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(folder, '..');
@@ -140,6 +141,62 @@ function ownedFolder(id) {
     return `assets/reels/${id}`;
 }
 
+function touchUpload(id, file) {
+    clearTimeout(file.timeout);
+    file.timeout = setTimeout(() => {
+        pending.delete(id);
+        void rm(file.directory, { recursive: true, force: true });
+    }, 30 * 60 * 1000);
+    file.timeout.unref();
+}
+
+async function prepareUpload({ id, upload, coverUpload, coverAt = null, budget = defaultBudget }) {
+    const video = takeUpload(upload, 'video');
+    if (!video) throw new Error('Выбери видео.');
+    const cover = takeUpload(coverUpload, 'cover');
+    if (!budgets.includes(budget)) throw new Error('Выбери размер видео.');
+    const signature = JSON.stringify([id || null, budget, coverUpload || null, coverAt]);
+    if (video.prepared?.signature === signature) {
+        touchUpload(upload, video);
+        if (cover) touchUpload(coverUpload, cover);
+        return video.prepared.summary;
+    }
+    clearTimeout(video.timeout);
+    if (cover) clearTimeout(cover.timeout);
+    const directory = await mkdtemp(join(video.directory, 'encoded-'));
+    try {
+        video.stage = 'Читаю параметры исходника…';
+        const old = video.prepared;
+        let summary;
+        if (old?.budget === budget) {
+            video.stage = 'Обновляю обложку…';
+            for (const filename of [projectFiles.video, projectFiles.preview]) {
+                await copyFile(join(old.directory, filename), join(directory, filename));
+            }
+            const poster = join(directory, projectFiles.poster);
+            await preparePoster(join(directory, projectFiles.video), poster, old.summary.duration, { at: coverAt, image: cover?.input });
+            summary = { ...old.summary, coverBytes: (await stat(poster)).size };
+        } else {
+            summary = await prepareProjectMedia(video.input, directory, { budget, coverAt, coverFile: cover?.input,
+                onStage: message => { video.stage = message; } });
+        }
+        const project = id && !cover && coverAt == null ? (await catalog()).find(item => item.id === id) : null;
+        const coverBytes = project?.poster ? (await stat(join(repo, project.poster))).size : summary.coverBytes;
+        const media = randomBytes(8).toString('hex');
+        video.prepared = { directory, summary: { ...summary, media, coverBytes, keepsCover: !!project?.poster,
+            totalBytes: summary.bytes + summary.previewBytes + coverBytes }, signature, budget };
+        if (old) await rm(old.directory, { recursive: true, force: true }).catch(() => {});
+        return video.prepared.summary;
+    } catch (error) {
+        await rm(directory, { recursive: true, force: true });
+        throw error;
+    } finally {
+        video.stage = '';
+        touchUpload(upload, video);
+        if (cover) touchUpload(coverUpload, cover);
+    }
+}
+
 async function saveProject(data) {
     const title = localized(data.title, 'Название', true);
     const role = localized(data.role, 'Роль');
@@ -147,14 +204,17 @@ async function saveProject(data) {
     const collection = data.collection === 'drone' ? 'drone' : 'post';
     const cover = takeUpload(data.coverUpload, 'cover');
     const video = takeUpload(data.upload, 'video');
+    let savedSuccessfully = false;
     try {
         if (video) {
+            await prepareUpload(data);
             const metadata = join(video.directory, 'metadata.json');
             await writeFile(metadata, JSON.stringify({ title, role, description, collection, position: data.position, replaceId: data.id,
-                coverAt: data.coverAt, coverFile: cover?.input, notes: data.notes }));
+                coverAt: data.coverAt, coverFile: cover?.input, notes: data.notes, prepared: video.prepared }));
             const id = await run(process.execPath, ['scripts/add-project.mjs', video.input, title.en, '', metadata]);
             const saved = (await catalog()).find(project => project.id === id);
             if (!saved) throw new Error('Добавленная работа не найдена в каталоге.');
+            savedSuccessfully = true;
             return saved;
         }
 
@@ -167,10 +227,9 @@ async function saveProject(data) {
         let newPoster;
         try {
             if (cover || data.coverAt != null) {
-                const subpath = `${ownedFolder(project.id)}/poster-${randomBytes(5).toString('hex')}.jpg`;
+                const subpath = `${ownedFolder(project.id)}/poster-${randomBytes(5).toString('hex')}.webp`;
                 newPoster = join(repo, subpath);
-                await run('ffmpeg', posterArguments(join(repo, project.source), newPoster, project.duration,
-                    { at: data.coverAt, image: cover?.input }));
+                await preparePoster(join(repo, project.source), newPoster, project.duration, { at: data.coverAt, image: cover?.input });
                 if (!existsSync(newPoster)) throw new Error('Не удалось подготовить обложку.');
                 updated.poster = subpath;
             }
@@ -179,10 +238,11 @@ async function saveProject(data) {
             if (newPoster) await rm(newPoster, { force: true });
             throw error;
         }
+        savedSuccessfully = true;
         return updated;
     } finally {
         await Promise.all([[data.upload, video], [data.coverUpload, cover]].map(async ([id, file]) => {
-            if (!file) return;
+            if (!file || !savedSuccessfully) return;
             clearTimeout(file.timeout);
             pending.delete(id);
             await rm(file.directory, { recursive: true, force: true });
@@ -216,7 +276,7 @@ async function removeProject({ id }) {
 
 async function saveWebsite(changes) {
     const used = new Set();
-    const result = await saveContent(repo, changes, async (upload, target) => {
+    const result = await saveContent(repo, changes, async (upload, target, lossless) => {
         const file = takeUpload(upload, 'image');
         if (!file) throw new Error('Выберите изображение для загрузки.');
         const format = await run('ffprobe', ['-v', 'error', '-protocol_whitelist', 'file', '-show_entries', 'format=format_name:format_tags=major_brand:stream=codec_name,width,height',
@@ -233,10 +293,7 @@ async function saveWebsite(changes) {
         await run('ffmpeg', ['-v', 'error', '-y', '-protocol_whitelist', 'file', '-i', file.input, '-map', '0:v:0', '-frames:v', '1',
             '-vf', "scale=w='min(iw,2560)':h='min(ih,2560)':force_original_aspect_ratio=decrease,format=rgba",
             '-update', '1', frame]);
-        await run('cwebp', ['-quiet', '-q', '86', frame, '-o', target]).catch(error => {
-            if (error.cause?.code === 'ENOENT') throw new Error('Для обработки изображений установите WebP (cwebp).');
-            throw error;
-        });
+        await webp(frame, target, { lossless });
         await stat(target);
         used.add(upload);
     });
@@ -296,6 +353,22 @@ async function publish() {
     return { commit: await git('rev-parse', '--short', 'HEAD') };
 }
 
+async function serveProjectFile(req, res, file) {
+    const { size } = await stat(file);
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+    const start = range ? Number(range[1]) : 0;
+    const end = range?.[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (start > end || start < 0) {
+        res.writeHead(416, { 'Content-Range': `bytes */${size}` });
+        return res.end();
+    }
+    const contentType = file.endsWith('.mp4') ? 'video/mp4'
+        : file.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+    res.writeHead(range ? 206 : 200, { 'Content-Type': contentType, 'Accept-Ranges': 'bytes',
+        'Content-Length': end - start + 1, ...(range && { 'Content-Range': `bytes ${start}-${end}/${size}` }) });
+    createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
+}
+
 const assets = new Map([
     ['/', ['index.html', 'text/html; charset=utf-8']],
     ['/editor.css', ['editor.css', 'text/css; charset=utf-8']],
@@ -322,24 +395,15 @@ const server = createServer(async (req, res) => {
             return res.end(await readFile(join(folder, asset[0])));
         }
 
-        if (req.method === 'GET' && /^\/assets\/reels\/[a-z0-9-]+\/(?:video(?:-[a-f0-9]{10})?\.mp4|poster(?:-[a-f0-9]{10})?\.(?:jpg|webp))$/.test(url.pathname)) {
+        const staged = /^\/project-preview\/([a-f0-9]{32})\/([a-f0-9]{16})\/(video\.mp4|poster\.webp|preview\.webp)$/.exec(url.pathname);
+        const projectAsset = /^\/assets\/reels\/[a-z0-9-]+\/(?:video(?:-[a-f0-9]{10})?\.mp4|(?:poster|preview)(?:-(?:sharp|[a-f0-9]{10}))?\.(?:jpg|webp))$/.test(url.pathname);
+        if (req.method === 'GET' && (staged || projectAsset)) {
             const cookie = (req.headers.cookie || '').split('; ').find(value => value.startsWith('gleb-editor='))?.slice(12);
             if (cookie !== key) return json(res, 401, { error: 'Сессия редактора закрыта.' });
-            const file = join(repo, url.pathname.slice(1));
-            const { size } = await stat(file);
-            const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
-            const start = range ? Number(range[1]) : 0;
-            const end = range?.[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
-            if (start > end || start < 0) {
-                res.writeHead(416, { 'Content-Range': `bytes */${size}` });
-                return res.end();
-            }
-            const contentType = url.pathname.endsWith('.mp4') ? 'video/mp4'
-                : url.pathname.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
-            res.writeHead(range ? 206 : 200, { 'Content-Type': contentType, 'Accept-Ranges': 'bytes',
-                'Content-Length': end - start + 1, ...(range && { 'Content-Range': `bytes ${start}-${end}/${size}` }) });
-            createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
-            return;
+            if (!staged) return await serveProjectFile(req, res, join(repo, url.pathname.slice(1)));
+            const prepared = pending.get(staged[1])?.prepared;
+            if (prepared?.summary.media !== staged[2]) return json(res, 404, { error: 'Предпросмотр устарел.' });
+            return await serveProjectFile(req, res, join(prepared.directory, staged[3]));
         }
         if (req.method === 'GET' && url.pathname.startsWith('/site-preview/')) {
             const cookie = (req.headers.cookie || '').split('; ').find(value => value.startsWith('gleb-preview='))?.slice(13);
@@ -348,7 +412,7 @@ const server = createServer(async (req, res) => {
         }
         if (!authenticated(req)) return json(res, 401, { error: 'Запустите редактор с Мака, чтобы получить ссылку доступа.' });
         if (req.method === 'GET' && url.pathname === '/api/projects') {
-            res.setHeader('Set-Cookie', `gleb-editor=${key}; HttpOnly; SameSite=Strict; Path=/assets/reels/`);
+            res.setHeader('Set-Cookie', `gleb-editor=${key}; HttpOnly; SameSite=Strict; Path=/`);
             return json(res, 200, await catalog());
         }
         if (req.method === 'GET' && url.pathname === '/api/gallery-layouts') return json(res, 200, await galleryLayouts());
@@ -368,6 +432,13 @@ const server = createServer(async (req, res) => {
         if (req.method === 'POST' && url.pathname === '/api/upload') return json(res, 201, await exclusive(() => stageMedia(req, 'video')));
         if (req.method === 'POST' && url.pathname === '/api/cover') return json(res, 201, await exclusive(() => stageMedia(req, 'cover')));
         if (req.method === 'POST' && url.pathname === '/api/remove') return json(res, 200, await exclusive(async () => removeProject(await readJSON(req))));
+        if (req.method === 'GET' && url.pathname === '/api/prepare-status') {
+            const video = pending.get(url.searchParams.get('upload'));
+            return json(res, 200, { stage: video?.stage || '' });
+        }
+        if (req.method === 'POST' && url.pathname === '/api/prepare') {
+            return json(res, 200, await exclusive(async () => prepareUpload(await readJSON(req))));
+        }
         if (req.method === 'POST' && url.pathname === '/api/save') return json(res, 200, await exclusive(async () => saveProject(await readJSON(req))));
         if (req.method === 'POST' && url.pathname === '/api/publish') return json(res, 200, await exclusive(publish));
         json(res, 404, { error: 'Страница не найдена.' });
