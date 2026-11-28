@@ -1,1 +1,8 @@
-{}
+{
+  "post": {
+    "count": 5,
+    "styles": {
+      "5": "mosaic"
+    }
+  }
+}

@@ -1,1 +1,229 @@
-{}
+{
+  "/": {
+    "ru|copy|shared|hud.lb.h3": {
+      "kind": "text",
+      "base": "Бэкграунд",
+      "value": "Образование?"
+    },
+    "ru|copy|shared|hud.lt.h3": {
+      "kind": "text",
+      "base": "Работа с ИИ",
+      "value": "Что там по ИИ?"
+    },
+    "ru|copy|shared|hud.lt.p": {
+      "kind": "text",
+      "base": "Внедряю ИИ в работу с 2022 года. Использую актуальные модели и точно понимаю, какой инструмент уместен в конкретной ситуации.",
+      "value": "Не заменяю себя на ИИ, а использую нейросети, как инструмент для достижения цели. В рамках работы над вашим проектом."
+    },
+    "ru|copy|shared|hud.top.h3": {
+      "kind": "text",
+      "base": "10 лет опыта",
+      "value": "Какой опыт?"
+    },
+    "ru|copy|shared|hud.top.p": {
+      "kind": "text",
+      "base": "Работаю в производстве видео 10 лет. Вырос из оператора и ушел в монтаж — отлично знаю весь пайплайн изнутри.",
+      "value": "Работаю в производстве видео более 10 лет. Вырос из оператора и ушел в монтаж. Отлично знаю весь рабочий процесс изнутри."
+    },
+    "ru|copy|shared|hud.rt.h3": {
+      "kind": "text",
+      "base": "Работа с правками",
+      "value": "Почему я?"
+    },
+    "ru|copy|shared|hud.rt.p": {
+      "kind": "text",
+      "base": "Конструктивно воспринимаю комментарии, аргументирую свои решения и сохраняю спокойствие на сложных проектах.",
+      "value": "Спокойно воспринимаю ваши комментарии, аргументирую свои решения и сохраняю спокойствие на сложных и СРОЧНЫХ проектах."
+    },
+    "ru|copy|shared|hud.rb.p": {
+      "kind": "text",
+      "base": "Живу жизнь, умею перезагружаться между проектами и не схожу с ума от работы. Мое участие в проекте гарантирует 100% отдачу.",
+      "value": "Живу жизнь, умею перезагружаться между проектами и не схожу с ума от работы. Мое участие в проекте гарантирует мою 100% отдачу задаче."
+    },
+    "ru|copy|shared|hero.desc": {
+      "kind": "text",
+      "base": "Беру на себя весь постпродакшн: монтаж, моушн-графику, саунд-дизайн и цветокоррекцию.",
+      "value": "Беру на себя весь постпродакшн: монтаж, графику, саунд-дизайн, и цветокоррекцию."
+    },
+    "ru|copy|shared|hero.btn2": {
+      "kind": "text",
+      "base": "Обсудить проект",
+      "value": "Мои контакты"
+    },
+    "ru|copy|drone|hero.desc": {
+      "kind": "text",
+      "base": "Снимаю с воздуха для кино, рекламы и документальных проектов. Планирую полёт под задачу кадра, свет и будущий монтаж.",
+      "value": "Снимаю с воздуха для кино, рекламы и документальных проектов. Лучший пилот по версии моих клиентов."
+    },
+    "ru|copy|drone|hud.lb.h3": {
+      "kind": "text",
+      "base": "Архитектура",
+      "value": "Какой дрон?"
+    },
+    "ru|copy|drone|hud.lb.p": {
+      "kind": "text",
+      "base": "Высотой, перспективой и плавным раскрытием показываю здание в контексте локации.",
+      "value": "Снимаю всё на DJI mini 4 pro. Имею возможность взять в аренду Avata360, DJI mavic 4 PRO. Всё зависит от вашей задачи."
+    },
+    "ru|copy|drone|hud.lt.h3": {
+      "kind": "text",
+      "base": "Подготовка полёта",
+      "value": "Какой опыт?"
+    },
+    "ru|copy|drone|hud.lt.p": {
+      "kind": "text",
+      "base": "Отталкиваюсь от брифа, проверяю локацию и подбираю траекторию под задачу кадра.",
+      "value": "Снимаю на дрон с 2022 года. До этого 8+ лет работы оператором. Насмотренность на более чем 200 проектах."
+    },
+    "ru|copy|drone|hud.top.h3": {
+      "kind": "text",
+      "base": "Кадр для монтажа",
+      "value": "Монтаж?"
+    },
+    "ru|copy|drone|hud.top.p": {
+      "kind": "text",
+      "base": "Заранее думаю, с чего начнётся план, как он будет двигаться и чем склеится со следующим.",
+      "value": "Снимаю с пониманием дальнейшего монтажа. Не делаю \"кадр ради кадра\"."
+    },
+    "ru|copy|drone|hud.rt.h3": {
+      "kind": "text",
+      "base": "Движение и масштаб",
+      "value": "Кто мне доверяет?"
+    },
+    "ru|copy|drone|hud.rt.p": {
+      "kind": "text",
+      "base": "Использую пролёты, облёты и верхние планы, чтобы показать объект в движении и раскрыть масштаб места.",
+      "value": "Работал с множеством проектов и компаний: Elevation, Zvuk, Shuak, BYD, Gorilla, Almaty City Department, Kaz Minerals и многие другие."
+    },
+    "ru|copy|drone|hud.rb.h3": {
+      "kind": "text",
+      "base": "Свет и время съёмки",
+      "value": "Почему я?"
+    },
+    "ru|copy|drone|hud.rb.p": {
+      "kind": "text",
+      "base": "Подбираю время вылета по направлению света, видимости и задаче сцены.",
+      "value": "Во-первых, почему нет?\nЯ креативный и исполнительный подрядчик с которым приятно работать общаться 😁"
+    },
+    "ru|copy|shared|hud.rb.h3": {
+      "kind": "text",
+      "base": "Без выгорания",
+      "value": "Выгорание?"
+    },
+    "en|copy|shared|hud.lb.h3": {
+      "kind": "text",
+      "base": "Background",
+      "value": "Education?"
+    },
+    "en|copy|shared|hud.lt.h3": {
+      "kind": "text",
+      "base": "AI Integration",
+      "value": "What about AI?"
+    },
+    "en|copy|shared|hud.lt.p": {
+      "kind": "text",
+      "base": "Implementing AI since 2022. I use up-to-date models and know exactly which tool fits a specific situation.",
+      "value": "I don't replace myself with AI; instead, I use neural networks as a tool to achieve goals as part of my work on your project."
+    },
+    "en|copy|shared|hud.top.h3": {
+      "kind": "text",
+      "base": "10 years of experience",
+      "value": "Kind of experience?"
+    },
+    "en|copy|shared|hud.top.p": {
+      "kind": "text",
+      "base": "10 years in video production. I evolved from a camera operator to an editor—I know the entire pipeline from the inside out.",
+      "value": "10 years in video production. I evolved from a camera operator to an editor. I know the entire pipeline from the inside out."
+    },
+    "en|copy|shared|hud.rt.h3": {
+      "kind": "text",
+      "base": "Handling feedback",
+      "value": "Why me?"
+    },
+    "en|copy|shared|hud.rt.p": {
+      "kind": "text",
+      "base": "I take feedback constructively, argue my creative choices, and keep calm on complex projects.",
+      "value": "I take your comments in stride, explain the reasoning behind my decisions, and remain calm even when working on complex and URGENT projects."
+    },
+    "en|copy|shared|hud.rb.h3": {
+      "kind": "text",
+      "base": "Zero burnout",
+      "value": "Burnout?"
+    },
+    "en|copy|shared|hud.rb.p": {
+      "kind": "text",
+      "base": "I live a real life, recharge between projects, and don't go crazy over work. My presence guarantees 100% dedication.",
+      "value": "I live a real life, recharge between projects, and don't go crazy over work. My presence guarantees my 100% dedication."
+    },
+    "en|copy|shared|hero.desc": {
+      "kind": "text",
+      "base": "I handle the full post-production process, from editing and motion graphics to sound design and color grading.",
+      "value": "I handle the full post-production process, from editing and graphics to sound design and color grading."
+    },
+    "en|copy|shared|hero.btn2": {
+      "kind": "text",
+      "base": "Discuss project",
+      "value": "My contacts"
+    },
+    "en|copy|shared|more.title": {
+      "kind": "text",
+      "base": "What else I do",
+      "value": "What else I do?"
+    },
+    "ru|copy|shared|more.title": {
+      "kind": "text",
+      "base": "Чем я ещё занимаюсь",
+      "value": "Чем я ещё занимаюсь?"
+    },
+    "en|copy|drone|hud.lb.h3": {
+      "kind": "text",
+      "base": "Architecture",
+      "value": "Kind of drone?"
+    },
+    "en|copy|drone|hud.lb.p": {
+      "kind": "text",
+      "base": "I use height, perspective and slow reveals to show how buildings fit into their surroundings.",
+      "value": "I shoot everything with a DJI Mini 4 Pro. I can also rent an Avata360 or a DJI Mavic 4 Pro. It all depends on your project."
+    },
+    "en|copy|drone|hud.lt.h3": {
+      "kind": "text",
+      "base": "Flight planning",
+      "value": "Kind of experience?"
+    },
+    "en|copy|drone|hud.lt.p": {
+      "kind": "text",
+      "base": "I work from the brief, check the location and choose a flight path that serves the shot.",
+      "value": "I've been filming with a drone since 2022. Before that, I worked as a camera operator for over 8 years. I've gained extensive experience working on more than 200 projects."
+    },
+    "en|copy|drone|hud.top.h3": {
+      "kind": "text",
+      "base": "Built for the edit",
+      "value": "Edititng?"
+    },
+    "en|copy|drone|hud.top.p": {
+      "kind": "text",
+      "base": "I think through where the shot begins, how it moves and how it will cut into the next frame.",
+      "value": "I film with the editing process in mind. I don't just shoot for the sake of shooting."
+    },
+    "en|copy|drone|hud.rt.h3": {
+      "kind": "text",
+      "base": "Motion and scale",
+      "value": "Who trusts me?"
+    },
+    "en|copy|drone|hud.rt.p": {
+      "kind": "text",
+      "base": "I use tracking, orbits and overheads to follow the subject and make the scale of a location readable.",
+      "value": "I have worked with numerous projects and companies, including Elevation, Zvuk, Shuak, BYD, Gorilla, the Almaty City Department, Kaz Minerals, and many others."
+    },
+    "en|copy|drone|hud.rb.h3": {
+      "kind": "text",
+      "base": "Light and timing",
+      "value": "Why me?"
+    },
+    "en|copy|drone|hud.rb.p": {
+      "kind": "text",
+      "base": "I choose when to fly based on the angle of the light, visibility and what the scene needs.",
+      "value": "First of all, why not?\nI'm a creative and reliable contractor who's a pleasure to work with and talk to 😁"
+    }
+  }
+}
