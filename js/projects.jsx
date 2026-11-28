@@ -5,14 +5,16 @@ import fallbackProjects from '../assets/projects.json';
 import { clamp, createWall } from './project-wall.js';
 
 const gallery = document.getElementById('project-gallery');
+const playingHeading = document.getElementById('portfolio-playing-title');
+const galleryHeading = document.querySelector('#portfolio-title [data-i18n]');
 const hoverDwell = 1000;
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const languageOfPage = () => document.documentElement.lang === 'ru' ? 'ru' : 'en';
 const locale = {
     en: { play: 'Play', pause: 'Pause', sound: 'Sound', timeline: 'Video position', empty: 'New work will appear here.',
-        note: 'Editing note', failed: 'The video could not be opened. Please try again.' },
+        note: 'Editing note', description: 'Description', failed: 'The video could not be opened. Please try again.' },
     ru: { play: 'Смотреть', pause: 'Пауза', sound: 'Звук', timeline: 'Позиция в видео', empty: 'Здесь появятся новые работы.',
-        note: 'Комментарий к монтажу', failed: 'Видео не открылось. Попробуйте ещё раз.' },
+        note: 'Комментарий к монтажу', description: 'Описание', failed: 'Видео не открылось. Попробуйте ещё раз.' },
 };
 
 function timecode(seconds) {
@@ -58,6 +60,15 @@ function ProjectCard({ project, language, onSelect, onKeyDown, onFocus }) {
             </button>
         </article>
     );
+}
+
+function ProjectNote({ note, language }) {
+    const { position } = note;
+    return <p className={`project-note${position ? ' is-overlay' : ''}`}
+        style={position && { '--note-x': `${position.x}%`, '--note-y': `${position.y}%` }}>
+        {!position && <time>{timecode(note.at)}{note.at % 1 ? '.' + String(Math.round(note.at * 1000) % 1000).padStart(3, '0') : ''}</time>}
+        <span>{note.text[language] || note.text.ru || note.text.en}</span>
+    </p>;
 }
 
 function frameTransform(frame, projection) {
@@ -121,6 +132,18 @@ function ProjectGallery({ projects }) {
             chapter.removeEventListener('sceneleave', leave);
         };
     }, []);
+
+    useLayoutEffect(() => {
+        if (!playing) return;
+        playingHeading.textContent = tileTitle(playing, language);
+        playingHeading.title = playingHeading.textContent;
+        playingHeading.hidden = false;
+        galleryHeading.hidden = true;
+        return () => {
+            playingHeading.hidden = true;
+            galleryHeading.hidden = false;
+        };
+    }, [playing, language]);
 
     function cancelHover() {
         const candidate = hoverCandidate.current;
@@ -384,8 +407,8 @@ function ProjectGallery({ projects }) {
         elapsed.current.textContent = timecode(time);
         const session = playback.current;
         if (!session || session.closing) return;
-        const notes = (session.project.notes || []).filter(note => time >= note.at && time < note.at + (note.length || 6));
-        const key = notes.map(note => note.at + ':' + note.text.ru + ':' + note.text.en).join('\n');
+        const notes = (session.project.notes || []).filter(note => time >= note.at && time < (note.end ?? note.at + (note.length || 6)));
+        const key = notes.map(note => session.project.notes.indexOf(note)).join(',');
         if (key !== session.noteKey) {
             session.noteKey = key;
             setVisibleNotes(notes);
@@ -393,6 +416,9 @@ function ProjectGallery({ projects }) {
     }
 
     const strings = locale[language];
+    const description = playing?.description?.[language] || playing?.description?.ru || playing?.description?.en;
+    const lowerNotes = visibleNotes.filter(note => !note.position);
+    const overlayNotes = visibleNotes.filter(note => note.position);
     return (
         <>
             <div className={`project-window${phase === 'playing' ? ' is-covered' : ''}`}
@@ -417,12 +443,16 @@ function ProjectGallery({ projects }) {
                     ))}
                 </div>
             </div>
-            <div className={`project-player${playing?.notes?.length ? ' has-notes' : ''}`} hidden={!playing} data-phase={phase ?? undefined}
+            <div className={`project-player${playing?.notes?.some(note => !note.position) ? ' has-notes' : ''}`} hidden={!playing} data-phase={phase ?? undefined}
                 style={{ '--project-ratio': playing ? playing.width / playing.height : 1 }}
                 onKeyDown={event => {
                     if (event.key === 'Escape') {
                         event.preventDefault();
-                        closeProject();
+                        const details = event.currentTarget.querySelector('.project-details[open]');
+                        if (details) {
+                            details.open = false;
+                            details.querySelector('summary').focus({ preventScroll: true });
+                        } else closeProject();
                     }
                 }}>
                 <div className="project-curtain" ref={curtain} aria-hidden="true" />
@@ -431,15 +461,17 @@ function ProjectGallery({ projects }) {
                         poster={playing?.poster} aria-label={playing ? tileTitle(playing, language) : undefined}
                         onTimeUpdate={updatePlayerTime} onLoadedMetadata={updatePlayerTime} onSeeked={updatePlayerTime}
                         onEnded={() => closeProject()} onError={() => closeProject(null, true)} onClick={closeProject} />
+                    <div className="project-overlays" aria-live="polite">
+                        {overlayNotes.map(note => <ProjectNote key={playing.notes.indexOf(note)} note={note} language={language} />)}
+                    </div>
                 </div>
                 <div className="project-notes" ref={noteArea} role="status" aria-label={strings.note}>
-                    {visibleNotes.map((note, index) => (
-                        <p className="project-note" key={`${note.at}-${note.text.ru || note.text.en}-${index}`}>
-                            <time>{timecode(note.at)}{note.at % 1 ? '.' + String(Math.round(note.at * 1000) % 1000).padStart(3, '0') : ''}</time>
-                            <span>{note.text[language] || note.text.ru || note.text.en}</span>
-                        </p>
-                    ))}
+                    {lowerNotes.map(note => <ProjectNote key={playing.notes.indexOf(note)} note={note} language={language} />)}
                 </div>
+                {description && <details className="project-details">
+                    <summary>{strings.description}</summary>
+                    <p>{description}</p>
+                </details>}
                 <div className="project-transport" ref={transport}>
                     <button type="button" className="project-pause" ref={pause} onClick={closeProject} aria-label={strings.pause} />
                     <span className="project-clock" ref={elapsed}>00:00</span>

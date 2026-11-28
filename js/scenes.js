@@ -132,7 +132,7 @@ function setupScenes() {
         const index = chapters.findIndex(chapter => '#' + chapter.id === anchor.getAttribute('href'));
         if (index === -1) return;
         event.preventDefault();
-        zoom(index, { focus: event.detail === 0 || !sceneNav.contains(anchor) });
+        zoom(index, { focus: event.detail === 0 });
     });
     window.addEventListener('popstate', () => zoom(indexFromHash(), { updateHistory: false, focus: true }));
     window.addEventListener('wheel', event => {

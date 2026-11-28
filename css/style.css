@@ -985,3 +985,74 @@ html.scene-mode, .scene-mode body {
 @media (max-width: 365px) {
     .scene-mode .hero-buttons { display: grid; justify-items: center; }
 }
+
+#portfolio-title:focus, .more-panel:focus { outline: none; }
+#portfolio-title { flex: 1 1 10rem; min-width: 0; }
+#portfolio-playing-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#portfolio-playing-title[hidden] { display: none; }
+
+.hero-buttons .btn-primary {
+    gap: .55rem;
+    color: #111610;
+    font-weight: 675;
+    background: #edf3e2;
+    border-color: #fdfff2;
+    box-shadow: 0 7px 25px #0006, inset 0 1px 0 #fff;
+}
+.hero-buttons .btn-primary:hover { background: #ffffff; }
+.hero-buttons .btn-primary::after {
+    content: '';
+    width: .9em;
+    height: .9em;
+    background: currentColor;
+    clip-path: polygon(44% 0, 56% 0, 56% 71%, 83% 44%, 91% 53%, 50% 96%, 9% 53%, 17% 44%, 44% 71%);
+}
+.project-projection { position: relative; }
+.project-overlays { position: absolute; inset: 0; pointer-events: none; }
+.project-note.is-overlay {
+    display: block;
+    position: absolute;
+    top: var(--note-y);
+    left: var(--note-x);
+    transform: translate(calc(-1 * var(--note-x)), calc(-1 * var(--note-y)));
+    width: max-content;
+    max-width: 82%;
+    max-height: 72%;
+    font-size: clamp(.68rem, 1.3vw, .93rem);
+    background: linear-gradient(135deg, #253127e6, #111711df);
+    animation: overlay-note-enter .24s ease-out both;
+    pointer-events: none;
+}
+@keyframes overlay-note-enter { from { opacity: 0; } to { opacity: 1; } }
+
+.project-details {
+    position: absolute;
+    z-index: 3;
+    right: var(--gutter);
+    bottom: 3.7rem;
+    max-width: min(32rem, calc(100% - 2 * var(--gutter)));
+    font-size: .88rem;
+}
+.project-player[data-phase="closing"] .project-details,
+.project-player[data-phase="opening"] .project-details { visibility: hidden; }
+.project-details summary {
+    width: max-content;
+    margin-inline-start: auto;
+    padding: .35rem .72rem;
+    border: 1px solid #e3e9d765;
+    border-radius: 99px;
+    background: #191e17ed;
+    cursor: pointer;
+}
+.project-details p {
+    margin-top: .4rem;
+    padding: .85rem;
+    max-height: min(40dvh, 18rem);
+    overflow: auto;
+    border: 1px solid #ffffff33;
+    border-radius: .75rem;
+    background: #141b13f5;
+    color: #f2f5ec;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}

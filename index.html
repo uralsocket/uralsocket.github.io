@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n-title-en="Gleb Karavaev | Post-Production" data-i18n-title-ru="Глеб Караваев | Постпродакшн">Gleb Karavaev | Post-Production</title>
     <link rel="preload" href="assets/cover.webp" as="image">
-    <link rel="stylesheet" href="css/style.css?v=15">
+    <link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 
@@ -49,10 +49,10 @@
             </div>
             <div class="hero-content">
                 <h1 id="hero-title">
-                    <span data-i18n="hero.line1">Gleb Karavaev.</span>
+                    <span data-i18n="hero.line1">Gleb Karavaev</span>
                 </h1>
                 <div class="hero-role">
-                    <span data-i18n="hero.line2">Full-cycle video editor.</span>
+                    <span data-i18n="hero.line2">Full-cycle video editor</span>
                     <a class="role-switch" href="?mode=drone" data-i18n-label="hero.switch" aria-label="Switch to drone operator" title="Switch to drone operator">
                         <span class="role-arrow" aria-hidden="true"></span>
                     </a>
@@ -72,7 +72,7 @@
 
         <section id="portfolio" data-scene="work" class="portfolio-section" aria-labelledby="portfolio-title">
             <div class="portfolio-heading">
-                <h2 id="portfolio-title" data-i18n="portfolio.h2">Selected projects</h2>
+                <h2 id="portfolio-title"><span data-i18n="portfolio.h2">Selected projects</span><span id="portfolio-playing-title" hidden></span></h2>
                 <button class="btn-secondary" type="button" aria-haspopup="dialog" aria-controls="contact" aria-expanded="false" data-i18n="hero.btn2">Discuss project</button>
             </div>
             <p id="portfolio-keys" class="sr-only" data-i18n="portfolio.keys">Tab to focus a frame, use left or right to skim. Enter plays the video and Escape pauses.</p>
@@ -88,10 +88,10 @@
 
     <dialog id="more-projects" class="more-dialog" aria-labelledby="more-title">
         <div class="dialog-surface" aria-hidden="true"></div>
-        <div class="more-panel">
+        <div class="more-panel" tabindex="-1">
             <div class="more-header">
                 <h2 id="more-title" data-i18n="more.title">What else I do</h2>
-                <button class="more-close" type="button" aria-label="Close" data-i18n-label="more.close" autofocus></button>
+                <button class="more-close" type="button" aria-label="Close" data-i18n-label="more.close"></button>
             </div>
             <div class="more-cards">
                 <a class="more-card" href="/cmprs/">
@@ -125,10 +125,10 @@
 
     <dialog id="contact" class="more-dialog contact-dialog" aria-labelledby="contact-title">
         <div class="dialog-surface" aria-hidden="true"></div>
-        <div class="more-panel">
+        <div class="more-panel" tabindex="-1">
             <div class="more-header">
                 <h2 id="contact-title" data-i18n="hero.btn2">Discuss project</h2>
-                <button class="more-close" type="button" aria-label="Close" data-i18n-label="more.close" autofocus></button>
+                <button class="more-close" type="button" aria-label="Close" data-i18n-label="more.close"></button>
             </div>
             <div class="contact-links">
                 <a href="https://t.me/uralsocket" target="_blank" rel="noopener noreferrer" class="btn-secondary">Telegram</a>
@@ -138,8 +138,8 @@
         </div>
     </dialog>
 
-    <script src="js/main.js?v=11" defer></script>
-    <script src="js/projects.js?v=14" defer></script>
-    <script src="js/scenes.js?v=5" defer></script>
+    <script src="js/main.js?v=12" defer></script>
+    <script src="js/projects.js?v=15" defer></script>
+    <script src="js/scenes.js?v=6" defer></script>
 </body>
 </html>

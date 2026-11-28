@@ -93,6 +93,11 @@ function focusMosaic({ base, bounds, gap }, project, anchor) {
     }));
 }
 
+export function restingFrames(projects, width, height) {
+    if (!projects.length) return new Map();
+    return focusMosaic(layoutMosaic(projects, width, height), null);
+}
+
 export function createWall(stage, plane, projects, reducedMotion) {
     const frames = new Map([...plane.children].map(node => [node.dataset.id, node]));
     const animations = new Map();

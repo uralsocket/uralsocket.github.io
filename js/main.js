@@ -4,8 +4,8 @@ const translations = {
         'scene.intro': 'Introduction',
         'scene.work': 'Projects',
         'hero.switch': 'Switch to drone operator',
-        'hero.line1':    'Gleb Karavaev.',
-        'hero.line2':    'Full-cycle video editor.',
+        'hero.line1':    'Gleb Karavaev',
+        'hero.line2':    'Full-cycle video editor',
         'hero.desc':     'I handle the full post-production process, from editing and motion graphics to sound design and color grading.',
         'hero.btn1':     'View projects',
         'hero.btn2':     'Discuss project',
@@ -36,8 +36,8 @@ const translations = {
         'scene.intro': 'Вступление',
         'scene.work': 'Работы',
         'hero.switch': 'Переключиться на оператора квадрокоптера',
-        'hero.line1':    'Глеб Караваев.',
-        'hero.line2':    'Режиссёр монтажа полного цикла.',
+        'hero.line1':    'Глеб Караваев',
+        'hero.line2':    'Режиссёр монтажа полного цикла',
         'hero.desc':     'Беру на себя весь постпродакшн: монтаж, моушн-графику, саунд-дизайн и цветокоррекцию.',
         'hero.btn1':     'Смотреть проекты',
         'hero.btn2':     'Обсудить проект',
@@ -358,7 +358,7 @@ for (const dialog of document.querySelectorAll('.more-dialog')) {
     }
 
     for (const trigger of triggers) {
-        trigger.addEventListener('click', () => {
+        trigger.addEventListener('click', event => {
             if (dialog.open || document.querySelector('.scene-transition')) return;
             opener = trigger;
             dialog.dataset.phase = 'opening';
@@ -380,7 +380,7 @@ for (const dialog of document.querySelectorAll('.more-dialog')) {
             } else {
                 dialog.dataset.phase = 'open';
             }
-            closeButton.focus({ preventScroll: true });
+            (event.detail ? dialog.querySelector('.more-panel') : closeButton).focus({ preventScroll: true });
         });
     }
 

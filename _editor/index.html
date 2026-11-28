@@ -18,6 +18,14 @@
             <button class="new" id="new" type="button">＋ Новая работа</button>
             <label for="projects">Работы</label>
             <select id="projects" size="13" aria-label="Работы"></select>
+            <section class="layout-editor" aria-labelledby="layout-label">
+                <h2 id="layout-label">Раскладка галереи</h2>
+                <label class="layout-device">Размер схемы
+                    <select id="layout-device"><option value="desktop">Компьютер</option><option value="phone">Телефон</option></select>
+                </label>
+                <p>Нажмите на ячейку, чтобы переместить туда открытую работу.</p>
+                <div id="layout-preview" aria-label="Предпросмотр раскладки"></div>
+            </section>
         </aside>
         <form id="project">
             <div class="fields">
@@ -26,9 +34,27 @@
                 <label>Роль <input id="role-ru" maxlength="140" placeholder="Монтаж, цвет…"></label>
                 <label>Роль на английском <input id="role-en" maxlength="140"></label>
                 <label>Раздел <select id="collection"><option value="post">Постпродакшн</option><option value="drone">Аэросъёмка</option></select></label>
+                <label>Позиция в разделе <input id="position" type="number" min="1" step="1" value="1" required></label>
+                <label>Описание <textarea id="description-ru" rows="3" maxlength="2500"></textarea></label>
+                <label>Описание на английском <textarea id="description-en" rows="3" maxlength="2500"></textarea></label>
             </div>
-            <label id="file-field">Видеофайл <input type="file" id="source" accept="video/*,.mov,.mkv,.mxf"></label>
-            <video id="preview" controls preload="metadata" playsinline hidden></video>
+            <label id="file-field"><span id="file-label">Видеофайл</span> <input type="file" id="source" accept="video/*,.mov,.mkv,.mxf"></label>
+            <div id="preview-stage" hidden>
+                <video id="preview" controls preload="metadata" playsinline></video>
+                <div id="preview-frame">
+                    <div id="preview-notes" aria-hidden="true"></div>
+                    <button id="pick-position" type="button" aria-label="Поставить комментарий по центру кадра" hidden></button>
+                </div>
+            </div>
+            <section class="cover-tools" aria-labelledby="cover-label">
+                <div>
+                    <h2 id="cover-label">Обложка</h2>
+                    <label>Своё изображение <input type="file" id="cover-source" accept="image/*"></label>
+                    <button id="cover-frame" type="button">Взять кадр из видео</button>
+                    <button id="cover-reset" type="button" hidden>Отменить смену обложки</button>
+                </div>
+                <img id="cover-preview" alt="Предпросмотр обложки" hidden>
+            </section>
             <section aria-labelledby="notes-label">
                 <div class="heading"><h2 id="notes-label">Комментарии</h2>
                     <button id="add-note" type="button">＋ На текущем кадре</button>
@@ -36,16 +62,27 @@
                 <div id="notes"></div>
             </section>
             <div class="form-footer">
+                <button class="danger" id="remove-project" type="button" hidden>Удалить работу</button>
                 <button class="primary" id="save" type="submit">Сохранить работу</button>
             </div>
         </form>
     </main>
     <template id="note-template">
         <div class="note">
-            <label>Таймкод <input class="at" placeholder="00:12.500" required></label>
-            <label>Показ, сек. <input class="length" type="number" min="1" max="30" value="6" required></label>
+            <label>Появление <input class="at" placeholder="00:12.500" required></label>
+            <label>Исчезание <input class="end" placeholder="00:18.500" required></label>
             <button class="seek" type="button">К кадру</button>
             <button class="remove" type="button" aria-label="Удалить комментарий">×</button>
+            <div class="note-time-actions">
+                <button class="set-start" type="button">Начало с текущего кадра</button>
+                <button class="set-end" type="button">Конец с текущего кадра</button>
+            </div>
+            <div class="note-position">
+                <label><input class="overlay" type="checkbox"> Поверх видео</label>
+                <button class="place" type="button">Выбрать на кадре</button>
+                <label>X, % <input class="x" type="number" min="0" max="100" step=".1" value="50"></label>
+                <label>Y, % <input class="y" type="number" min="0" max="100" step=".1" value="82"></label>
+            </div>
             <label class="message">Комментарий <textarea class="ru" rows="2" maxlength="240"></textarea></label>
             <label class="message">Комментарий на английском <textarea class="en" rows="2" maxlength="240"></textarea></label>
         </div>
