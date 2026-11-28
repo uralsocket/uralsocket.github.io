@@ -730,6 +730,7 @@ html.scene-mode, .scene-mode body {
 @media (max-height: 550px) {
     .scene-mode .hud-cards { min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
     .scene-mode .hud-block { position: relative; inset: auto; width: auto; padding: .24rem .55rem; animation: none; }
+    .scene-mode .hud-block--top { margin-inline: 0; }
     .scene-mode .hud-block h3 { font-size: .77rem; }
     .scene-mode .hud-block .hud-desc { display: none; }
     .scene-mode .hero h1 { font-size: clamp(1.55rem, 6vw, 2.6rem); }
@@ -813,10 +814,11 @@ html.scene-mode, .scene-mode body {
 
 
 .hero-role {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: minmax(2.2rem, 1fr) minmax(0, max-content) minmax(2.2rem, 1fr);
     align-items: center;
-    gap: .65em;
+    column-gap: .65em;
+    min-height: max(2.25rem, 2.15em);
     margin-top: .5em;
     font-size: clamp(1.25rem, 2.45vw, 2.4rem);
     font-weight: 610;
@@ -825,7 +827,10 @@ html.scene-mode, .scene-mode body {
     letter-spacing: -.028em;
     text-shadow: 0 2px 20px #000a;
 }
+.hero-role > [data-i18n] { grid-area: 1 / 2; text-wrap: balance; }
 .role-switch {
+    grid-area: 1 / 3;
+    justify-self: start;
     display: grid;
     flex: 0 0 auto;
     width: 1.27em;
@@ -839,6 +844,16 @@ html.scene-mode, .scene-mode body {
     color: #e1eccd;
     backdrop-filter: blur(10px);
     transition: color .22s, background .22s, border-color .22s;
+}
+[data-portfolio-mode="drone"] .role-switch { grid-column: 1; justify-self: end; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .role-switch {
+        transform: translate3d(var(--magnet-x, 0px), var(--magnet-y, 0px), 0);
+        transition: transform .48s var(--spring-out), scale .25s var(--spring-out),
+            color .22s, background .22s, border-color .22s;
+    }
+    .role-switch:hover { transition-duration: .22s, .25s, .22s, .22s, .22s; }
+    .role-switch:active { scale: .93; }
 }
 .role-switch:hover { background: #e3edce; color: #171c14; border-color: #f1ffda; }
 .role-arrow {
@@ -873,37 +888,29 @@ html.scene-mode, .scene-mode body {
     background: #131916;
 }
 [data-portfolio-mode="drone"] .hero-drone-photo { opacity: 1; }
-.hero-drone-photo::before, .hero-drone-photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-}
-.hero-drone-photo::before {
+.hero-drone-photo {
     background:
-        radial-gradient(ellipse at 50% 28%, #12221b10, #0b120fc7 66%, #09090a 94%),
-        url('../assets/cover-drone-ambient.webp') center 15% / cover;
-    filter: blur(22px);
-    transform: scale(1.08);
+        linear-gradient(180deg, #0c131562 0%, #10181806 21%, #10171412 43%, #0b130f87 68%, #09090af5 100%),
+        url('../assets/cover-drone-wide.webp') center 32% / cover no-repeat;
 }
-.hero-drone-photo::after {
-    inset-inline: 50% auto;
-    width: min(100%, 75.3dvh);
-    transform: translateX(-50%);
-    background:
-        linear-gradient(180deg, #0e181759 0%, #0f1c1310 13%, #1118110a 36%, #0b130fa0 69%, #09090af2 96%),
-        url('../assets/cover-drone.webp') center 0 / 100% auto no-repeat;
-    mask-image: linear-gradient(90deg, transparent, black 23%, black 77%, transparent);
+@media (max-aspect-ratio: 1/1) {
+    .hero-drone-photo {
+        background-image: linear-gradient(180deg, #0c131562 0%, #10181806 21%, #10171412 43%, #0b130f87 68%, #09090af5 100%),
+            url('../assets/cover-drone-tall.webp');
+        background-position: center, 49% center;
+    }
+}
+@media (max-aspect-ratio: 4/5) {
+    .hero-drone-photo {
+        background-size: auto, auto 107%;
+        background-position: center, 49% bottom;
+    }
+}
+@media (min-aspect-ratio: 21/9) {
+    .hero-drone-photo { background-position: center, center 11%; }
 }
 @media (max-width: 720px) {
-    .hero-role { gap: .5em; }
-    .hero-drone-photo::after {
-        inset-inline: 0;
-        width: auto;
-        transform: none;
-        background-size: auto, cover;
-        background-position: center, 49% -26px;
-        mask-image: none;
-    }
+    .hero-role { column-gap: .5em; }
 }
 [data-portfolio-mode="drone"] .hud-block {
     background: #171d19a0;
@@ -914,25 +921,36 @@ html.scene-mode, .scene-mode body {
 @media (min-width: 721px) and (min-height: 551px) {
     [data-portfolio-mode="drone"] .hud-block--top { inset-inline: auto 20%; margin-inline: 0; top: -1.05rem; }
 }
-@media (max-height: 570px) and (min-width: 721px) {
-    .hero-drone-photo::after { background-position: center, center 9%; }
-}
 
-.project-card.is-placeholder .project-demo {
-    position: absolute;
-    z-index: 1;
-    inset: .5rem .5rem auto auto;
-    color: #f4f7ef;
-    padding: .1rem .38rem;
-    border: 1px solid #e6edc84d;
-    border-radius: 99px;
-    background: #151914d6;
-    font-size: .64rem;
-    pointer-events: none;
-}
 .project-empty {
     display: grid;
     min-height: var(--wall-height);
     place-items: center;
     color: var(--secondary);
+}
+
+.dialog-landing-label {
+    position: fixed;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+}
+.scene-mode #portfolio.scene-current { cursor: pointer; }
+.scene-mode #portfolio :is(h2,.project-player) { cursor: default; }
+
+.scene-mode .hero .body-text { display: grid; min-block-size: 3lh; }
+.scene-mode .hero .body-text > span { grid-area: 1 / 1; }
+.hero-description-measure { visibility: hidden; pointer-events: none; }
+.scene-mode .hero-buttons { min-block-size: 3.45rem; }
+.scene-mode .hero-buttons [data-i18n="hero.btn1"] { min-inline-size: 13.6rem; }
+.hud-block h3 { min-block-size: 1lh; }
+@media (max-width: 660px) {
+    .scene-mode .hero-buttons { min-block-size: 5.4rem; }
+    .scene-mode .hero-buttons [data-i18n="hero.btn1"] { min-inline-size: 11.25rem; }
+}
+@media (max-width: 365px) {
+    .scene-mode .hero-buttons { display: grid; justify-items: center; }
 }

@@ -105,20 +105,30 @@ const droneCopy = {
 const modeFromUrl = () => new URLSearchParams(location.search).get('mode') === 'drone' ? 'drone' : 'post';
 const roleSwitch = document.querySelector('.role-switch');
 const heroPhoto = new Image();
-let changingRole = false;
+let roleTransition;
 let mode = modeFromUrl();
 document.documentElement.dataset.portfolioMode = mode;
 
 const languageButtons = document.querySelectorAll('.lang-opt');
-function applyLanguage(lang) {
-    const copy = mode === 'drone' ? { ...translations[lang], ...droneCopy[lang] } : translations[lang];
+function copyFor(lang, profile = mode) {
+    return profile === 'drone' ? { ...translations[lang], ...droneCopy[lang] } : translations[lang];
+}
+
+function applyLanguage(lang, deferredCopy) {
+    const copy = copyFor(lang);
     const attributes = mode === 'drone'
         ? { ru: 'Глеб Караваев | Оператор квадрокоптера', en: 'Gleb Karavaev | Drone Operator' }
         : null;
     document.documentElement.lang = lang;
+    for (const measure of document.querySelectorAll('[data-measure-mode]')) {
+        const content = copyFor(lang, measure.dataset.measureMode)['hero.desc'];
+        if (measure.textContent !== content) measure.textContent = content;
+    }
     document.title = attributes?.[lang] || document.querySelector('title').getAttribute(`data-i18n-title-${lang}`);
     for (const element of document.querySelectorAll('[data-i18n]')) {
-        element.textContent = copy[element.dataset.i18n];
+        if (deferredCopy?.has(element)) continue;
+        const content = copy[element.dataset.i18n];
+        if (element.textContent !== content) element.textContent = content;
     }
     for (const element of document.querySelectorAll('[data-i18n-label]')) {
         element.setAttribute('aria-label', copy[element.dataset.i18nLabel]);
@@ -142,7 +152,8 @@ for (const button of languageButtons) {
 }
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const dronePhoto = 'assets/cover-drone.webp';
+const dronePhoto = matchMedia('(max-aspect-ratio: 1/1)').matches
+    ? 'assets/cover-drone-tall.webp' : 'assets/cover-drone-wide.webp';
 function preloadDrone() {
     if (!heroPhoto.src) heroPhoto.src = dronePhoto;
     return heroPhoto.decode().catch(() => {});
@@ -159,43 +170,76 @@ roleSwitch.href = switchHref();
 roleSwitch.addEventListener('pointerenter', preloadDrone, { once: true });
 roleSwitch.addEventListener('focus', preloadDrone, { once: true });
 
-function applyMode(next) {
+function applyMode(next, deferredCopy) {
     if (mode === next) return;
     mode = next;
     document.documentElement.dataset.portfolioMode = mode;
-    applyLanguage(language);
+    applyLanguage(language, deferredCopy);
     roleSwitch.href = switchHref();
     document.dispatchEvent(new Event('portfolio-modechange'));
+}
+
+function finishRoleTransition(session) {
+    if (roleTransition !== session) return;
+    roleTransition = null;
+    session.animations.forEach(effect => effect.cancel());
+    document.documentElement.classList.remove('role-changing');
+    applyLanguage(language);
 }
 
 roleSwitch.addEventListener('click', async event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (changingRole) return;
-    changingRole = true;
+    if (roleTransition) return;
+    const session = { animations: [] };
+    roleTransition = session;
     document.documentElement.classList.add('role-changing');
     const next = mode === 'drone' ? 'post' : 'drone';
     const url = switchHref();
-    const animate = !reducedMotion.matches && roleSwitch.animate;
-    const copy = document.querySelectorAll('.hero-role > span:first-child, .hero .body-text, .hud-cards, .hero-buttons');
-    const direction = next === 'drone' ? 1 : -1;
-    const shift = (element, entering) => element.animate(entering
-        ? [{ opacity: 0, transform: `translateX(${direction * 13}px)` }, { opacity: 1, transform: 'none' }]
-        : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${direction * -10}px)` }],
-        { duration: entering ? 340 : 160, easing: entering ? 'cubic-bezier(.2,.7,.3,1)' : 'ease-in', fill: 'both' });
-    const leaving = animate ? [...copy].map(element => shift(element, false)) : [];
-    if (next === 'drone') await Promise.race([preloadDrone(), new Promise(resolve => setTimeout(resolve, 250))]);
-    await Promise.allSettled(leaving.map(effect => effect.finished));
+    const copyGroups = [
+        [...document.querySelectorAll('.hero-role [data-i18n], .hero .body-text [data-i18n]')],
+        ...[...document.querySelectorAll('.hud-block')].map(block => [...block.querySelectorAll('[data-i18n]')]),
+        [...document.querySelectorAll('.hero-buttons a[data-i18n]')],
+    ];
+    const copyElements = new Set(copyGroups.flat());
+    if (next === 'drone') await Promise.race([preloadDrone(), new Promise(resolve => setTimeout(resolve, 200))]);
+    if (roleTransition !== session) return;
+
     history.pushState(null, '', url);
-    applyMode(next);
-    leaving.forEach(effect => effect.cancel());
-    const entering = animate ? [...copy].map(element => shift(element, true)) : [];
-    await Promise.allSettled(entering.map(effect => effect.finished));
-    entering.forEach(effect => effect.cancel());
-    changingRole = false;
-    document.documentElement.classList.remove('role-changing');
+    const animate = !reducedMotion.matches && roleSwitch.animate;
+    if (!animate) {
+        applyMode(next);
+        finishRoleTransition(session);
+        return;
+    }
+
+    applyMode(next, copyElements);
+    const effects = copyGroups.map(async (elements, index) => {
+        const visible = elements.filter(element => Number(getComputedStyle(element).opacity) > .1);
+        const initial = { filter: 'blur(0px)', opacity: 1 };
+        const blurred = { filter: 'blur(7px)', opacity: 0 };
+        const phase = (frames, duration, delay, easing) => visible.map(element => {
+            const effect = element.animate(frames, { duration, delay, easing, fill: 'forwards' });
+            session.animations.push(effect);
+            return effect;
+        });
+        const out = phase([initial, blurred], 155, index * 24, 'cubic-bezier(.47,.1,.62,1)');
+        await Promise.allSettled(out.map(animation => animation.finished));
+        if (roleTransition !== session) return;
+        const copy = copyFor(language);
+        elements.forEach(element => { element.textContent = copy[element.dataset.i18n]; });
+        const incoming = phase([blurred, initial], 258, 0, 'cubic-bezier(.16,.67,.25,1)');
+        out.forEach(animation => animation.cancel());
+        await Promise.allSettled(incoming.map(animation => animation.finished));
+        incoming.forEach(animation => animation.cancel());
+    });
+    await Promise.allSettled(effects);
+    finishRoleTransition(session);
 });
-window.addEventListener('popstate', () => applyMode(modeFromUrl()));
+window.addEventListener('popstate', () => {
+    if (roleTransition) finishRoleTransition(roleTransition);
+    applyMode(modeFromUrl());
+});
 
 const hero = document.querySelector('.hero');
 const heroObserver = new IntersectionObserver(([entry]) => {
@@ -205,7 +249,7 @@ heroObserver.observe(hero);
 
 // Magnetic movement is local to the element under the pointer.
 const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-for (const element of document.querySelectorAll('.btn-primary, .btn-secondary, .hud-block')) {
+for (const element of document.querySelectorAll('.btn-primary, .btn-secondary, .role-switch, .hud-block')) {
     const strength = element.classList.contains('hud-block') ? .09 : .15;
     let frame = 0;
     let point = null;
@@ -243,6 +287,10 @@ for (const dialog of document.querySelectorAll('.more-dialog')) {
     const contents = [...dialog.querySelectorAll('.more-header, .more-card, .contact-links a')];
     const triggers = document.querySelectorAll(`button[aria-controls="${dialog.id}"]`);
     let opener, effects = [], closing = false;
+    const landing = document.createElement('span');
+    landing.className = 'dialog-landing-label';
+    landing.setAttribute('aria-hidden', 'true');
+    dialog.append(landing);
 
     function buttonPose() {
         const bounds = opener.getBoundingClientRect();
@@ -301,7 +349,7 @@ for (const dialog of document.querySelectorAll('.more-dialog')) {
         dialog.dataset.phase = 'closing';
         if (!reducedMotion.matches && surface.animate) {
             const computed = getComputedStyle(surface);
-            const current = { transform: computed.transform, borderRadius: computed.borderRadius };
+            const current = { transform: computed.transform, borderRadius: computed.borderRadius, opacity: 1 };
             const contentPoses = contents.map(item => {
                 const style = getComputedStyle(item);
                 return { opacity: style.opacity, translate: style.translate };
@@ -309,7 +357,19 @@ for (const dialog of document.querySelectorAll('.more-dialog')) {
             stopEffects();
             contents.forEach((item, i) => animate(item, [contentPoses[i], { opacity: 0, translate: '0 7px' }],
                 { duration: 116, easing: 'ease-out' }));
-            await animate(surface, [current, { ...current, offset: .14 }, buttonPose()],
+            const bounds = opener.getBoundingClientRect();
+            const buttonStyle = getComputedStyle(opener);
+            landing.textContent = opener.textContent;
+            Object.assign(landing.style, {
+                left: `${bounds.left}px`, top: `${bounds.top}px`,
+                width: `${bounds.width}px`, height: `${bounds.height}px`,
+                font: buttonStyle.font, color: buttonStyle.color,
+            });
+            animate(landing, [{ opacity: 0 }, { opacity: 0, offset: .41 }, { opacity: 1, offset: .77 }, { opacity: 1 }],
+                { duration: 310, easing: 'linear' });
+            const destination = buttonPose();
+            await animate(surface, [current, { ...current, offset: .14 },
+                { ...destination, opacity: 0 }],
                 { duration: 310, easing: 'cubic-bezier(.35,0,.26,1)' }).finished.catch(() => {});
         }
         dialog.close();

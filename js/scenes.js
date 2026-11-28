@@ -122,7 +122,13 @@ function setupScenes() {
 
     document.addEventListener('click', event => {
         const anchor = event.target.closest('a[href^="#"]');
-        if (!anchor || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        if (!anchor) {
+            const background = event.target.closest('#portfolio.scene-current');
+            if (background && !event.target.closest('a,button,h2,input,.project-player')
+                && !transition && !navigationBlocked()) zoom(0);
+            return;
+        }
         const index = chapters.findIndex(chapter => '#' + chapter.id === anchor.getAttribute('href'));
         if (index === -1) return;
         event.preventDefault();

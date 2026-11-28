@@ -57,14 +57,14 @@ try {
     const duration = Number(streamDuration || metadata.format.duration);
     if (!Number.isFinite(duration) || duration <= 0) throw new Error('Video duration could not be read.');
 
-    const frames = 36;
+    const frames = 48;
     run('ffmpeg', [...ffmpeg, '-ss', String(duration * .22), '-i', video,
         '-vf', "scale='min(720,iw)':'min(720,ih)':force_original_aspect_ratio=decrease",
         '-frames:v', '1', '-c:v', 'mjpeg', '-q:v', '3', '-update', '1', join(temporary, 'poster.jpg')]);
-    const thumbnailFilter = "scale='min(192,iw)':'min(192,ih)':force_original_aspect_ratio=decrease";
+    const thumbnailFilter = "scale='min(480,iw)':'min(480,ih)':force_original_aspect_ratio=decrease";
     run('ffmpeg', [...ffmpeg, '-i', video,
-        '-vf', `${thumbnailFilter},fps=${frames / duration}:start_time=0,tpad=stop_mode=clone:stop=2,tile=6x6`,
-        '-frames:v', '1', '-c:v', 'mjpeg', '-q:v', '5', '-update', '1', join(temporary, 'preview.jpg')]);
+        '-vf', `${thumbnailFilter},fps=${frames / duration}:start_time=0,tpad=stop_mode=clone:stop=2,tile=6x8`,
+        '-frames:v', '1', '-c:v', 'mjpeg', '-q:v', '3', '-update', '1', join(temporary, 'preview.jpg')]);
     for (const file of ['poster.jpg', 'preview.jpg']) {
         if (!existsSync(join(temporary, file))) throw new Error(`Could not create ${file}.`);
     }

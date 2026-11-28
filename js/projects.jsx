@@ -8,9 +8,9 @@ const gallery = document.getElementById('project-gallery');
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const languageOfPage = () => document.documentElement.lang === 'ru' ? 'ru' : 'en';
 const locale = {
-    en: { play: 'Play', pause: 'Pause', sound: 'Sound', timeline: 'Video position', demo: 'Demo', empty: 'New work will appear here.',
+    en: { play: 'Play', pause: 'Pause', sound: 'Sound', timeline: 'Video position', empty: 'New work will appear here.',
         note: 'Editing note', failed: 'The video could not be opened. Please try again.' },
-    ru: { play: 'Смотреть', pause: 'Пауза', sound: 'Звук', timeline: 'Позиция в видео', demo: 'Пример', empty: 'Здесь появятся новые работы.',
+    ru: { play: 'Смотреть', pause: 'Пауза', sound: 'Звук', timeline: 'Позиция в видео', empty: 'Здесь появятся новые работы.',
         note: 'Комментарий к монтажу', failed: 'Видео не открылось. Попробуйте ещё раз.' },
 };
 
@@ -33,18 +33,17 @@ function tileTitle(project, language) {
 function ProjectCard({ project, language, onSelect, onKeyDown, onFocus }) {
     const title = tileTitle(project, language);
     const role = project.role?.[language] || project.role?.en;
-    const isDemo = project.collection === 'drone' && project.placeholder;
+    const inDroneCollection = project.collection === 'drone';
     return (
-        <article className={`project-card${project.width < project.height ? ' is-vertical' : ''}${isDemo ? ' is-placeholder' : ''}`} data-id={project.id}>
+        <article className={`project-card${project.width < project.height ? ' is-vertical' : ''}`} data-id={project.id}>
             <button className="project-tile" type="button"
-                aria-label={`${locale[language].play} — ${title}${isDemo ? ` (${locale[language].demo})` : ''}`}
+                aria-label={`${locale[language].play} — ${title}`}
                 onClick={event => onSelect(project, event)} onKeyDown={onKeyDown} onFocus={onFocus}>
                 <span className="project-surface">
                     <img className="project-poster" src={project.poster} alt="" decoding="async" draggable="false" />
                     <span className="project-preview" aria-hidden="true" />
                 </span>
-                {isDemo && <span className="project-demo" aria-hidden="true">{locale[language].demo}</span>}
-                <span className="project-format" aria-hidden="true">{aspectLabel(project)}</span>
+                {!inDroneCollection && <span className="project-format" aria-hidden="true">{aspectLabel(project)}</span>}
                 <span className="project-caption">
                     <span className="project-name">{title}</span>
                     {role && <span className="project-role">{role}</span>}
@@ -89,7 +88,7 @@ function ProjectGallery({ projects }) {
     const pointerDown = useRef(null);
     const playback = useRef(null);
     const savedTimes = useRef(new Map());
-    const prepared = useRef(new Set());
+    const sprite = useRef(null);
     const restoringFocus = useRef(false);
 
     useLayoutEffect(() => {
@@ -99,6 +98,7 @@ function ProjectGallery({ projects }) {
             const session = playback.current;
             playback.current = null;
             session?.animations?.forEach(animation => animation.cancel());
+            sprite.current = null;
             clip.pause();
             wall.current.destroy();
             cancelAnimationFrame(pointerFrame.current);
@@ -150,14 +150,21 @@ function ProjectGallery({ projects }) {
             scrubbed: false, entered: point, frame: -1,
         };
         active.current = selection;
-        if (!prepared.current.has(project.id) && project.preview) {
-            prepared.current.add(project.id);
+        if (sprite.current?.node !== node && project.preview) {
+            const old = sprite.current?.node;
+            if (old) {
+                old.classList.remove('sprite-ready');
+                old.querySelector('.project-preview').style.backgroundImage = '';
+            }
+            const loading = { node };
+            sprite.current = loading;
             const thumb = new Image();
             thumb.src = project.preview;
             thumb.decode().then(() => {
+                if (sprite.current !== loading) return;
                 node.querySelector('.project-preview').style.backgroundImage = `url("${project.preview}")`;
                 node.classList.add('sprite-ready');
-            }).catch(() => prepared.current.delete(project.id));
+            }).catch(() => { if (sprite.current === loading) sprite.current = null; });
         }
         renderCue(selection, selection.cue);
         return selection;
