@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n-title-en="Gleb Karavaev | Post-Production" data-i18n-title-ru="Глеб Караваев | Постпродакшн">Gleb Karavaev | Post-Production</title>
     <link rel="preload" href="assets/cover.webp" as="image">
-    <link rel="stylesheet" href="css/style.css?v=10">
+    <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 
@@ -54,7 +54,7 @@
                 </p>
                 <div class="hero-buttons">
                     <a href="#portfolio" class="btn-primary" data-i18n="hero.btn1">View projects</a>
-                    <a href="#footer" class="btn-secondary" data-i18n="hero.btn2">Discuss project</a>
+                    <button class="btn-secondary" type="button" aria-haspopup="dialog" aria-controls="contact" aria-expanded="false" data-i18n="hero.btn2">Discuss project</button>
                     <button class="btn-secondary" id="more-trigger" type="button" aria-haspopup="dialog" aria-controls="more-projects" aria-expanded="false" data-i18n="more.title">What else I do</button>
                 </div>
             </div>
@@ -63,6 +63,7 @@
         <section id="portfolio" data-scene="work" class="portfolio-section" aria-labelledby="portfolio-title">
             <div class="portfolio-heading">
                 <h2 id="portfolio-title" data-i18n="portfolio.h2">Selected projects</h2>
+                <button class="btn-secondary" type="button" aria-haspopup="dialog" aria-controls="contact" aria-expanded="false" data-i18n="hero.btn2">Discuss project</button>
             </div>
             <p id="portfolio-keys" class="sr-only" data-i18n="portfolio.keys">Tab to focus a frame, use left or right to skim. Enter plays the video and Escape pauses.</p>
             <div class="project-gallery" id="project-gallery" role="region" aria-labelledby="portfolio-title" aria-describedby="portfolio-keys">
@@ -70,20 +71,9 @@
         </section>
     </main>
 
-    <footer id="footer" data-scene="contact" class="footer-section">
-        <h2 class="giant-cta" data-i18n="footer.cta">Discuss project</h2>
-        <div class="footer-contacts">
-            <a href="https://t.me/uralsocket" target="_blank" rel="noopener noreferrer" class="btn-secondary">Telegram</a>
-            <a href="mailto:uralsocket@gmail.com" class="btn-secondary">Email</a>
-            <a href="https://linkedin.com/in/uralsocket/" target="_blank" rel="noopener noreferrer" class="btn-secondary">LinkedIn</a>
-        </div>
-        <p class="footer-copy" data-i18n="footer.copy">© 2026 Gleb Karavaev. All rights reserved.</p>
-    </footer>
-
     <nav class="scene-nav" aria-label="Sections" data-i18n-label="scene.navigation" hidden>
         <a href="#intro" aria-label="Introduction" data-i18n-label="scene.intro"></a>
         <a href="#portfolio" aria-label="Projects" data-i18n-label="scene.work"></a>
-        <a href="#footer" aria-label="Contact" data-i18n-label="scene.contact"></a>
     </nav>
 
     <dialog id="more-projects" class="more-dialog" aria-labelledby="more-title">
@@ -122,8 +112,22 @@
         </div>
     </dialog>
 
-    <script src="js/main.js?v=6" defer></script>
-    <script src="js/projects.js?v=9" defer></script>
-    <script src="js/scenes.js?v=2" defer></script>
+    <dialog id="contact" class="more-dialog contact-dialog" aria-labelledby="contact-title">
+        <div class="more-panel">
+            <div class="more-header">
+                <h2 id="contact-title" data-i18n="hero.btn2">Discuss project</h2>
+                <button class="more-close" type="button" aria-label="Close" data-i18n-label="more.close" autofocus></button>
+            </div>
+            <div class="contact-links">
+                <a href="https://t.me/uralsocket" target="_blank" rel="noopener noreferrer" class="btn-secondary">Telegram</a>
+                <a href="mailto:uralsocket@gmail.com" class="btn-secondary">Email</a>
+                <a href="https://linkedin.com/in/uralsocket/" target="_blank" rel="noopener noreferrer" class="btn-secondary">LinkedIn</a>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="js/main.js?v=7" defer></script>
+    <script src="js/projects.js?v=10" defer></script>
+    <script src="js/scenes.js?v=3" defer></script>
 </body>
 </html>

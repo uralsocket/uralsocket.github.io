@@ -3,7 +3,6 @@ const translations = {
         'scene.navigation': 'Sections',
         'scene.intro': 'Introduction',
         'scene.work': 'Projects',
-        'scene.contact': 'Contact',
         'hero.line1':    'Gleb Karavaev.',
         'hero.line2':    'Full-cycle video editor.',
         'hero.desc':     'I handle the full post-production process, from editing and motion graphics to sound design and color grading.',
@@ -30,14 +29,11 @@ const translations = {
         'more.finhelper': 'An iPhone app for freelancers to track clients, payments and expenses.',
         'more.lifeTitle': 'Life Calendar',
         'more.life': 'An interactive calendar that makes the scale of a lifetime visible in days.',
-        'footer.cta':    'Discuss project',
-        'footer.copy':   '© 2026 Gleb Karavaev. All rights reserved.',
     },
     ru: {
         'scene.navigation': 'Разделы',
         'scene.intro': 'Вступление',
         'scene.work': 'Работы',
-        'scene.contact': 'Контакты',
         'hero.line1':    'Глеб Караваев.',
         'hero.line2':    'Режиссёр монтажа полного цикла.',
         'hero.desc':     'Беру на себя весь постпродакшн: монтаж, моушн-графику, саунд-дизайн и цветокоррекцию.',
@@ -64,8 +60,6 @@ const translations = {
         'more.finhelper': 'Приложение для фрилансеров, чтобы вести клиентов, платежи и расходы на iPhone.',
         'more.lifeTitle': 'Календарь жизни',
         'more.life': 'Интерактивный календарь, в котором видно, как складывается жизнь из дней.',
-        'footer.cta':    'Обсудить проект',
-        'footer.copy':   '© 2026 Глеб Караваев. Все права защищены.',
     }
 };
 
@@ -137,59 +131,56 @@ for (const element of document.querySelectorAll('.btn-primary, .btn-secondary, .
     motion.addEventListener('change', resetMagnet);
 }
 
-const moreTrigger = document.getElementById('more-trigger');
-const moreDialog = document.getElementById('more-projects');
-const morePanel = moreDialog.querySelector('.more-panel');
-const moreClose = moreDialog.querySelector('.more-close');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let moreAnimation;
-let closingMore = false;
-let sourceButton;
+for (const dialog of document.querySelectorAll('.more-dialog')) {
+    const panel = dialog.querySelector('.more-panel');
+    const closeButton = dialog.querySelector('.more-close');
+    const triggers = document.querySelectorAll(`button[aria-controls="${dialog.id}"]`);
+    let opener, animation, closing = false;
 
-function buttonPose(buttonBounds) {
-    const panel = morePanel.getBoundingClientRect();
-    return {
-        transform: `translate3d(${buttonBounds.left - panel.left}px, ${buttonBounds.top - panel.top}px, 0) scale(${buttonBounds.width / panel.width}, ${buttonBounds.height / panel.height})`,
-        borderRadius: '44px',
-    };
-}
-
-moreTrigger.addEventListener('click', () => {
-    if (moreDialog.open) return;
-    sourceButton = moreTrigger.getBoundingClientRect();
-    moreDialog.showModal();
-    document.documentElement.classList.add('more-open');
-    moreTrigger.setAttribute('aria-expanded', 'true');
-    if (!reducedMotion.matches) {
-        moreAnimation = morePanel.animate([buttonPose(sourceButton), { transform: 'none', borderRadius: '24px' }],
-            { duration: 440, easing: 'cubic-bezier(.16,1,.3,1)' });
+    function buttonPose(button) {
+        const bounds = button.getBoundingClientRect();
+        const rect = panel.getBoundingClientRect();
+        return {
+            transform: `translate3d(${bounds.left - rect.left}px, ${bounds.top - rect.top}px, 0) scale(${bounds.width / rect.width}, ${bounds.height / rect.height})`,
+            borderRadius: '44px',
+        };
     }
-    moreClose.focus({ preventScroll: true });
-});
 
-async function closeMore() {
-    if (!moreDialog.open || closingMore) return;
-    closingMore = true;
-    if (!reducedMotion.matches) {
-        const current = getComputedStyle(morePanel).transform;
-        moreAnimation?.cancel();
-        moreAnimation = morePanel.animate([{ transform: current }, buttonPose(sourceButton)],
-            { duration: 245, easing: 'cubic-bezier(.4,0,.36,1)', fill: 'forwards' });
-        await moreAnimation.finished.catch(() => {});
+    for (const trigger of triggers) {
+        trigger.addEventListener('click', () => {
+            if (dialog.open) return;
+            opener = trigger;
+            dialog.showModal();
+            document.documentElement.classList.add('more-open');
+            trigger.setAttribute('aria-expanded', 'true');
+            if (!reducedMotion.matches) {
+                animation = panel.animate([buttonPose(trigger), { transform: 'none', borderRadius: '24px' }],
+                    { duration: 440, easing: 'cubic-bezier(.16,1,.3,1)' });
+            }
+            closeButton.focus({ preventScroll: true });
+        });
     }
-    moreDialog.close();
-    moreAnimation?.cancel();
-    document.documentElement.classList.remove('more-open');
-    moreTrigger.setAttribute('aria-expanded', 'false');
-    moreTrigger.focus({ preventScroll: true });
-    closingMore = false;
-}
 
-moreClose.addEventListener('click', closeMore);
-moreDialog.addEventListener('cancel', event => {
-    event.preventDefault();
-    closeMore();
-});
-moreDialog.addEventListener('click', event => {
-    if (event.target === moreDialog) closeMore();
-});
+    async function close() {
+        if (!dialog.open || closing) return;
+        closing = true;
+        if (!reducedMotion.matches) {
+            const current = getComputedStyle(panel).transform;
+            animation?.cancel();
+            animation = panel.animate([{ transform: current }, buttonPose(opener)],
+                { duration: 245, easing: 'cubic-bezier(.4,0,.36,1)', fill: 'forwards' });
+            await animation.finished.catch(() => {});
+        }
+        dialog.close();
+        animation?.cancel();
+        document.documentElement.classList.remove('more-open');
+        opener.setAttribute('aria-expanded', 'false');
+        opener.focus({ preventScroll: true });
+        closing = false;
+    }
+
+    closeButton.addEventListener('click', close);
+    dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+    dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
+}

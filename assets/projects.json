@@ -117,7 +117,25 @@
     "width": 320,
     "height": 320,
     "duration": 30,
-    "placeholder": true
+    "placeholder": true,
+    "notes": [
+      {
+        "at": 2,
+        "length": 5,
+        "text": {
+          "ru": "Тест: акцент на звуке.",
+          "en": "Test: accent on sound."
+        }
+      },
+      {
+        "at": 9,
+        "length": 12,
+        "text": {
+          "ru": "Тест длинной плашки. Здесь мог бы быть разбор сцены: в начале я оставил движение в кадре, чтобы взгляд успел найти центр, а следующий акцент вынес на звук. Так смена плана читается без лишней склейки.",
+          "en": "Long caption test. This is where an editing breakdown could go: I kept the first movement in frame so the eye could find the center, then used sound for the next accent. The cut feels more deliberate."
+        }
+      }
+    ]
   },
   {
     "id": "sample-09",
