@@ -340,6 +340,14 @@
         window.addEventListener('scroll', updateOutlines, true);
         root.addEventListener('pointerleave', () => { hovered = null; updateOutlines(); });
     } else {
+        function preventMediaSave(event) {
+            if (event.target instanceof Element && event.target.closest('img, video, .project-card')) {
+                event.preventDefault();
+            }
+        }
+        document.addEventListener('contextmenu', preventMediaSave);
+        document.addEventListener('dragstart', preventMediaSave);
+
         fetch(new URL('assets/site-content.json', assetRoot), { cache: 'no-cache' }).then(response => response.ok ? response.json() : null)
             .then(result => {
                 const data = result?.[page] || {};
