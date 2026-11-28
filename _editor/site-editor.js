@@ -41,15 +41,17 @@ export function createSiteEditor({ api, status, operation, openProject }) {
 
     function selectField(item, options = []) {
         field = item ? { ...item, page: currentPage() } : null;
+        const entries = findEntries();
         choices = options;
         $('site-choices-field').hidden = choices.length < 2;
-        $('site-choices').replaceChildren(...choices.map(option => new Option(option.value.trim().slice(0, 75), option.key)));
+        $('site-choices').replaceChildren(...choices.map(option => new Option(option.label === 'Текст' ? option.value.trim().slice(0, 75) : option.label, option.key)));
         if (field) $('site-choices').value = field.key;
         $('site-text-field').hidden = field?.kind !== 'text';
         $('site-image-field').hidden = field?.kind !== 'image';
         $('site-reset').hidden = !field || !Object.hasOwn(findEntries(), field.key);
         image.value = '';
-        text.value = field?.kind === 'text' ? field.value : '';
+        const entry = field && entries[field.key];
+        text.value = field?.kind === 'text' ? (entry?.reset ? field.base : entry?.value ?? field.value) : '';
         setImage(field?.url);
         $('site-hint').hidden = Boolean(field);
         if (field?.kind === 'text') text.focus({ preventScroll: true });
