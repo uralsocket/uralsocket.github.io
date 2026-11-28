@@ -282,7 +282,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     isolation: isolate;
     overflow: hidden;
     contain: strict;
-    background: radial-gradient(ellipse at center, #1a2118 8%, #10140e 55%, var(--background) 100%);
+    background: var(--background);
 }
 .project-window::before, .project-window::after {
     content: "";
@@ -304,11 +304,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(circle, #d5e5c721 0 .6px, transparent 1px) 0 0 / 25px 25px;
 }
 .project-card {
     position: absolute;
-    transform-origin: top left;
+    z-index: 0;
+    transition: z-index .25s steps(3, jump-start);
 }
 .project-tile {
     display: block;
@@ -321,7 +321,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
     text-align: left;
     color: #fff;
     outline: none;
+    pointer-events: auto;
+    cursor: pointer;
+}
+.project-lens {
+    position: absolute;
+    inset: 0;
     pointer-events: none;
+    transform-origin: var(--lens-x, 50%) var(--lens-y, 50%);
+    transition: transform .26s cubic-bezier(.2,.7,.28,1);
+}
+.project-card.is-preview .project-lens {
+    transform: scale(1.15);
+    transition-duration: .34s;
 }
 .project-surface {
     position: absolute;
@@ -333,9 +345,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     border-radius: 8px;
     background: #1c201a;
     box-shadow: 0 7px 18px #0006;
-    pointer-events: auto;
-    cursor: pointer;
-    transition: border-color .2s;
+    transition: border-color .2s, box-shadow .22s;
 }
 .project-surface::after {
     content: "";
@@ -347,7 +357,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .project-poster, .project-preview { position: absolute; inset: 0; width: 100%; height: 100%; }
 .project-poster { object-fit: cover; }
-.project-preview { display: none; background-repeat: no-repeat; }
+.project-preview {
+    display: none;
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: max(100%, calc(100cqh * var(--clip-ratio)));
+    height: max(100%, calc(100cqw / var(--clip-ratio)));
+    transform: translate(-50%, -50%);
+    background-repeat: no-repeat;
+}
 .sprite-ready.has-preview-frame .project-preview { display: block; }
 
 .project-caption, .project-format, .project-play, .project-scrub {
@@ -400,26 +419,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
     border-block: .23rem solid transparent;
     border-left: .37rem solid currentColor;
 }
-.project-card.is-arming { z-index: 2; }
-.project-card.is-preview { z-index: 3; }
-.project-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 8px;
-    box-shadow: 0 0 0 1px #e3efcbd9, 0 0 13px 2px #e2f6ae9c, 0 0 28px 4px #9bb76d5e;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .19s ease-out;
-}
-.project-card.is-arming::before {
-    opacity: 1;
-    transition-duration: 1s;
-    transition-timing-function: cubic-bezier(.42,0,.65,1);
-}
-.project-card.is-preview::before { opacity: .8; }
+.project-card.is-preview { z-index: 3; transition: none; }
 .project-card.is-preview .project-surface, .project-tile:focus-visible .project-surface {
-    border-color: #e1eccad4;
+    border-color: #e0e6d98c;
+    box-shadow: 0 12px 30px #000a;
 }
 .project-tile:focus-visible .project-surface { outline: 2px solid #f6ffe5; outline-offset: 2px; }
 .project-card.is-preview .project-caption { right: 2.8rem; bottom: 2.3rem; }
@@ -428,9 +431,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     color: #151b12;
     opacity: 1;
     bottom: 2.3rem;
-    pointer-events: auto;
 }
-.project-card.is-preview .project-caption { pointer-events: auto; }
 .project-scrub {
     display: flex;
     align-items: center;
@@ -1055,4 +1056,8 @@ html.scene-mode, .scene-mode body {
     color: #f2f5ec;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-card.is-preview .project-lens { transform: none; }
 }
