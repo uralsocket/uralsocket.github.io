@@ -1,1 +1,25 @@
-[]
+[
+  {
+    "id": "coach-reveal",
+    "title": {
+      "ru": "COACH REVEAL",
+      "en": "COACH REVEAL"
+    },
+    "collection": "post",
+    "source": "assets/reels/coach-reveal/video-2c23927dd0.mp4",
+    "poster": "assets/reels/coach-reveal/poster-2c23927dd0.webp",
+    "preview": "assets/reels/coach-reveal/preview-2c23927dd0.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 30.12,
+    "role": {
+      "ru": "Режиссура монтажа, цвет, музыка, графика",
+      "en": "Editing, Color, Music, Graphics"
+    },
+    "description": {
+      "ru": "Промо-ролик для ФК «Елимай» (Семей) с анонсом нового тренера команды. Главный вызов: собрать ролик менее чем за два часа прямо на съёмочной площадке.",
+      "en": "A promotional video for FC \"Elimai\" (Semey) announcing the team's new coach. The main challenge: to shoot the video in less than two hours right on set."
+    }
+  }
+]
