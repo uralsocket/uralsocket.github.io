@@ -9,13 +9,15 @@ import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { galleryStyles, validGalleryCount } from '../js/gallery-settings.mjs';
 import { contentPaths, readContent, saveContent, servePreview } from './content.mjs';
 import { collectionOf, localized, normalizeNotes, placeProject, posterArguments } from './notes.mjs';
 
 const folder = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(folder, '..');
 const manifest = 'assets/projects.json';
-const catalogFiles = [manifest];
+const layoutFile = 'assets/gallery-layouts.json';
+const catalogFiles = [manifest, layoutFile];
 const command = promisify(execFile);
 const key = randomBytes(32).toString('hex');
 const publishCommit = 'Update portfolio from editor';
@@ -34,6 +36,25 @@ async function run(program, args, env = process.env) {
 
 const git = (...args) => run('git', args);
 const catalog = async () => JSON.parse(await readFile(join(repo, manifest), 'utf8'));
+
+async function galleryLayouts() {
+    const value = await readFile(join(repo, layoutFile), 'utf8').catch(error => {
+        if (error.code === 'ENOENT') return '{}';
+        throw error;
+    });
+    return JSON.parse(value);
+}
+
+async function saveLayout({ collection, count, style }) {
+    if (!['post', 'drone'].includes(collection) || !validGalleryCount(count) || !Object.hasOwn(galleryStyles, style)) {
+        throw new Error('Выберите раздел, количество от 4 до 20 и вариант раскладки.');
+    }
+    const layouts = await galleryLayouts();
+    const previous = layouts[collection]?.styles;
+    layouts[collection] = { count, styles: { ...previous, [count ?? 'auto']: style } };
+    await writeAtomicJSON(layoutFile, layouts);
+    return layouts;
+}
 
 function json(res, status, value) {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -101,15 +122,18 @@ function takeUpload(id, kind) {
     return file;
 }
 
-async function writeCatalog(projects) {
-    const filename = join(repo, 'assets', `.projects-${randomBytes(8).toString('hex')}.json`);
+async function writeAtomicJSON(path, value) {
+    const target = join(repo, path);
+    const filename = join(dirname(target), `.editor-${randomBytes(8).toString('hex')}.json`);
     try {
-        await writeFile(filename, `${JSON.stringify(projects, null, 2)}\n`, { flag: 'wx' });
-        await rename(filename, join(repo, manifest));
+        await writeFile(filename, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' });
+        await rename(filename, target);
     } finally {
         await rm(filename, { force: true });
     }
 }
+
+const writeCatalog = projects => writeAtomicJSON(manifest, projects);
 
 function ownedFolder(id) {
     if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id)) throw new Error('Недопустимый ID работы.');
@@ -277,6 +301,7 @@ const assets = new Map([
     ['/editor.css', ['editor.css', 'text/css; charset=utf-8']],
     ['/editor.js', ['editor.js', 'text/javascript; charset=utf-8']],
     ['/site-editor.js', ['site-editor.js', 'text/javascript; charset=utf-8']],
+    ['/gallery-settings.mjs', ['../js/gallery-settings.mjs', 'text/javascript; charset=utf-8']],
     ['/wall.js', ['../js/project-wall.js', 'text/javascript; charset=utf-8']],
 ]);
 
@@ -325,6 +350,10 @@ const server = createServer(async (req, res) => {
         if (req.method === 'GET' && url.pathname === '/api/projects') {
             res.setHeader('Set-Cookie', `gleb-editor=${key}; HttpOnly; SameSite=Strict; Path=/assets/reels/`);
             return json(res, 200, await catalog());
+        }
+        if (req.method === 'GET' && url.pathname === '/api/gallery-layouts') return json(res, 200, await galleryLayouts());
+        if (req.method === 'POST' && url.pathname === '/api/gallery-layouts') {
+            return json(res, 200, await exclusive(async () => saveLayout(await readJSON(req))));
         }
         if (req.method === 'GET' && url.pathname === '/api/site-content') {
             res.setHeader('Set-Cookie', `gleb-preview=${key}; HttpOnly; SameSite=Strict; Path=/site-preview/`);

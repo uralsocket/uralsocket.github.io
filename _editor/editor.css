@@ -103,3 +103,7 @@ body:has(#site-workspace:not([hidden])) { width: min(106rem, calc(100% - 2.5rem)
     #site-save { margin-left: 0; }
 }
 .editor-tabs[hidden], .site-image-fields[hidden] { display: none; }
+
+.layout-editor > label { margin-top: .5rem; }
+#layout-preview button[data-empty] { border-style: dashed; background: transparent; opacity: .6; }
+#layout-save { width: 100%; }

@@ -1,13 +1,15 @@
 export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-function layoutMosaic(projects, width, height) {
+function layoutMosaic(projects, width, height, style) {
     const compact = width < 620;
     const gap = Math.min(compact ? 7 : 12, height / 35, width / 35);
     const bounds = { x: compact ? 12 : clamp(width * .042, 29, 56), y: compact ? 14 : 26 };
     bounds.width = width - bounds.x * 2;
     bounds.height = height - bounds.y * 2;
-    const count = Math.min(Math.ceil(projects.length / 2), compact ? 3 : Math.max(1,
+    const baseline = Math.min(Math.ceil(projects.length / 2), compact ? 3 : Math.max(1,
         Math.round(Math.sqrt(projects.length * width / height * .88))));
+    const count = style === 'wide' ? Math.max(1, baseline - 1)
+        : style === 'tall' ? Math.min(projects.length, baseline + 1) : baseline;
     const columns = Array.from({ length: count }, () => ({ total: 0, items: [] }));
 
     for (const project of projects) {
@@ -34,16 +36,17 @@ function layoutMosaic(projects, width, height) {
     return { base, gap };
 }
 
-function inset(rect, gap) {
+function inset(rect, spacing) {
+    const gap = Math.min(spacing, rect.width * .4, rect.height * .4);
     return {
         x: rect.x + gap / 2, y: rect.y + gap / 2,
         width: rect.width - gap, height: rect.height - gap,
     };
 }
 
-export function restingFrames(projects, width, height) {
+export function restingFrames(projects, width, height, style = 'mosaic') {
     if (!projects.length) return new Map();
-    const { base, gap } = layoutMosaic(projects, width, height);
+    const { base, gap } = layoutMosaic(projects, width, height, style);
     return new Map([...base].map(([id, bounds]) => [id, inset(bounds, gap)]));
 }
 
@@ -60,13 +63,13 @@ export function previewFrame(tile, field, ratio, anchor) {
     return { x, y, width, height };
 }
 
-export function createWall(stage, plane, projects, onLayout) {
+export function createWall(stage, plane, projects, onLayout, style) {
     const cards = [...plane.children];
     let positions;
 
     function layout() {
         if (!stage.clientWidth || !stage.clientHeight) return;
-        positions = restingFrames(projects, stage.clientWidth, stage.clientHeight);
+        positions = restingFrames(projects, stage.clientWidth, stage.clientHeight, style);
         for (const node of cards) {
             const { x, y, width, height } = positions.get(node.dataset.id);
             Object.assign(node.style, {

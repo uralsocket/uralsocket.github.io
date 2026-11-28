@@ -19,16 +19,23 @@
     </nav>
     <main id="workspace" hidden>
         <aside>
+            <label>Галерея
+                <select id="layout-collection"><option value="post">Постпродакшн</option><option value="drone">Аэросъёмка</option></select>
+            </label>
             <button class="new" id="new" type="button">＋ Новая работа</button>
             <label for="projects">Работы</label>
             <select id="projects" size="13" aria-label="Работы"></select>
             <section class="layout-editor" aria-labelledby="layout-label">
                 <h2 id="layout-label">Раскладка галереи</h2>
+                <label>Количество работ <select id="layout-count"><option value="auto">Все загруженные</option></select></label>
+                <label>Вариант <select id="layout-style"></select></label>
                 <label class="layout-device">Размер схемы
                     <select id="layout-device"><option value="desktop">Компьютер</option><option value="phone">Телефон</option></select>
                 </label>
-                <p>Нажмите на ячейку, чтобы переместить туда открытую работу.</p>
+                <p id="layout-summary"></p>
                 <div id="layout-preview" aria-label="Предпросмотр раскладки"></div>
+                <p>Нажми на ячейку, чтобы переместить туда открытую работу, затем сохрани её.</p>
+                <button id="layout-save" type="button" disabled>Сохранить раскладку</button>
             </section>
         </aside>
         <form id="project">

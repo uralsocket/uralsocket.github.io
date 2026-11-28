@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import fallbackProjects from '../assets/projects.json';
+import { gallerySettings } from './gallery-settings.mjs';
 import { clamp, createWall, previewFrame } from './project-wall.js';
 
 const gallery = document.getElementById('project-gallery');
@@ -76,7 +77,7 @@ function frameTransform(frame, projection) {
     return `translate3d(${frame.left - projection.left}px,${frame.top - projection.top}px,0) scale(${frame.width / projection.width},${frame.height / projection.height})`;
 }
 
-function ProjectGallery({ projects }) {
+function ProjectGallery({ projects, layout }) {
     const [language, setLanguage] = useState(languageOfPage);
     const [playing, setPlaying] = useState(null);
     const [phase, setPhase] = useState(null);
@@ -106,7 +107,7 @@ function ProjectGallery({ projects }) {
     useLayoutEffect(() => {
         wall.current = createWall(view.current, plane.current, projects, () => {
             if (active.current) placeLens(active.current);
-        });
+        }, layout);
         const clip = video.current;
         return () => {
             const session = playback.current;
@@ -462,7 +463,7 @@ function ProjectGallery({ projects }) {
     );
 }
 
-function ProfileGallery({ catalog }) {
+function ProfileGallery({ catalog, layouts }) {
     const getMode = () => document.documentElement.dataset.portfolioMode === 'drone' ? 'drone' : 'post';
     const [mode, setMode] = useState(getMode);
     const [language, setLanguage] = useState(languageOfPage);
@@ -476,16 +477,22 @@ function ProfileGallery({ catalog }) {
             document.removeEventListener('portfolio-languagechange', syncLanguage);
         };
     }, []);
-    const projects = catalog.filter(project => (project.collection || 'post') === mode);
-    return projects.length ? <ProjectGallery key={mode} projects={projects} />
+    const { count, style } = gallerySettings(layouts, mode);
+    const matching = catalog.filter(project => (project.collection || 'post') === mode);
+    const projects = count === null ? matching : matching.slice(0, count);
+    return projects.length ? <ProjectGallery key={mode} projects={projects} layout={style} />
         : <p className="project-empty">{locale[language].empty}</p>;
 }
 
 const app = createRoot(gallery);
-fetch('assets/projects.json', { cache: 'no-cache' })
-    .then(response => {
-        if (!response.ok) throw new Error('Project catalog unavailable');
-        return response.json();
-    })
-    .catch(() => fallbackProjects)
-    .then(catalog => app.render(<ProfileGallery catalog={catalog} />));
+async function fetchJSON(url, fallback) {
+    try {
+        const response = await fetch(url, { cache: 'no-cache' });
+        return response.ok ? await response.json() : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+Promise.all([fetchJSON('assets/projects.json', fallbackProjects), fetchJSON('assets/gallery-layouts.json', {})])
+    .then(([catalog, layouts]) => app.render(<ProfileGallery catalog={catalog} layouts={layouts} />));

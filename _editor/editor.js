@@ -1,4 +1,5 @@
 import { restingFrames } from '/wall.js';
+import { gallerySettings, galleryStyles, maxGalleryCount, minGalleryCount } from '/gallery-settings.mjs';
 import { createSiteEditor } from '/site-editor.js';
 
 const $ = id => document.getElementById(id);
@@ -17,6 +18,13 @@ preview.addEventListener('error', () => {
 });
 const select = $('projects');
 let projects = [];
+let layouts = {};
+const layoutDrafts = new Map();
+const gallerySelect = $('layout-collection');
+const countSelect = $('layout-count');
+const styleSelect = $('layout-style');
+for (let count = minGalleryCount; count <= maxGalleryCount; count++) countSelect.add(new Option(String(count), String(count)));
+for (const [id, label] of Object.entries(galleryStyles)) styleSelect.add(new Option(label, id));
 let current = null;
 let localUrl;
 let busy = false;
@@ -205,33 +213,70 @@ $('cover-frame').addEventListener('click', () => {
 });
 $('cover-reset').addEventListener('click', () => { resetCover(); dirty = true; });
 
+function fillProjectList() {
+    const matching = projects.filter(project => collectionOf(project) === gallerySelect.value);
+    select.replaceChildren(...matching.map(project => new Option(project.title.ru || project.title.en, project.id)));
+    select.value = current?.id || '';
+    return matching;
+}
+
+function readLayoutControls() {
+    return { count: countSelect.value === 'auto' ? null : Number(countSelect.value), style: styleSelect.value };
+}
+
+function loadLayoutControls() {
+    const collection = gallerySelect.value;
+    const value = layoutDrafts.get(collection) || gallerySettings(layouts, collection);
+    countSelect.value = String(value.count ?? 'auto');
+    styleSelect.value = value.style;
+    renderLayout();
+}
+
 function renderLayout() {
-    const activeCollection = $('collection').value;
+    const activeCollection = gallerySelect.value;
+    const { count, style } = readLayoutControls();
     const gallery = projects.filter(project => collectionOf(project) === activeCollection && project !== current);
-    if (!current) {
-        const placeholder = gallery.findIndex(project => project.placeholder);
-        if (placeholder !== -1) gallery.splice(placeholder, 1);
+    const draft = activeCollection === $('collection').value ? {
+        id: current?.id || 'draft',
+        width: preview.videoWidth || current?.width || 16,
+        height: preview.videoHeight || current?.height || 9,
+    } : null;
+    if (draft) {
+        if (!current) {
+            const placeholder = gallery.findIndex(project => project.placeholder);
+            if (placeholder !== -1) gallery.splice(placeholder, 1);
+        }
+        const slot = Math.max(0, Math.min(gallery.length, ($('position').valueAsNumber || 1) - 1));
+        gallery.splice(slot, 0, draft);
     }
-    const draft = { id: current?.id || 'draft', width: preview.videoWidth || current?.width || 16,
-        height: preview.videoHeight || current?.height || 9 };
-    const slot = Math.max(0, Math.min(gallery.length, ($('position').valueAsNumber || 1) - 1));
-    gallery.splice(slot, 0, draft);
+    const planned = gallery.slice(0, count ?? gallery.length);
+    const actual = planned.length;
+    while (count !== null && planned.length < count) {
+        planned.push({ id: 'empty-' + planned.length, width: 16, height: 9 });
+    }
+    $('layout-summary').textContent = count === null
+        ? `В раскладке: ${actual}`
+        : `В раскладке: ${actual} из ${count}. Пустые места видны только в кабинете.`;
+    $('layout-save').disabled = !layoutDrafts.has(activeCollection);
     const [width, height] = $('layout-device').value === 'phone' ? [350, 540] : [1165, 541];
-    const frames = restingFrames(gallery, width, height);
+    const frames = restingFrames(planned, width, height, style);
     const board = $('layout-preview');
     board.style.aspectRatio = width + ' / ' + height;
-    board.replaceChildren(...gallery.map((project, index) => {
+    board.replaceChildren(...planned.map((project, index) => {
         const frame = frames.get(project.id);
         const button = document.createElement('button');
+        const empty = index >= actual;
         button.type = 'button';
-        const label = project === draft ? $('title-ru').value || 'Текущая работа' : project.title.ru || project.title.en;
+        const label = empty ? 'Свободное место' : project === draft ? $('title-ru').value || 'Текущая работа' : project.title.ru || project.title.en;
         button.title = label;
         button.setAttribute('aria-label', (index + 1) + '. ' + label);
         if (project === draft) button.setAttribute('aria-current', 'true');
+        if (empty) button.dataset.empty = '';
+        button.disabled = empty || !draft;
         button.textContent = index + 1;
         Object.assign(button.style, { left: frame.x * 100 / width + '%', top: frame.y * 100 / height + '%',
             width: frame.width * 100 / width + '%', height: frame.height * 100 / height + '%' });
-        button.addEventListener('click', () => {
+        if (!button.disabled) button.addEventListener('click', () => {
             $('position').value = index + 1;
             dirty = true;
             renderLayout();
@@ -239,8 +284,30 @@ function renderLayout() {
         return button;
     }));
 }
+
+function updateLayoutDraft() {
+    const collection = gallerySelect.value;
+    const current = readLayoutControls();
+    const saved = gallerySettings(layouts, collection);
+    if (current.count === saved.count && current.style === saved.style) layoutDrafts.delete(collection);
+    else layoutDrafts.set(collection, current);
+    renderLayout();
+}
+
 preview.addEventListener('loadedmetadata', renderLayout);
 $('layout-device').addEventListener('change', renderLayout);
+countSelect.addEventListener('change', () => {
+    styleSelect.value = gallerySettings(layouts, gallerySelect.value, readLayoutControls().count).style;
+    updateLayoutDraft();
+});
+styleSelect.addEventListener('change', updateLayoutDraft);
+$('layout-save').addEventListener('click', () => operation('Сохраняю раскладку…', async () => {
+    const collection = gallerySelect.value;
+    layouts = await api('gallery-layouts', { collection, ...readLayoutControls() });
+    layoutDrafts.delete(collection);
+    loadLayoutControls();
+    status('Раскладка сохранена на Маке. Опубликуй изменения, чтобы обновить сайт.');
+}));
 
 function setPreview(source) {
     if (localUrl) URL.revokeObjectURL(localUrl);
@@ -265,7 +332,7 @@ function show(project) {
     $('role-en').value = project?.role?.en || '';
     $('description-ru').value = project?.description?.ru || '';
     $('description-en').value = project?.description?.en || '';
-    $('collection').value = project?.collection || 'post';
+    $('collection').value = project ? collectionOf(project) : gallerySelect.value;
     $('position').value = project ? projects.filter(item => collectionOf(item) === collectionOf(project)).indexOf(project) + 1 : 1;
     $('remove-project').hidden = !project;
     resetCover();
@@ -281,8 +348,11 @@ function show(project) {
 
 async function refresh(id) {
     projects = await api('projects');
-    select.replaceChildren(...projects.map(project => new Option(project.title.ru || project.title.en, project.id)));
-    show(projects.find(project => project.id === id));
+    const project = projects.find(project => project.id === id);
+    if (project) gallerySelect.value = collectionOf(project);
+    const matching = fillProjectList();
+    show(project || matching[0]);
+    loadLayoutControls();
 }
 
 async function operation(message, execute) {
@@ -310,7 +380,12 @@ function canSwitch() {
 
 $('project').addEventListener('input', event => {
     dirty = true;
-    if (event.target.id === 'collection') $('position').value = 1;
+    if (event.target.id === 'collection') {
+        $('position').value = 1;
+        gallerySelect.value = $('collection').value;
+        fillProjectList();
+        loadLayoutControls();
+    }
     if (['collection', 'position', 'title-ru'].includes(event.target.id)) renderLayout();
     if (notes.contains(event.target)) updateMarkers();
 });
@@ -336,12 +411,20 @@ $('source').addEventListener('change', event => {
 $('new').addEventListener('click', () => {
     if (canSwitch()) { show(null); $('title-ru').focus(); }
 });
+gallerySelect.addEventListener('change', () => {
+    if (!canSwitch()) {
+        gallerySelect.value = $('collection').value;
+        return;
+    }
+    show(fillProjectList()[0]);
+    loadLayoutControls();
+});
 select.addEventListener('change', () => {
     if (canSwitch()) show(projects.find(project => project.id === select.value));
     else select.value = current?.id || '';
 });
 window.addEventListener('beforeunload', event => {
-    if (dirty || siteEditor.dirty || busy) { event.preventDefault(); event.returnValue = ''; }
+    if (dirty || siteEditor.dirty || layoutDrafts.size || busy) { event.preventDefault(); event.returnValue = ''; }
 });
 
 $('project').addEventListener('submit', event => {
@@ -378,7 +461,14 @@ $('project').addEventListener('submit', event => {
 });
 const siteEditor = createSiteEditor({ api, status, operation, openProject(id) {
     if (current?.id !== id && !canSwitch()) return;
-    if (current?.id !== id) show(projects.find(project => project.id === id));
+    if (current?.id !== id) {
+        const project = projects.find(project => project.id === id);
+        if (!project) return;
+        gallerySelect.value = collectionOf(project);
+        fillProjectList();
+        show(project);
+        loadLayoutControls();
+    }
     select.value = id;
     switchPanel(false);
 } });
@@ -394,6 +484,10 @@ function switchPanel(site) {
 $('tab-projects').addEventListener('click', () => switchPanel(false));
 $('tab-site').addEventListener('click', () => switchPanel(true));
 $('publish').addEventListener('click', () => {
+    if (layoutDrafts.size) {
+        switchPanel(false);
+        return status('Сначала сохрани раскладку в каждом разделе, который менял.', true);
+    }
     if (siteEditor.dirty) return status('Сначала сохрани черновик сайта.', true);
     if (dirty) return status('Сначала сохраните текущую работу.', true);
     operation('Отправляю сохранённые изменения на сайт…', async () => {
@@ -403,6 +497,7 @@ $('publish').addEventListener('click', () => {
     });
 });
 try {
+    layouts = await api('gallery-layouts');
     await refresh();
     document.querySelector('.editor-tabs').hidden = false;
     $('workspace').hidden = false;
