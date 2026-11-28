@@ -1,5 +1,24 @@
 [
   {
+    "id": "promotion-for-a-travel-club",
+    "title": {
+      "ru": "Тревел-промо для турклуба",
+      "en": "Promotion for a Travel Club"
+    },
+    "collection": "post",
+    "source": "assets/reels/promotion-for-a-travel-club/video.mp4",
+    "poster": "assets/reels/promotion-for-a-travel-club/poster.webp",
+    "preview": "assets/reels/promotion-for-a-travel-club/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 121.48,
+    "description": {
+      "ru": "Go for It! Сахалин и Итуруп – тревел-промо для турклуба «Другой маршрут». Путешествие по двум островам глазами участников тура. Их впечатления звучат на фоне кадров с побережья, купания под дождём и морских прогулок. Ролик передаёт, каково оказаться там - в райском месте на краю земли. Главный вызов: осмыслить более 200гб материала снятого шестью камерами и выразить всё это в двух-минутное промо.",
+      "en": "Go for It! Sakhalin and Iturup – a travel promo for the “Another Route” tour club. A journey across two islands as seen through the eyes of the tour participants. Their impressions are shared against a backdrop of footage showing the coastline, swimming in the rain, and boat trips. The video conveys what it’s like to be there—in a paradise at the edge of the earth. The main challenge: sifting through over 200 GB of footage shot with six cameras and distilling it all into a two-minute promo."
+    }
+  },
+  {
     "id": "kolundrov-diplomat-grill",
     "title": {
       "ru": "Kolundrov – мангал «Дипломат»",
@@ -299,5 +318,52 @@
       "en": "\"Time to Be Together\" is a short documentary film about the transformation of public spaces in the Perm Krai, told through the voices and stories of the region's residents."
     },
     "notes": []
+  },
+  {
+    "id": "elevation",
+    "title": {
+      "ru": "ELEVATION",
+      "en": "ELEVATION"
+    },
+    "collection": "drone",
+    "source": "assets/reels/elevation/video.mp4",
+    "poster": "assets/reels/elevation/poster.webp",
+    "preview": "assets/reels/elevation/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1082,
+    "duration": 66.64,
+    "role": {
+      "ru": "Оператор квадрокоптера, монтаж, цвет, звук",
+      "en": "Drone operator, editing, color grading, sound"
+    },
+    "description": {
+      "ru": "Эмоциональная зарисовка о природе и локации вокруг высокогорной вечеринки ELEVATION.",
+      "en": "An emotional sketch of the nature and surroundings of the ELEVATION high-altitude party."
+    },
+    "notes": []
+  },
+  {
+    "id": "a-short-travel-film",
+    "title": {
+      "ru": "Короткий тревел-фильм",
+      "en": "A Short Travel Film"
+    },
+    "collection": "drone",
+    "source": "assets/reels/a-short-travel-film/video.mp4",
+    "poster": "assets/reels/a-short-travel-film/poster.webp",
+    "preview": "assets/reels/a-short-travel-film/preview.webp",
+    "frames": 48,
+    "width": 1920,
+    "height": 1080,
+    "duration": 104.28,
+    "role": {
+      "ru": "Оператор квадрокоптера, монтаж, звук, графика",
+      "en": "Drone operator, editing, sound, graphics"
+    },
+    "description": {
+      "ru": "Ледяной вулкан и Чарынский каньон – короткий тревел-фильм. Две локации Казахстана с воздуха. Снежная равнина и голубой лёд сменяются рыжими скалами Чарына, а люди в кадре помогают почувствовать масштаб этих локаций.",
+      "en": "The Ice Volcano and the Charyn Canyon – a short travel film. Two locations in Kazakhstan seen from the air. Snow-covered plains and blue ice give way to the reddish cliffs of Charyn, and the people in the frame help convey the scale of these locations."
+    }
   }
 ]
