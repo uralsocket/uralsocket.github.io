@@ -299,17 +299,54 @@ const heroObserver = new IntersectionObserver(([entry]) => {
 });
 heroObserver.observe(hero);
 
+for (const [index, bubble] of [...document.querySelectorAll('.hud-block')].entries()) {
+    const details = bubble.querySelector('.hud-desc');
+    const heading = bubble.querySelector('h3');
+    heading.id = 'hud-title-' + index;
+    details.id = 'hud-details-' + index;
+    bubble.setAttribute('role', 'button');
+    bubble.setAttribute('aria-labelledby', heading.id);
+    bubble.setAttribute('aria-controls', details.id);
+    let pinned = false;
+    let hovered = false;
+    function syncBubble() {
+        const expanded = pinned || hovered;
+        bubble.toggleAttribute('data-hud-open', expanded);
+        bubble.setAttribute('aria-expanded', String(expanded));
+        details.setAttribute('aria-hidden', String(!expanded));
+    }
+    bubble.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') { hovered = true; syncBubble(); }
+    });
+    bubble.addEventListener('pointerleave', () => { hovered = false; syncBubble(); });
+    bubble.addEventListener('click', () => { pinned = !pinned; syncBubble(); });
+    bubble.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && pinned) {
+            pinned = false;
+            hovered = false;
+            syncBubble();
+        }
+        if ((event.key === 'Enter' || event.key === ' ') && !event.defaultPrevented) {
+            event.preventDefault();
+            pinned = !pinned;
+            syncBubble();
+        }
+    });
+    syncBubble();
+}
+
 // Magnetic movement is local to the element under the pointer.
 const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 for (const element of document.querySelectorAll('.btn-primary, .btn-secondary, .role-switch, .hud-block')) {
     const strength = element.classList.contains('hud-block') ? .09 : .15;
     let frame = 0;
     let point = null;
+    let anchor = null;
 
     function updateMagnet() {
         frame = 0;
         if (!point) return;
-        const bounds = element.getBoundingClientRect();
+        const bounds = anchor ||= element.getBoundingClientRect();
         element.style.setProperty('--magnet-x', `${(point.x - bounds.left - bounds.width / 2) * strength}px`);
         element.style.setProperty('--magnet-y', `${(point.y - bounds.top - bounds.height / 2) * strength}px`);
     }
@@ -322,6 +359,7 @@ for (const element of document.querySelectorAll('.btn-primary, .btn-secondary, .
 
     function resetMagnet() {
         point = null;
+        anchor = null;
         cancelAnimationFrame(frame);
         frame = 0;
         element.style.removeProperty('--magnet-x');
@@ -331,6 +369,8 @@ for (const element of document.querySelectorAll('.btn-primary, .btn-secondary, .
     element.addEventListener('pointerleave', resetMagnet);
     element.addEventListener('pointercancel', resetMagnet);
     motion.addEventListener('change', resetMagnet);
+    window.addEventListener('resize', resetMagnet);
+    document.addEventListener('scroll', resetMagnet, { capture: true, passive: true });
 }
 
 for (const dialog of document.querySelectorAll('.more-dialog')) {

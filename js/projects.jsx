@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import fallbackProjects from '../assets/projects.json';
 import { gallerySettings } from './gallery-settings.mjs';
 import { clamp, createWall, previewFrame } from './project-wall.js';
 
@@ -98,6 +97,7 @@ function ProjectGallery({ projects, layout }) {
     const active = useRef(null);
     const pointerFrame = useRef(0);
     const pointer = useRef(null);
+    const stageBounds = useRef(null);
     const pointerDown = useRef(null);
     const playback = useRef(null);
     const savedTimes = useRef(new Map());
@@ -105,7 +105,11 @@ function ProjectGallery({ projects, layout }) {
     const restoringFocus = useRef(false);
 
     useLayoutEffect(() => {
+        const invalidateBounds = () => { stageBounds.current = null; };
+        window.addEventListener('scroll', invalidateBounds, { capture: true, passive: true });
+        window.addEventListener('resize', invalidateBounds);
         wall.current = createWall(view.current, plane.current, projects, () => {
+            invalidateBounds();
             if (active.current) placeLens(active.current);
         }, layout);
         const clip = video.current;
@@ -115,6 +119,8 @@ function ProjectGallery({ projects, layout }) {
             session?.animations?.forEach(animation => animation.cancel());
             sprite.current = null;
             clip.pause();
+            window.removeEventListener('scroll', invalidateBounds, true);
+            window.removeEventListener('resize', invalidateBounds);
             wall.current.destroy();
             cancelAnimationFrame(pointerFrame.current);
         };
@@ -124,6 +130,7 @@ function ProjectGallery({ projects, layout }) {
         const update = () => setLanguage(languageOfPage());
         const chapter = gallery.closest('[data-scene]');
         const leave = () => {
+            stageBounds.current = null;
             if (playback.current) closeProject();
             else clearPreview();
         };
@@ -234,15 +241,14 @@ function ProjectGallery({ projects, layout }) {
     }
 
     function stagePoint(clientX, clientY) {
-        const stage = view.current.getBoundingClientRect();
+        const stage = stageBounds.current ||= view.current.getBoundingClientRect();
         return { x: clientX - stage.left, y: clientY - stage.top };
     }
 
     function previewAtPointer() {
         pointerFrame.current = 0;
         if (!pointer.current || playback.current) return;
-        const { clientX, clientY } = pointer.current;
-        const tile = document.elementFromPoint(clientX, clientY)?.closest('.project-tile');
+        const { clientX, clientY, tile } = pointer.current;
         if (!tile || !plane.current.contains(tile)) {
             clearPreview();
             return;
@@ -268,8 +274,9 @@ function ProjectGallery({ projects, layout }) {
     function movePointer(event) {
         if (event.buttons || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return;
         const { clientX, clientY } = event;
-        if (pointer.current?.clientX === clientX && pointer.current.clientY === clientY) return;
-        pointer.current = { clientX, clientY };
+        const tile = event.target.closest('.project-tile');
+        if (pointer.current?.clientX === clientX && pointer.current.clientY === clientY && pointer.current.tile === tile) return;
+        pointer.current = { clientX, clientY, tile };
         if (!pointerFrame.current) pointerFrame.current = requestAnimationFrame(previewAtPointer);
     }
 
@@ -432,7 +439,7 @@ function ProjectGallery({ projects, layout }) {
                 }}>
                 <div className="project-curtain" ref={curtain} aria-hidden="true" />
                 <div className="project-projection" ref={projection}>
-                    <video ref={video} playsInline preload="none" muted={muted}
+                    <video ref={video} playsInline preload="none" controlsList="nodownload" muted={muted}
                         poster={playing?.poster} aria-label={playing ? tileTitle(playing, language) : undefined}
                         onTimeUpdate={updatePlayerTime} onLoadedMetadata={updatePlayerTime} onSeeked={updatePlayerTime}
                         onEnded={() => closeProject()} onError={() => closeProject(null, true)} onClick={closeProject} />
@@ -494,5 +501,11 @@ async function fetchJSON(url, fallback) {
     }
 }
 
-Promise.all([fetchJSON('assets/projects.json', fallbackProjects), fetchJSON('assets/gallery-layouts.json', {})])
-    .then(([catalog, layouts]) => app.render(<ProfileGallery catalog={catalog} layouts={layouts} />));
+const catalog = Promise.all([fetchJSON('assets/projects.json', []), fetchJSON('assets/gallery-layouts.json', {})]);
+function mountGallery() {
+    catalog.then(([projects, layouts]) => app.render(<ProfileGallery catalog={projects} layouts={layouts} />));
+}
+
+const chapter = gallery.closest('[data-scene]');
+if (location.hash === '#portfolio') mountGallery();
+else chapter.addEventListener('sceneenter', mountGallery, { once: true });

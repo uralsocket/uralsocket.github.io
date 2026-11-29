@@ -1,0 +1,11 @@
+exclude:
+  - README.md
+  - node_modules
+  - package.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
+  - scripts
+  - js/projects.jsx
+  - js/project-wall.js
+  - js/gallery-settings.mjs
+  - css/style_legacy*.css

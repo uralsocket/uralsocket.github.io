@@ -1,7 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
-import { createReadStream, createWriteStream, existsSync, readdirSync } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { createReadStream, createWriteStream, existsSync, readdirSync, realpathSync } from 'node:fs';
+import { copyFile, realpath, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -21,6 +21,8 @@ const layoutFile = 'assets/gallery-layouts.json';
 const catalogFiles = [manifest, layoutFile];
 const command = promisify(execFile);
 const key = randomBytes(32).toString('hex');
+const mediaKey = randomBytes(32).toString('hex');
+const previewKey = randomBytes(32).toString('hex');
 const publishCommit = 'Update portfolio from editor';
 const videoLimit = 4 * 1024 ** 3;
 const coverLimit = 25 * 1024 ** 2;
@@ -62,10 +64,20 @@ function json(res, status, value) {
     res.end(JSON.stringify(value));
 }
 
+function matchesSecret(value, secret) {
+    const actual = Buffer.from(value || '');
+    const expected = Buffer.from(secret);
+    return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
 function authenticated(req) {
-    const header = Buffer.from(req.headers.authorization || '');
-    const expected = Buffer.from(`Bearer ${key}`);
-    return header.length === expected.length && timingSafeEqual(header, expected);
+    return matchesSecret(req.headers.authorization, `Bearer ${key}`);
+}
+
+function hasCookie(req, name, secret) {
+    const prefix = name + '=';
+    const value = (req.headers.cookie || '').split(';').map(cookie => cookie.trim()).find(cookie => cookie.startsWith(prefix));
+    return matchesSecret(value?.slice(prefix.length), secret);
 }
 
 async function readJSON(req, limit = 128 * 1024) {
@@ -335,7 +347,9 @@ async function publish() {
     }
     const projects = await catalog();
     const websiteFiles = contentPaths(await readContent(repo));
-    const allowed = new Set([...catalogFiles, ...websiteFiles, ...projects.flatMap(({ source, poster, preview }) => [source, poster, preview])]);
+    const media = projects.flatMap(project => [project.source, project.poster, project.preview]).filter(path =>
+        typeof path === 'string' && /^assets\/reels\/[a-z0-9-]+\/[a-z0-9-]+\.(?:mp4|jpg|webp)$/.test(path));
+    const allowed = new Set([...catalogFiles, ...websiteFiles, ...media]);
     const old = JSON.parse(await git('show', `HEAD:${manifest}`));
     const removed = old.filter(previous => !projects.some(project => project.id === previous.id));
     const deletedFolders = removed.map(project => ownedFolder(project.id) + '/');
@@ -345,8 +359,14 @@ async function publish() {
         await git('ls-files', '--others', '--exclude-standard')).split('\n');
     const paths = [...new Set([...changed.filter(path => allowed.has(path)), ...deleted])];
     if (paths.length) {
-        await git('add', '--', ...paths);
-        await git('commit', '--only', '-m', publishCommit, '--', ...paths);
+        for (const path of paths) {
+            const target = join(repo, path);
+            if (!deleted.includes(path) && realpathSync(target) !== target) {
+                throw new Error('Публиковать можно только обычные файлы сайта.');
+            }
+        }
+        await git('--literal-pathspecs', 'add', '--', ...paths);
+        await git('--literal-pathspecs', 'commit', '--only', '-m', publishCommit, '--', ...paths);
     }
     if (!paths.length && !localCommits.length) return { alreadyLive: true };
     await gitWithAccess(['push', 'origin', 'HEAD:main']);
@@ -385,10 +405,12 @@ const server = createServer(async (req, res) => {
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Content-Security-Policy', "default-src 'self'; media-src 'self' blob:; img-src 'self' blob:; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
     try {
-        if (req.headers.host !== new URL(origin).host || (req.headers.origin && req.headers.origin !== origin)) {
+        if (req.headers.host !== new URL(origin).host || (req.headers.origin && req.headers.origin !== origin)
+            || (req.method !== 'GET' && req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')) {
             return json(res, 403, { error: 'Откройте редактор по локальной ссылке.' });
         }
         const url = new URL(req.url, origin);
+        if (url.origin !== origin) return json(res, 403, { error: 'Неверный адрес запроса.' });
         const asset = assets.get(url.pathname);
         if (req.method === 'GET' && asset) {
             res.writeHead(200, { 'Content-Type': asset[1] });
@@ -398,21 +420,27 @@ const server = createServer(async (req, res) => {
         const staged = /^\/project-preview\/([a-f0-9]{32})\/([a-f0-9]{16})\/(video\.mp4|poster\.webp|preview\.webp)$/.exec(url.pathname);
         const projectAsset = /^\/assets\/reels\/[a-z0-9-]+\/(?:video(?:-[a-f0-9]{10})?\.mp4|(?:poster|preview)(?:-(?:sharp|[a-f0-9]{10}))?\.(?:jpg|webp))$/.test(url.pathname);
         if (req.method === 'GET' && (staged || projectAsset)) {
-            const cookie = (req.headers.cookie || '').split('; ').find(value => value.startsWith('gleb-editor='))?.slice(12);
-            if (cookie !== key) return json(res, 401, { error: 'Сессия редактора закрыта.' });
-            if (!staged) return await serveProjectFile(req, res, join(repo, url.pathname.slice(1)));
+            const cookie = staged ? 'gleb-staged' : 'gleb-editor';
+            if (!hasCookie(req, cookie, mediaKey)) return json(res, 401, { error: 'Сессия редактора закрыта.' });
+            if (!staged) {
+                const file = join(repo, url.pathname.slice(1));
+                if (await realpath(file).catch(() => null) !== file) return json(res, 404, { error: 'Файл не найден.' });
+                return await serveProjectFile(req, res, file);
+            }
             const prepared = pending.get(staged[1])?.prepared;
             if (prepared?.summary.media !== staged[2]) return json(res, 404, { error: 'Предпросмотр устарел.' });
             return await serveProjectFile(req, res, join(prepared.directory, staged[3]));
         }
         if (req.method === 'GET' && url.pathname.startsWith('/site-preview/')) {
-            const cookie = (req.headers.cookie || '').split('; ').find(value => value.startsWith('gleb-preview='))?.slice(13);
-            if (cookie !== key) return json(res, 401, { error: 'Откройте предпросмотр из кабинета.' });
+            if (!hasCookie(req, 'gleb-preview', previewKey)) return json(res, 401, { error: 'Откройте предпросмотр из кабинета.' });
             return await servePreview(repo, req, res, url.pathname.slice('/site-preview'.length));
         }
         if (!authenticated(req)) return json(res, 401, { error: 'Запустите редактор с Мака, чтобы получить ссылку доступа.' });
         if (req.method === 'GET' && url.pathname === '/api/projects') {
-            res.setHeader('Set-Cookie', `gleb-editor=${key}; HttpOnly; SameSite=Strict; Path=/`);
+            res.setHeader('Set-Cookie', [
+                `gleb-editor=${mediaKey}; HttpOnly; SameSite=Strict; Path=/assets/reels/`,
+                `gleb-staged=${mediaKey}; HttpOnly; SameSite=Strict; Path=/project-preview/`,
+            ]);
             return json(res, 200, await catalog());
         }
         if (req.method === 'GET' && url.pathname === '/api/gallery-layouts') return json(res, 200, await galleryLayouts());
@@ -420,7 +448,7 @@ const server = createServer(async (req, res) => {
             return json(res, 200, await exclusive(async () => saveLayout(await readJSON(req))));
         }
         if (req.method === 'GET' && url.pathname === '/api/site-content') {
-            res.setHeader('Set-Cookie', `gleb-preview=${key}; HttpOnly; SameSite=Strict; Path=/site-preview/`);
+            res.setHeader('Set-Cookie', `gleb-preview=${previewKey}; HttpOnly; SameSite=Strict; Path=/site-preview/`);
             return json(res, 200, await readContent(repo));
         }
         if (req.method === 'POST' && url.pathname === '/api/site-content') {

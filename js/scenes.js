@@ -56,6 +56,7 @@ function setupScenes() {
         const forward = index > active;
         const [intro, work] = chapters;
         outgoing.dispatchEvent(new Event('sceneleave'));
+        incoming.dispatchEvent(new Event('sceneenter'));
         if (updateHistory) history.pushState(null, '', index ? '#' + incoming.id : location.pathname + location.search);
         transition = { index, effects: [], focus };
         if (reduced.matches || document.hidden || !outgoing.animate) return settle();
@@ -116,6 +117,10 @@ function setupScenes() {
         return root.classList.contains('role-changing') || document.querySelector('dialog[open], .project-player:not([hidden])');
     }
 
+    function canScroll(scene, direction) {
+        return direction < 0 ? scene.scrollTop > 1 : scene.scrollHeight - scene.clientHeight - scene.scrollTop > 1;
+    }
+
     function step(direction, focus) {
         if (!transition && !navigationBlocked()) zoom(active + direction, { focus });
     }
@@ -137,8 +142,8 @@ function setupScenes() {
     window.addEventListener('popstate', () => zoom(indexFromHash(), { updateHistory: false, focus: true }));
     window.addEventListener('wheel', event => {
         if (event.ctrlKey || document.querySelector('dialog[open]')) return;
-        event.preventDefault();
-        if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+        if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || canScroll(chapters[active], Math.sign(event.deltaY))) return;
+        if (event.cancelable) event.preventDefault();
         const now = performance.now();
         if (now - wheelTime > 180) {
             wheelUsed = false;
@@ -154,22 +159,23 @@ function setupScenes() {
     document.addEventListener('keydown', event => {
         if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || event.target.matches('input,textarea,select')) return;
         const directions = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
-        if (!directions[event.key] || navigationBlocked()) return;
+        if (!directions[event.key] || navigationBlocked() || canScroll(chapters[active], directions[event.key])) return;
         event.preventDefault();
         if (!event.repeat) step(directions[event.key], true);
     });
     document.addEventListener('touchstart', event => {
         if (event.touches.length !== 1 || event.target.closest('dialog,input')) { touch = null; return; }
         const finger = event.touches[0];
-        touch = { x: finger.clientX, y: finger.clientY };
+        touch = { x: finger.clientX, y: finger.clientY, up: canScroll(chapters[active], -1), down: canScroll(chapters[active], 1) };
     }, { passive: true });
     document.addEventListener('touchend', event => {
         if (!touch || event.touches.length) return;
         const finger = event.changedTouches[0];
         const dx = finger.clientX - touch.x;
         const dy = touch.y - finger.clientY;
+        const scrolling = dy < 0 ? touch.up : touch.down;
         touch = null;
-        if (Math.abs(dy) > 52 && Math.abs(dy) > Math.abs(dx) * 1.3) step(Math.sign(dy), false);
+        if (!scrolling && Math.abs(dy) > 52 && Math.abs(dy) > Math.abs(dx) * 1.3) step(Math.sign(dy), false);
     }, { passive: true });
     document.addEventListener('touchcancel', () => { touch = null; });
     window.addEventListener('resize', settle);
