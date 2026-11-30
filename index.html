@@ -7,7 +7,7 @@
     <script>
         document.documentElement.dataset.portfolioMode = new URLSearchParams(location.search).get('mode') === 'drone' ? 'drone' : 'post';
     </script>
-    <link rel="stylesheet" href="css/style.css?v=21">
+    <link rel="stylesheet" href="css/style.css?v=20">
 </head>
 <body>
 
@@ -28,48 +28,66 @@
                 <div class="hero-drone-photo" data-content-image="drone-wide" data-content-original="assets/cover-drone-wide.webp"></div>
                 <span hidden data-content-image="drone-tall" data-content-original="assets/cover-drone-tall.webp"></span>
             </div>
+            <div class="hud-cards">
+                <div class="hud-block hud-block--top" tabindex="0">
+                    <h3 data-i18n="hud.top.h3">10 years of experience</h3>
+                    <div class="hud-desc"><p data-i18n="hud.top.p">10 years in video production. I evolved from a camera operator to an editor—I know the entire pipeline from the inside out.</p></div>
+                </div>
+                <div class="hud-block hud-block--left-top" tabindex="0">
+                    <h3 data-i18n="hud.lt.h3">AI Integration</h3>
+                    <div class="hud-desc"><p data-i18n="hud.lt.p">Implementing AI since 2022. I use up-to-date models and know exactly which tool fits a specific situation.</p></div>
+                </div>
+                <div class="hud-block hud-block--left-bot" tabindex="0">
+                    <h3 data-i18n="hud.lb.h3">Background</h3>
+                    <div class="hud-desc"><p data-i18n="hud.lb.p">No traditional film school. I grew through self-education, on-set experience, and working with strong teams. I apply new knowledge immediately.</p></div>
+                </div>
+                <div class="hud-block hud-block--right-top" tabindex="0">
+                    <h3 data-i18n="hud.rt.h3">Handling feedback</h3>
+                    <div class="hud-desc"><p data-i18n="hud.rt.p">I take feedback constructively, argue my creative choices, and keep calm on complex projects.</p></div>
+                </div>
+                <div class="hud-block hud-block--right-bot" tabindex="0">
+                    <h3 data-i18n="hud.rb.h3">Zero burnout</h3>
+                    <div class="hud-desc"><p data-i18n="hud.rb.p">I live a real life, recharge between projects, and don't go crazy over work. My presence guarantees 100% dedication.</p></div>
+                </div>
+            </div>
             <div class="hero-content">
                 <h1 id="hero-title">
                     <span data-i18n="hero.line1">Gleb Karavaev</span>
                 </h1>
-                <div class="hero-role"><span data-i18n="hero.line2">Full-cycle video editor</span></div>
-                <a class="role-switch" href="?mode=drone" data-i18n-label="hero.switch" aria-label="Switch to aerial filmmaking">
-                    <span data-i18n="hero.roleDestination">Aerial filmmaking</span>
-                    <span class="role-arrow" aria-hidden="true"></span>
-                </a>
+                <div class="hero-role">
+                    <span data-i18n="hero.line2">Full-cycle video editor</span>
+                    <a class="role-switch" href="?mode=drone" data-i18n-label="hero.switch" aria-label="Switch to drone operator" title="Switch to drone operator">
+                        <span class="role-arrow" aria-hidden="true"></span>
+                    </a>
+                </div>
                 <p class="body-text">
                     <span data-i18n="hero.desc">I handle the full post-production process, from editing and motion graphics to sound design and color grading.</span>
                     <span class="hero-description-measure" data-measure-mode="post" aria-hidden="true"></span>
                     <span class="hero-description-measure" data-measure-mode="drone" aria-hidden="true"></span>
                 </p>
-                <section class="hero-about" aria-labelledby="hero-about-title">
-                    <h2 id="hero-about-title" data-i18n="about.title">How I work</h2>
-                    <p data-i18n="about.body">I spent over a decade in video production, moving from camera work to editing. I use AI when it helps solve a specific production task and keep feedback and deadlines clear, including on urgent projects.</p>
-                </section>
                 <div class="hero-buttons">
                     <a href="#portfolio" class="btn-primary" data-i18n="hero.btn1">View projects</a>
-                    <a class="btn-secondary" href="https://t.me/uralsocket" data-i18n="hero.telegram">Message me on Telegram</a>
+                    <button class="btn-secondary" type="button" aria-haspopup="dialog" aria-controls="contact" aria-expanded="false" data-i18n="hero.btn2">Discuss project</button>
+                    <button class="btn-secondary" id="more-trigger" type="button" aria-haspopup="dialog" aria-controls="more-projects" aria-expanded="false" data-i18n="more.title">What else I do</button>
                 </div>
-                <footer class="hero-utilities">
-                    <button type="button" id="more-trigger" aria-haspopup="dialog" aria-controls="more-projects" aria-expanded="false" data-i18n="more.title">What else I do</button>
-                    <a href="mailto:uralsocket@gmail.com">Email</a>
-                    <a href="https://linkedin.com/in/uralsocket/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                </footer>
             </div>
         </section>
 
         <section id="portfolio" data-scene="work" class="portfolio-section" aria-labelledby="portfolio-title">
             <div class="portfolio-heading">
                 <h2 id="portfolio-title"><span data-i18n="portfolio.h2">Selected projects</span><span id="portfolio-playing-title" hidden></span></h2>
-                <a href="#intro" class="portfolio-back" data-i18n="portfolio.back">Back to home</a>
+                <button class="btn-secondary" type="button" aria-haspopup="dialog" aria-controls="contact" aria-expanded="false" data-i18n="hero.btn2">Discuss project</button>
             </div>
             <p id="portfolio-keys" class="sr-only" data-i18n="portfolio.keys">Tab to focus a frame, use left or right to skim. Enter plays the video and Escape pauses.</p>
-            <div class="project-gallery" id="project-gallery" role="region" aria-labelledby="portfolio-title" aria-describedby="portfolio-keys"></div>
-            <footer class="portfolio-contact">
-                <a class="btn-secondary" href="https://t.me/uralsocket" data-i18n="hero.telegram">Message me on Telegram</a>
-            </footer>
+            <div class="project-gallery" id="project-gallery" role="region" aria-labelledby="portfolio-title" aria-describedby="portfolio-keys">
+            </div>
         </section>
     </main>
+
+    <nav class="scene-nav" aria-label="Sections" data-i18n-label="scene.navigation" hidden>
+        <a href="#intro" aria-label="Introduction" data-i18n-label="scene.intro"></a>
+        <a href="#portfolio" aria-label="Projects" data-i18n-label="scene.work"></a>
+    </nav>
 
     <dialog id="more-projects" class="more-dialog" aria-labelledby="more-title">
         <div class="dialog-surface" aria-hidden="true"></div>
@@ -108,8 +126,23 @@
         </div>
     </dialog>
 
-    <script src="js/main.js?v=15" defer></script>
+    <dialog id="contact" class="more-dialog contact-dialog" aria-labelledby="contact-title">
+        <div class="dialog-surface" aria-hidden="true"></div>
+        <div class="more-panel" tabindex="-1">
+            <div class="more-header">
+                <h2 id="contact-title" data-i18n="hero.btn2">Discuss project</h2>
+                <button class="more-close" type="button" aria-label="Close" data-i18n-label="more.close"></button>
+            </div>
+            <div class="contact-links">
+                <a href="https://t.me/uralsocket" target="_blank" rel="noopener noreferrer" class="btn-secondary">Telegram</a>
+                <a href="mailto:uralsocket@gmail.com" class="btn-secondary">Email</a>
+                <a href="https://linkedin.com/in/uralsocket/" target="_blank" rel="noopener noreferrer" class="btn-secondary">LinkedIn</a>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="js/main.js?v=14" defer></script>
     <script src="js/projects.js?v=19" defer></script>
-    <script src="js/scenes.js?v=8" defer></script>
-<script defer src="js/site-content.js?v=4"></script></body>
+    <script src="js/scenes.js?v=7" defer></script>
+<script defer src="js/site-content.js?v=3"></script></body>
 </html>

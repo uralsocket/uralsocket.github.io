@@ -10,6 +10,7 @@
     let editorMode = false;
     let selected;
     let hovered;
+    let openBubble;
     let pending = false;
     const rendered = new Map();
 
@@ -178,14 +179,32 @@
             kind: 'text', base: source.value, value: element.textContent, label };
     }
 
+    function editBubble(bubble) {
+        if (openBubble === bubble) return;
+        if (openBubble) delete openBubble.dataset.editorBubbleOpen;
+        openBubble = bubble;
+        if (bubble) bubble.dataset.editorBubbleOpen = '';
+    }
+
     function hit(event, showChoices) {
         const element = event.target instanceof Element ? event.target : event.target.parentElement;
         if (!element || element.closest('[data-editor-outline]')) return null;
-        if (element.closest('.lang-switch, [data-language], [data-policy-language], .more-close')) return null;
+        if (element.closest('.lang-switch, [data-language], [data-policy-language], .more-close, .scene-nav, .role-switch')) return null;
         const project = element.closest('.project-card[data-id]');
         if (project) return { element: project, project: project.dataset.id };
         const specialImage = element.closest('[data-content-image]');
         if (specialImage) return { element: specialImage, field: backgroundFields().find(item => item.key.endsWith('|' + specialImage.dataset.contentImage)) };
+        const bubble = portfolio && element.closest('.hud-block');
+        if (bubble) {
+            const heading = bubble.querySelector('h3[data-i18n]');
+            const description = bubble.querySelector('.hud-desc p[data-i18n]');
+            const fields = [localizedField(heading, 'Заголовок'), localizedField(description, 'Описание')];
+            if (fields.some(field => !field)) return null;
+            const clicked = element.closest('[data-i18n]');
+            const index = clicked === heading ? 0 : 1;
+            return { element: showChoices ? (index === 0 ? heading : description) : bubble,
+                field: fields[index], choices: fields, bubble };
+        }
         const localized = portfolio && element.closest('[data-i18n]');
         if (localized) {
             const field = localizedField(localized);
@@ -225,7 +244,7 @@
     function setMode(edit) {
         editorMode = edit;
         root.toggleAttribute('data-preview-editing', edit);
-        if (!edit) { selected = null; hovered = null; }
+        if (!edit) { selected = null; hovered = null; editBubble(null); }
         updateOutlines();
     }
 
@@ -247,6 +266,24 @@
     if (preview) {
         const style = document.createElement('style');
         style.textContent = '[data-editor-outline]{position:fixed;z-index:2147483647;pointer-events:none;border:1px solid #d8efb5;border-radius:3px;box-shadow:0 0 0 2px #10130fc9;margin:0;padding:0;box-sizing:border-box}[data-editor-outline="selected"]{border-width:2px}[data-editor-outline][hidden]{display:none!important}';
+        if (portfolio) style.textContent += `
+            [data-preview-editing] .hud-block {
+                animation: none; transform: none; scale: 1;
+            }
+            [data-preview-editing] .hud-block:not([data-editor-bubble-open]) .hud-desc {
+                grid-template-rows: 0fr; margin-top: 0;
+            }
+            [data-preview-editing] .hud-block:not([data-editor-bubble-open]) .hud-desc p { opacity: 0; }
+            [data-preview-editing] .hud-block h3,
+            [data-preview-editing] .hud-block .hud-desc p { pointer-events: auto; cursor: text; }
+            [data-preview-editing] .hud-block[data-editor-bubble-open] { z-index: 3; }
+            [data-preview-editing] .hud-block[data-editor-bubble-open] .hud-desc {
+                display: grid; grid-template-rows: 1fr; margin-top: 8px; transition: none;
+            }
+            [data-preview-editing] .hud-block[data-editor-bubble-open] .hud-desc p {
+                opacity: 1; transition: none;
+            }
+        `;
         document.head.append(style);
         for (const name of ['hover', 'selected']) {
             const marker = document.createElement('div');
@@ -276,7 +313,8 @@
             if (target) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
-                const { element, ...info } = target;
+                const { element, bubble, ...info } = target;
+                editBubble(bubble || null);
                 selected = element;
                 updateOutlines();
                 parent.postMessage({ glebPreview: 'selected', ...info }, location.origin);
@@ -288,6 +326,11 @@
                 }
             }
         }, true);
+        document.addEventListener('keydown', event => {
+            if (!editorMode || !['Enter', ' '].includes(event.key) || !event.target.matches('.hud-block')) return;
+            event.preventDefault();
+            event.target.click();
+        });
         root.addEventListener('click', event => {
             if (event.target.closest('[data-lang], [data-language], [data-policy-language]')) {
                 parent.postMessage({ glebPreview: 'language', language: locale(root) }, location.origin);

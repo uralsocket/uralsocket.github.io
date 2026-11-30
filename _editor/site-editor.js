@@ -90,7 +90,7 @@ export function createSiteEditor({ api, status, operation, openProject }) {
 
     function openDialog(bridge) {
         const id = section.value;
-        if (currentPage() !== '/' || id !== 'more-projects') return;
+        if (currentPage() !== '/' || !['contact', 'more-projects'].includes(id)) return;
         const button = frame.contentDocument.querySelector(`button[aria-controls="${id}"]`);
         bridge.setMode(false);
         button?.click();
