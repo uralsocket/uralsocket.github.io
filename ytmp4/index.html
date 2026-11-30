@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151714">
+  <meta name="description" content="Настройка ytmp4 в Терминале macOS. Скачивай список видео с YouTube в папку «Загрузки» в формате MP4.">
+  <title>ytmp4 — скачивание видео на Mac · gleb.day</title>
+  <link rel="canonical" href="https://gleb.day/ytmp4/">
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #e8e9de;
+      --muted: #a4aa9d;
+      --accent: #d8ed9c;
+      --edge: #393f35;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 0, #2c3327 0, #1c201a 40%, #121411 78%);
+      color: var(--paper);
+      font: 1rem/1.6 var(--sans);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .21;
+      background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGgAAABoCAAAAAA4d+p9AAAqs0lEQVR42gGoKlfVAMOqdlXFkY3EBH8J4E9Mo1WDHj0Q3ZBuJbjzQAk/MklbG4iicw1d3h2azEo2L9AL/Mp1CytFJ+rN2Y8OB+2kWkchFDdB0yvWMntw37nr0uYqjWx/jcGmwpbhKW1UbQ9zXPB7IHlP/Kg+AHTEPORi/sm2irUPW05OWtIkFbRtzJ2RTYTCdj6P1ZvO+3ox8OF3913ylSR+/fHAGw1k0/+lu1jaCHFUzUwNwA13igx+xV8Wp176IBRhvVyN+CzgCJ42m8cio+C+WyskvcezUupYh1EtACEHoZ2gpQhjGtg8CEyNjLFW8c73gYtSfQ2NG2KkkJGAlYqSLyKHnE/PBr93v9Tm1nETZx+XvQpY/dct8Rg9z+oqLggsjOfcxooRTizPxbXwZr0sUZRpXoqK+PwtfXJSDSksiaZ+WUGBAEtXswP8KSklObRLLmaPunwmSpkqUiJf6ntsgPRvlSqy1P6z5PWxxZtLMAvkTZTd8+pO96N2LbEqOZSThXqqbQPs2SPudTLbT89CMAnhfmPRrsx41OyUjcsR3ZtmsF5XEafNHfAZ8NeOAFXjR+TcOnn2Ci5iS50aHbYQuuysgKW+dCNoDAXdzQcr6kEDUPvKGTUvQ+5hal42xkVQGC9aEAg9zaonh4QcX7ON5j/u5LF4luMAIhPf89WsZIUKhwTnS4RfcOVUV/ZkIiBMiU5t5TSEAJJxEO1YquOb1Bo32XKLBAazCYTtq6VhYKsptXpiHUFgyIikbrpWyyqU4/uOCcEXvTjh1AApzRk1liFDKIBib2vc8uQ3hjiPdEl91rP8YMJJTTVvgCLMuw7IbbwtACkT1WvssHKNXfDIAMJj2C6Z24sFc2rds8QwwHPhdR3C67EnTllDL3mmq+DSerRSQOcL1odulsALntJ33dGRB3IoZ0JryNBa4FmbVzu/wWzy60gEDzGUqaVZT/rEP3Lkwe/MHY3+qDxU6ucpJ+DrcGo12moGAD4C0fGJL5I7XH0cLas0VEWnn1zAdZP195DBu4CTa8C14vyKKMYK7iGDLAkAGhp1QAp/GIbiPsLVuWk7OVqtna3ukQ1fltsdGvO/prspNM+TwmgSHeO2O16umxaxMdXHEUMpgl43FZKlAF4VG1ooJ60dmFOtdTjVV6lVftYVFUss6t7CcfzU/sYVdHEfY9tc/ubrv4IrU1Ja74n6cNDCP9sugouupmHgmjcS7zmpyGxvqpa3nnqKDJXJKpiSxqlo2lVIj9n0TFyBmhfXTjUOW9pIACUNmc5k5mDobYdepw2nVQGb0cBV8J+IKRwudHgjG943I+Pvdh5XTCgvhQE7T1ezeboucTNpOzdKNcFD8Zxthv3sC7l/muAh0OLGvDvphsmbp1IjWYf5OpkYAoHS7UQdn//ORpcgiK2XANHlnhZ6iPtpsZLnPz2hATtp18nkd0fmkQwYkA5mw1aNY7j5AtPFdHviK+eYR5cbiyKoFfu1xnhJTVi7u+DmZv7+XbfrbSiaszfW7yIPaP3O8uETG16gSs/Ub8Sbv5USg7u6aJAKo2MRAKJhMm+vDj5s6XL1WaC9QK6+lNFvAwmbpNHP6CPdTPjn9BD0A9Ficq6APxoEnY6uFUEgbVR0PJBoOJMTST21cf8zvnsIWUaiay3wnHNkUd0Oh+SvSXIdesDTzlGl9x0MgsbU/qwA3fc2ADSDszddilSaRJcxGD4Iem9F3nfSsypgt0vYD9Vr+Sl5eMilw/6CpVSVKgtYNpB2U8Qt8wYSSO971k1BE3dTbqiROr8SSYKEdVLwntxRLa9xftw899OvBtB2MQrJysjNsolx1qTGSSqOAG3lLOvQvG8BCV5a7YcInR6gMVEXXDWeqJX6qTiYTtiJZkifaQ7U7071Kde8p6UIVCoyWJfm6VvoCi6vMc2YcCR6na6psJEwtkyXzwdDwpk6FdEa5s5dZ9dCH5o8rMjsEkUqbXdM7xUgALQx5ne2BH83WO/FID+ABv3FkWa5lTeuOJD9eoYSj1qkjkh8uEabez66MqswovxrRLOGQ1/VB3hf6HyN8jnEwAvoWkpUATHSbjrUTpAqZMEGolJ7G3HOyalGhK/mLdlw9MLnPW1eYl+/ALHd6Xts0FVg95NTYD0qpr8T6QOMUIGEpdD+hUsri0LIva/EF2vETA+0w0IYqfRJm6V32O4v4W5+JAK5Yk2fsWjk6X2zfmBqOveIokFadCPpU7fKZnZh44E14VC0i2X2n3/IaQGUHzH+AHLoDp7XC8MA9AAtbwnNYUedituFnuSl5a4b0X3xMzY8FLUBNw4mH+lc/3JaEhj54AyOfRwRNPizCjRCq9W+jBe5e0vqtH2JICzqZnkX8UbhFFoeV4d80t4j70ii9QDelD5/kFUak6Y3ANKT6bJ8yRuJNubXcAN4YfI4dbr15T04byDUVGqNf+HAcFpXKQwSdIiQV7e7RJmRGrQYNUk/Qvhh12fiaq4OzABdnASlFrfiO3MQm5kYclAzRZqZn83aMDWfLC4vM3vZF9M/vP59K0Z5AEDIb876OXXDL0zaWB8KVAQH7c6YGurj6d3Kyj5ZK45tTn8DIPATI63sf2YSejaxCwO5BqbQazrgHkFh6lxT2cFp+uA1B3AAy+CcM86Qeuuu4yvZtvAltS1YGk4looW4+89CCfK31uQFANW1LpQkhvWGb7zBzOm29XXIUetT9ZJ0dt+SulJZ+cDE250i9i5jMsL0phzIxdEYqjxwqctXmhpj2x2DSk9Lm8Gezm5rFCBzQb6G/k+vcND0iotSNtSIrLdcuT/GU7IqagO80QLmwpDeANGK9e3CLouANB99tPdVWFPRpg+I4mJnx8yo6w6BVVwmyj76kc1LyOSRv2DrEW4AgLRh86ZVScw3NnHNTwdsyF58tQeu3qxfHEHy/171YvaCT1T0eJfH4ir3OzU9VFQRnvnSpWFSCpfSAOOLppgf44pymeIJEhccjp3xt95eKJH6gxj0faNDSnpcy+O2tOgWVCsQ86Si+ARR8+tZE1wO5wANN3oK9H5aNjaRqisEiLFMZ6DrXqoRBMA6ET0bBbBsOKnwZhoRevQJSkX6F90cLQksAAoExmgdosRvg9jMbJu0O9kUlAam/RvCC1CWZxbQNasVDIvVhOuTpkeXjjXecymT+O+2PegtA+R6biFjCF0add2cS+HFN9HdfUWlvQduMrLhMLswibYjxWP/ldHHdPTeXWbtVMrTPKnDAAMrMGVk5jKx3tgP1HqUcXXhlkFtTIAikDWKyhT6iTPvmqV0W7/6pTnQvEybfaonZGSrhEJA+zhPz/WagdscgFyzoehno6Vt44EQZIcxVr5o9nwSvhaR2Kpvne95L8SrajjHJY0Byu/hAEkitCkmtKILadCQmYATOXtBhpNr6BdMBX+QQD4ND/voAzOv8kCo1oL1bQ2AZEUFdIyPd3RhFxl+w29ZBkk7XJ+wI2tsJU6kYkkoAxxt3qVVbE2C5HseZXVAFsmBK1X57nAigly1gbi/ALRKWeqgzUoEH3nv0wBDhNUujVjsVQ8MJBE2GbXiFhBNtyVJOsyB9Bj5cbzg+eTPl2bVbnUmT2HzKQJnE6itwLkHypPVeW5uc8a5IaKjsoQ3ulvdUO7fNyHJhjLmwp1DLBL7Ka0ZJVP9AEH3MojQ8o2jmhznfLebPnyAi2IrF9DvDJxFQ59p2+b3bAxxEZm1qldYLISDi9o3kmAo5OiD+YsryMvhNmk8NN5nqPtRKLSz91qVtKcNC5BZGZKRWp9JaNtWKgkwD4VJo0JaOVm8axjXAPUrdp+y1Oe5VjIRX2ASgDWF5eW/2j4era+2Cu28Ohh3T9TU2dNLxxNMb893++Kxx3M0O6eI5MoZTSalt5jkgeuF7Ht3v+lgEGXhSDyt3iDGlbAZOcrVb8aImycjFdR5uqZp9AC+VcqdALbfNg2weaxUOkQ0XAPtd/9ZnFl3fQ721/tsAEjg0kWv9x1rG5TzXwBaVGWk7COJ89TKbbalYaejFSTxPPsH6ACO97h0UgOboXddKC0bTQhuWTCdiVwJjYO1Ky4Q2vYViIzf+E1ixvjrANRUbpruSt6S7l0yAbDGZD+G89soNrl0z1gRwaLdRHGxXGM9e/XPA5cCvWPjJ0JYhMOyO4CRy8DzqO1Ugq2DqukaljIoOk8hG65uX16mNwQgvaUYVimi0ZcSEGbHY+f2AYjU4GLs6V7JANPSYtUi47/9DEu2CdQ1ohYclBkhhLnAMA4nYXHpV6ELBmNvPG7eyB7+4+vjfJVRewnIqNv/EROWB/Xq4TpgAf42ZJGlrWSEEkDHTxzocAxFyCR/JQwRfx9sC3fHBkS5AfJpVeEx0LSnALOBlMc1Ktw/ynvy5v1i+yFwYGXUi+vbORM7x/sNrWlNDVsXS4iA6fo6OYJGjUEEz9Ne9eoSZjgbG8ENu3Z1csX2ulsNK8WfxJ7eBXzwSz+OUgRedRVZAyeaWydZfayGBUBB91rUh7aXAKJ+z/22P4am4jxWiUjqfINPzbfAvDqGH+eZMM2d+d4KH7FSPz+xhn4j8M00SHPD/FAoa/h5sKNBGz7l7GYBCtCLOyZ4jB8+sy1ZJ8x6aTpQD1uhBoLLxrlgxHqvJEoeGODaryBxrFtMABP8jJWHOQs5CRMKPP2FyQhBCO1KG88WxNPVmopkS3APqUmvEEzh97YMJveMXK9rCpAJEUZn6ZfsR5mA15Ly0JVUdRj2IgdURjTA/NSwY5YVlDPXn9ESnA1M5uy/VK1Qdz5+wbhLxwqkAEcUNyfFaz8eKCngvAY9Q699PZxp/rK4b54r4LRCvfzvrWHmjidSVUW/PM+cdEDQMg4uy6QO+hRhIQjLQxsw1Ep8Fuz/7ih835V9ehPPtId4UB7f6zICR8p3hIfcy3MnKbjiTRIT1QbuAB+jQ4xLBtLmsVqKg+KHzTGw1fIEPKQoAzrRRYScqcWRVXx45HN01Mwo7UnBv00W6p8KJYL7svRiueBNCExiRelq7XUV8glyxdtRDL/RuCixj5Ew+zTS5Kewuoz7NwpNsX6qsIFMKidBAPqICd+Ahj43LfFbPjrGEGUOC4QgT7JD37ofqIJpLIai+VGyfpLNyhCmRp2+hUNdqRXs9khQIJg6xAACiKJvGO6+jzmKDycTyxejcJnL8pAWEzgtZ0n2lYqxTdqMJdUby3QmbTnsJ5nnAAwCr19npbiyIfqi1CBTgxHfFTwI+HLgPUbdbSbRSaNhKkNbT650fRletkjV6LdBNHE4Rax7fyp5MFFZHy81S3D8yZ+DyolTCOjPsFAPSgJ9Wczg4mXCeXDcyPalJXt4festCx/06oOtAJK9+jKxp6bUJ11RI+Aly/ylF5lG1tNhKnJsWQrI2uszKlD7RTonWCl4TNH2WXRcBShF4Jdn++FrUv9mVXyKiY7oxh9deVZljnIRHfbdKFh7ZwPigum8ujeAwVqbiE9eW6QZpIVv7EETACmGwbVHg+J3+qg/3B5H63XLMaMbAZpqdutVdrc9wvTHrARlQi84wNsKMAhnB+GsW0E1PKERMuGUFsbNSZJ1QT0Iu0rrVQA+ogeLRQr13L/uNVbmLuDH/CQCKxg92AxrTJozXyH2y8OxAGdGQs4i2g8YDIoP7rZwLK/sDEPXlczH4IULSWcpDD6zCTTPndljOAn24Xabn0RyuHqWN9Q+5F8SvLJMvSdcQeDNuJ2w+kxVNUhKyTz1pJ/fk3SWH5pJSZXszR9IOI5uD+oV1lteMsJ1ALSSHlbn5O4HxavAcmag2dIhepJxtH6nRS75VraWL25nOZoXMIcggfqDfFwr/XgaFZCYHxlM5fNkpfwVgZGpUe5f5ia2b3aUwRRnH7wnINP7BvJy5LXlHUyKOsTiAZozoXsU2f6YWQD0AGlOjUoZTIg7PHJmiBa8cMlkWvlDJNXbMaXPE7UrKXiEIQsjwIEXfKd57bGzPydsbLsHrWtA25D6AjuIsYHqNhTlymcMlxMhDHqu4f6Nj8L8UOVC+QLVtP24/ite2ha+Kh7mX+EtVmVHAMCDYyHrARp/Nx9Qu518f7DFlUOa5CTll+Cqlmv7b8BS7nAJGO6vdvZJcUw/3DzyizFXtJ32F/wrKIj4FLYQpuKcMiBClMzZTx8T8fXfQM4QLVTUvcAqnvKPjh3Bg/XzMd/ytZQz9pj6AEXLSiKQsO1UKNEiuy0v7rQF0T1LtjS8fV5gXP8+/eGGMzIDsZYv42wjXE953za74EzS2hDwcWHKALkwPq6UIfhMjCx9Hu22tg7pC0qivDP9rBUKvRid2YE6pt6Y0KVhxVgzRr9OJypVAIg2FZyIdMVn8FdEBFZaahkU8De+yHmLNN13zy6u6Ptoq7+CaUInh8T7dTMIBE6nwHZ1Lar7PLDW/zu7MoQsahWAQYQqNUhHPepZN/x00gZ0sV8LrGJCtSN/KkxYuxKLktocWyldZ6LoAFM66jln37JNwAHzlHb8yxX92jxnpd690gaDn7BNF3Xh6aNmbV10pj25z3FUPHK33ydywYLJmzkkE+Tk/fJkVSeTIUhJEoZb1LHprBvMF4I94kA3dJgDEIFX/2Hq/sDAL+gMKbq/QPVjAFgC5m2GW9s+bm3kaX7UbMgsk2BsTePexhQohpCGu0MdeOY1PoJinQ4qWeMeyIIM6JSrYola+mtEsN/ps8QWx2UJBK+Y2c+rVvJKN6nu4jzr+BHHivDBvlSXi6fr6KbUOSZW3LJaorSMAIJyFhXetK1XkYIdfttlR5aWIkjYHWryZW1HJuhpzWnpMG1iQkmh5w8Uwg52Ds4W8dWKvgrVj8iuCCD8wi6wjc4Y9BxE8zA6uf07pUOfy0iGvmqk/a6sEwDM6BjAPFimsUg+EbXwD5byAJ/TCm2rMqC76Hdzuky1FukOV7MDLT3kDzu4qzX6LnNu/wP3Sqca/gvz6VIr1BNtTTJKtrIOrUQBaS0A+0gzyrhaZY6SMjNsdtHVGmJEWpLIxqq2XbEwco1Z5cK0x2sZ5+uV8oah9rbLACY/dLLOe9tMOIc37S5eqlDInaVMaEu/YyuQxZJPVudgdu4fdjgT55zSi3Pn3h5e3aRogtQ2iBYovlf84Clr2fmp6d+Ki0tbKmFUd+l+xPoM2jnyMZOtTCwoC3emQb8JJbi5m7dPotTKACbElLOaxmqKGfBktQ52MrPSxE1qqbgjQ6zrfxY7aDQKrQ8DFiSd6B8EGXFQ7eSqCuIZj5rShatFXrYKg8YzSLopjm8DKAFDTAD8U3tnPsShf29adpD4xkbZDwxbxfydD4fAQRNIa0x9AFMnlERcnanh0FBUQt5mzwvctiLtBiyJL7a78pfyydrkdIKkA5DJbgxbfHchU8wxF2t1Zm7WIbPbcoJ2tdT7suF1lgm2h6hjWIcEm0u5Hl0qqlWz7mhJxfrhueJS+gVb8544N9LLhYgUAKXUxRR/vJN980Y0rl4frq3byLf28u6VJnOj1IDBpD/5SkFqs/uAA31Uwquc8vZsR8bpKLytnSODs+qpeiiwMDwcXc8ii98kxOlnGdXiXvo64X3kVrL++EJXz6F6yxvOkkmr7dEAiDhmAPFQ793v8TkpwYObnKsvEJrjGoCW5Z/2POyPkakCpr9YgyNAy8nw/240qmD9U+dTrx+/9yQUnK2AhtWT9CUk91+vChEXQ2qeNwHpuMLqskxw1qigtDgSL0VVVWEyrhTYPf7cIlLSZgzUABQqCm5Pi+FMER9tGvGslpDwTtjky9Cr4pUX5ZXltL7G2bfEVdaDslKS4jRiLEwsdDPVPyCGmk7rmMbzY7mq2vKm3wWlZ/sLREFPsuWUO4Eoq1jxs4bGqsWK3zcCxhwftw1pvsvoG1nKAHAUHFOrlcxtYZf0ui1bLMSRfIh8i1QWULH+1UganLVgCJtkDER+hpqAupU9UOPGeRNiWAlLnohQQysHZ+6DWdP3erqqctsNHOra6CiQIjoXYMkcJojbrl9mKAE3y43FyhI5jxGnX7GDAAfmJYMBYJcF4SDduzzknKM9ZcTWsIEpkfjOfpw9gsnhVD6B1sK6A2rpUmwwNklzKs2fBAcSt92Ljc1YaQDsH2O41NFVg7OUlOOkKmMHxG8xWz6xojFGejZ3qwl3c0dqN3fZkOPqV+OPAM7kGb/4tmC26y1qnpCozgvlt+ktalKtBjU9BTO3p2YxSl6BVHFv1zUMWEOsXGX1qLQzrCgNopdfI9p8zX8MAaWgwQymsHDWbUeV40d9bxu2RjlBfT83ITOq+/7fqBh7C9SzD2+uv5OUAIFLuv1Q8gIY9Mv6lRCQqpK2Mi0X2YuHrtPntyMAf+LcB2C89Hs2TRnS22fBgiPKtIWvqFvte4p3vptik9xPumObLvg6xsYfh5hZ+qUunm0GgCDcUaVZ64JGobWGmZKpQ/rDEY5KU7AQANDbbq3vT0um0I/JZ8/STHtWz6EL3XANVcaqmvfV5yQIGJivqylLLlPYbLIVT2WCstIzEderMnh2AI1FhHP8i2GPAbnAXW/zO/4icXDsjsiHSK9igaSMTjMcDnIV1TTSeS4SXapqm+srAHBy2a1YybWZRiIEgLLHDvLdslMcYQot/EOY3ECbhC4ycM0HV4qYM9JY0oVNQzYd8/qcR02BX5Vwymjd359NouenCPg86AvjOdBkORC5VhN/P3qgcKobMjRQTS7mX34TFuqjSedhofhQACwNjfMko2ATUChH+jPp9xwwMkl22qxEhPuBC5xcTfmNeT9vtTQI6WPKBiDuSXqNkP5+hoR8gZ8W6s2t3FeJ1k8wJXG5vyBSbPrnm6+hi03ZTTinuMcXHpcd6w52JqOAtPLT/NZULbJiAKIBlNwFM47LF7eTQc+TtJdfL+x1RiE9SKRDAl5w8bWwSmICnhPi//qB7pBpPqZ5JAgMjPss9B5OkWYH/mO7Jsn0neDyDU/n2q7Hey0NnzgbOUeQm5lTMVSpBQynDyo/p0V86pj2kJz7AHzzVV+Qnd7x7y6gICUnYtzBdJAjGBgcP2GAGn336sfprGP92mt6HXEMvZzRQcuqvw39xbDje70NFX970IHFcGUszXYFfK6xMrlkayUY8zNZYtVY6UWBexn9Q+5uPKD0X9zV5l8+RcmEABb4dKWq+SJUT1erNywWI9srHBfSUaA4vrxzgzFV2qCsXAwz4CiiS4Gw6E+qK0RWs+tvYseWDsXEMW1KZRGv9U6DYlZm9zflMRFyy/ffD+6VN7UYTReedfmRhWJUgYULvjbTuxxF640jAAjxR7eV9vk2wEnmgdD+P6u5gS0fkmURY0mAd8h5EscmBCQAeehXJ0U1QMzt5U9ePfsGKmxH6X9r2KHcoQXhVUgldQ066LJfL+i4uulHAbqXcJRek5WZmln25o65v6MYm2gPqECA4gWiAJkwHMNOK6XCbl6wj+zc5h+YaaBNYEkjII48KBBcJUxwEgxrp3upfMiyCR1Azs2/SFjl5IMndArVn0UWCJ89ysadS/+LZ+xvo87TV0Nm1yVlc6H7XOUQV1tcSbM4peT7l9ebEqHkjpBVAAv0De0ySU6p03/bKYs+x6r9ZQAo3SBzMPrvX4uzNOqY7CPM095i3gMR4fh12UY7F2PxnTSkDESA6NnUBvzuSigH2uKi+n/A44rxtMtzaefE+A36FuwKMvjfXsixq0VR9SSgJzOrN86XAKprax3jLrzoL9EPZDOENeWWlKqqcnNPfAko6dJ2DCdwcAsIGNKnRRJQy7pOZ+R1rQRqKAgip9nKEbP3IG/va+JTn3A0mRsfE1pa+J0bBVYDrKTPMRrUGyjWUnORUwhgwFcz4AsQR68PAIC2DL+/MqC7ppWIe1o7ckA+lZF08jVJmCR8xeiNY2a9L1EemmPiSTVqfHIfqsGtzXMRjMfvybzRktzBFcX2zd+tEBW5bmhMxe7Ln6vGisKSFsmYxNhv4uJTT6YYZVQBTJDWqEImJyV4ABRXfKXu8mnSO/X4Nkzm9Uf/+P3aJR3y31nsTTBEktUAd1HG8UhL3wUP5IEkqftfhrFVX2K7CGEM4QuA5k/ekaYaHOjZrjVPlvvuFGex34hloMzg81btjuzqAjd1D3s8px0EhHeb5ZpNAKl/jGvBVkjN/FTWqLnQdcJZy6bq7op1Z02WWgzyhgE3Qy8plV3sVZgcp7YjHJJQiYvek1G7dZp03oKtkNpO2sk2dFpE5aFzv1kC6jY8urfeqd1at4ihDCbOtoIyQCfooA1bDx+hlslNAPI0hM35XM2pM2g/15uWakoOu03MrTGX7RFXsJGKa7rDWkhRBaVBOCdn9029LrULoinPtQ03UDnx42riitTh20NswrfIwHqq9vZ4bv2uxJg+3ty0/kO5X8k2Pm46K18+LfX4qTLZ2OhhAPnQDSbsV9IZXYZZKMjVOc2HtQkSsrGzvNNhK85dzL/vGaimCfPek+ka1AMgAPXyHfeAP7TxO6CUWw9cws5x266cu2Mb+b+6F5cflu28CbCFzQH0oA5azmq7HuRDWpmSmNpWH1n7vF16ADiVbB95lJ9c2F/7TflhgLIBJgtOwVdXnYty26Uw6+uGkCKURIuz2qezxFjmoZjR1Al05yj1a2ZXo6h2lSvG8c0hFoZJ5VF7iPMaac0JWcdVWPcVk32gfOjzvEi6Pm9yzotcpQ0udYwmAJXYx2Fq2e2KlrCSXqt3TGUVROKdqxq7c/+Y0tacPsLegFbrIp6GeK+bi4cpuJOsp+wjlUmAEkQwi4A1JUFBiTFGD+v64CAXhuASFFAPprvyJvIkFGRMraB1kyodyvlK3NjcHTspi/pWAEOEszrHG32vYc/j62RGuvFEtE6qx3U3fAgVtTdZ2F8g3cNADBUaCmd5fiaQajcX2V77lXcrgIAiifXP87HaNhD46QpW61XupWDGqZVX8nS1NN30NdOsG9OiiYU9Qw6eUlQwXtZswSZtAEcCJdSIDl5j6E0B85lxkWm3/S+8iFSL2KzVhwIm+1kQQohngIi265ixoCCn2E8WNIIM+sHYkxetgiFH7hiE5dV3xrfIqVDhOfafkx8EJLDKhy9H5l+yx+Gqq9wGHHSWlfbgb4bfOSfhAC+k8JNOYxk7Prad4oEFxREWm+UdzStMxfw5z1UL3QKFqAW0gfjO3byRoj+yoVMzVnvlwg7EanAVFIQeAzd6vuOLyYXsBxYevREjFNPIA8woq0o928ayuyBgQ+ajJv5qgDjPAenT9mtBAPcHSmfdTCYGyIcUVlkGIoybaAHzIt+odP0PQG+CcSXftU3fhJmPtE1Rt2gPQYAeGFO/G09sGpnewksbGF3GLLt3IgRQ/BRJgbU/FQnfzD5k2EJNrm/JyI68/rZztWB93RakBp9q5jErAAa2u2uEReP0ikUgc9kPElVftSwY4n7xoM++AVg6U3hfY0O28/rIv+SyEVBaDJpGTB8fk6mGlEcSrtOZwf1l0YfFrbEofmpTE4twbXAh/rG58J+q4LbX73wAUrEDXjYGreaOweSOK1QHAJos3JLhPbam4a3ahp3odK+xPRFhFX4TsPXaHmOC4d4FIoUSg9gcNGNZhTHsxJqdJ2HPRdE+XxhyhLcOd7ZPX0brUgqxjVE389mANLfHz+Y2DisRwQyN/G8SHj7U9jlZAh7TuwV0aXDCAP4QSgpLnWJfwOkq6xRI9zQMFyZjnh/Mt60Nqf4KhLecOJ6D+WIGBua/Qg4BsTpfbFrm99pRaTtWBGys2//0uPveNP4lwZsaCwqmCHo8NlCWoTGXkmd6WBHWm+BUpUuk/74UJePoUlHtAK+W4mu9mLqV15R3JqB+mEmceUyPs0F7JKiajZ+Tlqaufcw5sc0ZrbkFiR/UD+b4D1y65BmACNky8oDBtD0rCioB/ybDQyjygOMI5D4Fif1EW9KZLU/wqwezzLBoH0vvrNaZmwIZifoaADxUWk4I5s5uyzyyOo7AwmjtZg/Q3Oc2raiXkGZKmol9kGKK4Eu54eadvFi8gsfP+AKJzgRfv5k+GWUyrBWFIgIh8LIlL3n4J8MQXKYEuz3v35xYCw4A95JDk7dKHGJdt8yBUVcWRZTuAFCqJLUm39g2cozA2u6gkmX01PQhF81l15hxzSsPALMxFNzFkX7yHqbCXfqrdYAKwrT6sMScRBkAEFxpWwBpD39fcAKisJ+AovC3wtwQsMPAGj+DL+0chfH7DkmGouSmmzLVy85mLEF5ACvWfl0bx2QhHAfvD4yrathS0xfsnOi6Nrj6nLfceGHg20tlYgxIYRXpKftlnSD06rvtZblm1XeX4U/i4bvNBqUEkEIrkvspAo2/TDzCfwpAvvJL6WGNF6oUeh1wg/XlZiwAPaU8as7cACoWn71aF6pqpzylN815r3E8OJsUekzZ3eK5Ac4fnOq06ZgVwQDvtSzZrVWGdhacCmg9XgYpU00q8kDOeMKnJwEyGdWvQf6WnVEVDMOl21p4d4PVCWZxCaE87NGeIbmUnrnD3dfXfPU7ABuZmn7QQjVp5SkMblmzBmvbvOJ0UlznBY/+OmcwSGneAhaFdI5fy1ta7l0Kyn0fc+R9BCyO1ChoFkhLi9L44mZ9rB8Som7HjNptgdE9Yvu0vVii0RqwisN/7vnUejRxk3FQBocn8W+MALbPVfuVklwPhokoWorwvLU9gX9qe7CsKkgwghV0/PMkxGDWuGOsmNZusiQcFGzYP3XQqe41zXpHNeBbgWmJFaL/8B8d6rOosppyl64btn14UaKTYtLhoj34pobt07z73RO6PhWb+TW7ANEXfcU4fd8iWbZN5KBo0XHuPRlKswRV2gS1ai8nWuJxxHomwP8JqVhlUAz1jVC2kH7zGKnu52rDcwAwff/N3Ks07fGEb5bTJefpqSeBINAJat1PP2/Cfy0+FgrNJPcEYhTX5wLpHDtMAEZXTINjcdzFuxKJXiFLy8iZj09Nw6zLfpN4joO/xgNflBRCI11mdlE5jSyJoXp7s462gdGImj17nlsp5dbAklF4o8A20tlXPb+IU+JTOaHmMGOb8Bk3gE5+RQ+KYq4mRMdDcEHVjt36ALTDkfsABKjg+BU8qhOGA67QkJHpyZXeawHRm78yFgHIi/9a5ODzy3J1oGGMjoyY3CgYU5F9llShm6n37MOxOdDt6s9WPgrE/jkhxduDsqhNQnleUDhY7jsYS3MchB8exE4zv+dSAd2cAMdkQxKeyTqBOoSpSOIYX90vhDd5EWK2/RVq9H0kaKKYoPdK9XwIs5mzoR8UDDnnF0CF6WVbDqTMwpHv0TUjFCF7RdSwMnDHRLRhZiBmORRR4X0B8fpa+a/q+FMeQmwNbNswVCiWfuedADaXw932b55cKQ7B1mQSBka3BNd4V8YnzxBAwLv/j/vpPfZO11/8TOh5GEW1dymeCi0VA5NdSCQqR9n2jzAi16Y6pF7ZyHOuYe+2p43hLsf/K+dX2ZdIM4NuY/aGqkNbozk1ww2RLB1yAKUWNnpN0ndxArUlOtPirr4q3XMAwk8xKIMgHp1y5mwzSohizt2cZKliEVXUmI0jzCyiOttqohCukJqAUPX3KV7J74/ZEm73iIsD0QpsIp/dTKbCGzkYTkKFlidLTH6GuN9j4O+DU86kABpPHkMPumUEjqfgcCbxkHdcTAk3k/xnsvkUQB2jjldS6Y/af79Azu+nv6V++DKkyjL+rJOm1Q6CtRC/eyhvBV+DcAFTYEPU5ME8KqJcCX40rDOON4PrVVSwdoXIgCtkvhre8pEukP3GAIFb4DPutYMXt2CxEDD7z5iDlm8iDMaYxMTXu1X4SINJw89Lx9Z9MzPVquWPrzTYhwRKo/JpFQ3LU7WlZDN7ZVyRJc+HV7eAJNjR+xnyVn3/v6CO6pGJa1lP93mxfBDTK/0F+ma6DvipANRwcWZl1LtqEGEfIkuVa9y1uJJes9G1AmZuqjhOvRjdPjUFIZbdQJ9ssbNDg4Ln/N4HWe+B5sP40ekrWGMOl2Iza7borVh/NEJCHzijGVh7pF5dxD0k6jPvBvOc+bBgIAS7eO79+XewADhm/IpqN0eY+QBt2ZUwounKGociueKRMbKXYZRtC1qMH2d1lIN65uesQADg0iw/ptwG1yiuoJHFBcDsQCJCuaaYtx+pk804sIQLMLS1V0Vr9h0/W06VeyXAkV/lNuuVADWrQ/QE8mQzABucdngw3i9jxgnAKv4SZrV2JA6KztiujOGW5ycc897uxpMAoqkPUZOvpoGY0NwIq1EuXwVOYSja8rWeZwS4EagpeL2ujj4+B/hEWpUGNPNDt8OdNm+6UFnZ4tRMmhxIPknFH2I5pJc+ALP4XnS4+MJfa1rM9hZKHs9dJXGJKBL/4rgoaDOegyNkLPCBC5uNVATKpEMA8f/1lw9+Lc1zRAD4h+V7xz7PuIGwElxPoJ2WpeIp3jjaEoqrDl/IHAqSLyLnrApps4Q9NBCHRVkmeFMjAKFNKT/uKmIfKVkFm/qz4vMYOPe7V1zHmnmXEMT3aFG6haOw8PCjQS+hboh8HMw2g8C1I43cSroQYTYjdO1BQJa8g80FLLaXUrH/PRCoIuhcfC3v2qqT651PPHgP3KrtF/MwHMQPjYwd8/L5zwiV/fMAAAAASUVORK5CYII=");
+      mix-blend-mode: soft-light;
+    }
+    .shell { width: min(100% - 2.5rem, 53rem); margin-inline: auto; position: relative; }
+    header { padding-block: 1.55rem; }
+    .home {
+      color: var(--paper);
+      font: 600 .88rem var(--mono);
+      text-decoration: none;
+    }
+    .home:hover, a:hover { color: var(--accent); }
+    main { padding-block: clamp(1rem, 3vw, 2.6rem) 4rem; }
+    .intro { margin-bottom: 2rem; text-align: center; }
+    h1 {
+      margin: 0;
+      color: var(--accent);
+      font: 660 clamp(3.9rem, 11vw, 6.8rem)/1 var(--mono);
+      letter-spacing: -.095em;
+    }
+    .intro p { color: var(--muted); margin: .85rem auto 0; max-width: 35rem; }
+    h2, h3, p { margin: 0; }
+    h3 { font-size: 1rem; font-weight: 680; line-height: 1.35; }
+    a { color: var(--accent); text-underline-offset: .22em; }
+    .terminal, .help {
+      border: 1px solid var(--edge);
+      border-radius: .9rem;
+      background: #151813;
+      box-shadow: 0 18px 55px #07090755;
+    }
+    .terminal__bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: .8rem 1.1rem;
+      border-radius: .9rem .9rem 0 0;
+      border-bottom: 1px solid var(--edge);
+      background: #242922;
+      color: #c5cbbd;
+      font: 500 .875rem/1.35 var(--mono);
+    }
+    .lights { display: flex; gap: .38rem; }
+    .lights span { width: .65rem; aspect-ratio: 1; border-radius: 50%; background: #b06d61; }
+    .lights span:nth-child(2) { background: #b79a62; }
+    .lights span:nth-child(3) { background: #839e69; }
+    .terminal__body { padding: clamp(1rem, 3vw, 1.6rem); }
+    .step + .step { margin-top: 1.35rem; }
+    .step p, .tip p { margin-top: .35rem; color: var(--muted); }
+    .command { margin-top: .65rem; border: 1px solid #323a2d; border-radius: .55rem; background: #0d100c; }
+    .command__bar { display: flex; justify-content: space-between; gap: .45rem; align-items: center; padding: .4rem .5rem .25rem .8rem; }
+    .prompt { color: var(--accent); font: 600 .875rem var(--mono); }
+    .copy {
+      border: 1px solid #46523b;
+      border-radius: .35rem;
+      background: #20271a;
+      padding: .28rem .55rem;
+      color: var(--accent);
+      font: 500 .875rem var(--sans);
+      cursor: pointer;
+    }
+    .copy:hover { background: #303d24; }
+    pre {
+      margin: 0;
+      padding: .25rem .8rem .8rem;
+      max-height: 12.5rem;
+      overflow: auto;
+      color: #e2e7d9;
+      font: .875rem/1.55 var(--mono);
+      scrollbar-color: #696f5d #0d100c;
+    }
+    code { font-family: var(--mono); }
+    p code { color: var(--paper); overflow-wrap: anywhere; }
+    .help { margin-top: .9rem; }
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .9rem clamp(1rem, 3vw, 1.6rem);
+      font-weight: 660;
+      cursor: pointer;
+      list-style: none;
+      border-radius: .9rem;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "";
+      width: .5rem;
+      height: .5rem;
+      margin-right: .2rem;
+      border-right: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      transform: rotate(45deg);
+    }
+    details[open] summary { border-radius: .9rem .9rem 0 0; border-bottom: 1px solid var(--edge); }
+    details[open] summary::after { transform: rotate(225deg); }
+    summary:hover { color: var(--accent); }
+    .tips { padding: clamp(1rem, 3vw, 1.6rem); display: grid; gap: 1.25rem; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (max-width: 34rem) {
+      .shell { width: calc(100% - 1.5rem); }
+      .intro { margin-bottom: 1.35rem; }
+      .terminal__bar { padding-inline: .8rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell"><a class="home" href="/" aria-label="gleb.day, главная страница">gleb.day</a></header>
+  <main class="shell">
+    <div class="intro">
+      <h1>ytmp4</h1>
+      <p>Скопируй ссылки на YouTube и скачай видео в MP4 одной командой в Терминале macOS.</p>
+    </div>
+    <section class="terminal" aria-labelledby="terminal-title">
+      <h2 class="terminal__bar" id="terminal-title">
+        <span class="lights" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>Терминал · zsh</span>
+      </h2>
+      <div class="terminal__body">
+        <div class="step">
+          <h3>Установи зависимости</h3>
+          <p>Открой «Терминал». Если у тебя ещё нет <a href="https://brew.sh/">Homebrew</a>, начни с его установки.</p>
+          <div class="command">
+  <div class="command__bar">
+    <span class="prompt" aria-hidden="true">%</span>
+    <button class="copy" type="button" data-copy="brew" aria-label="Копировать — установка зависимостей">Копировать</button>
+  </div>
+  <pre tabindex="0" aria-label="установка зависимостей"><code id="brew">brew install yt-dlp ffmpeg deno</code></pre>
+</div>
+        </div>
+        <div class="step">
+          <h3>Добавь команду в zsh</h3>
+          <p>Вставь весь блок целиком и нажми Enter. Строка <code>ytmp4: function</code> подтвердит, что команда доступна.</p>
+          <div class="command">
+  <div class="command__bar">
+    <span class="prompt" aria-hidden="true">%</span>
+    <button class="copy" type="button" data-copy="install" aria-label="Копировать — настройка команды ytmp4">Копировать</button>
+  </div>
+  <pre tabindex="0" aria-label="настройка команды ytmp4"><code id="install">ytmp4() (
+  local -a cookie_opts urls
+  local matches
+
+  if [[ ${1-} == --safari ]]; then
+    cookie_opts=(--cookies-from-browser safari)
+    shift
+  fi
+
+  urls=(&quot;$@&quot;)
+  if (( ${#urls} == 0 )); then
+    matches=$(/usr/bin/pbpaste | /usr/bin/grep -Eo &#x27;https?://((www\.|m\.)?youtube\.com/(watch\?([^[:space:]&lt;&gt;&quot;&amp;]+&amp;)*v=|(shorts|live)/)|youtu\.be/)[A-Za-z0-9_-]{11}&#x27;)
+    if [[ -z $matches ]]; then
+      print -u2 &#x27;Скопируй одну или несколько ссылок YouTube.&#x27;
+      return 1
+    fi
+    urls=(&quot;${(@f)matches}&quot;)
+  fi
+
+  export PATH=&quot;/opt/homebrew/bin:/usr/local/bin:$PATH&quot;
+  yt-dlp --no-playlist &quot;${cookie_opts[@]}&quot; \
+    -P &quot;$HOME/Downloads&quot; \
+    --merge-output-format mp4 --remux-video mp4 \
+    -- &quot;${urls[@]}&quot;
+)
+
+ytmp4_config=&quot;${ZDOTDIR:-$HOME}/.zshrc&quot;
+if ! /usr/bin/grep -Fqx &#x27;# ytmp4 clipboard downloader&#x27; &quot;$ytmp4_config&quot; 2&gt;/dev/null; then
+  {
+    printf &#x27;\n# ytmp4 clipboard downloader\n&#x27;
+    functions ytmp4
+  } &gt;&gt; &quot;$ytmp4_config&quot;
+fi
+unset ytmp4_config
+whence -w ytmp4</code></pre>
+</div>
+        </div>
+        <div class="step">
+          <h3>Скопируй ссылки и запусти скачивание</h3>
+          <p>Команда берёт ссылки из буфера обмена и сохраняет видео в «Загрузки».</p>
+          <div class="command">
+  <div class="command__bar">
+    <span class="prompt" aria-hidden="true">%</span>
+    <button class="copy" type="button" data-copy="run" aria-label="Копировать — скачивание из буфера обмена">Копировать</button>
+  </div>
+  <pre tabindex="0" aria-label="скачивание из буфера обмена"><code id="run">ytmp4</code></pre>
+</div>
+        </div>
+      </div>
+    </section>
+    <details class="help">
+      <summary>Примеры команд и подсказки</summary>
+      <div class="tips">
+        <div class="tip">
+          <h3>Несколько роликов из списка</h3>
+          <p>Скопируй весь список и запусти <code>ytmp4</code>. Можно копировать вместе с нумерацией и текстом. Ссылки на отдельные видео внутри плейлистов скачиваются по одной.</p>
+        </div>
+        <div class="tip">
+          <h3>Конкретная ссылка</h3>
+          <p>Передай одну или несколько ссылок прямо в команду. Каждую заключи в кавычки.</p>
+          <div class="command">
+  <div class="command__bar">
+    <span class="prompt" aria-hidden="true">%</span>
+    <button class="copy" type="button" data-copy="url" aria-label="Копировать — скачивание по ссылке">Копировать</button>
+  </div>
+  <pre tabindex="0" aria-label="скачивание по ссылке"><code id="url">ytmp4 &#x27;https://www.youtube.com/watch?v=VIDEO_ID&#x27;</code></pre>
+</div>
+        </div>
+        <div class="tip">
+          <h3>Ролик требует входа в YouTube</h3>
+          <p>Войди в YouTube в Safari и проверь, что ролик открывается. Затем скопируй ссылку и запусти команду с <code>--safari</code>.</p>
+          <div class="command">
+  <div class="command__bar">
+    <span class="prompt" aria-hidden="true">%</span>
+    <button class="copy" type="button" data-copy="safari" aria-label="Копировать — скачивание с авторизацией Safari">Копировать</button>
+  </div>
+  <pre tabindex="0" aria-label="скачивание с авторизацией Safari"><code id="safari">ytmp4 --safari</code></pre>
+</div>
+          <p>Если при чтении cookies появится <code>Operation not permitted</code>, разрешение для Терминала находится в разделе «Системные настройки → Конфиденциальность и безопасность → Полный доступ к диску». После изменения разрешения перезапусти Терминал через ⌘Q.</p>
+        </div>
+        <div class="tip">
+          <h3>Уже есть MKV или WebM</h3>
+          <p>Подставь путь к файлу и имя результата. Этот пример переупакует видео в MP4 без перекодирования. Исходные кодеки сохранятся, поэтому совместимость с монтажной программой зависит от самих дорожек.</p>
+          <div class="command">
+  <div class="command__bar">
+    <span class="prompt" aria-hidden="true">%</span>
+    <button class="copy" type="button" data-copy="remux" aria-label="Копировать — переупаковка файла в MP4">Копировать</button>
+  </div>
+  <pre tabindex="0" aria-label="переупаковка файла в MP4"><code id="remux">ffmpeg -n -i &quot;$HOME/Downloads/video.mkv&quot; -c copy \
+  -movflags +faststart &quot;$HOME/Downloads/video.mp4&quot;</code></pre>
+</div>
+        </div>
+      </div>
+    </details>
+    <p class="sr-only" id="copy-status" role="status"></p>
+  </main>
+  <script>
+    const status = document.querySelector('#copy-status');
+
+    for (const button of document.querySelectorAll('[data-copy]')) {
+      const code = document.getElementById(button.dataset.copy);
+      let reset;
+
+      button.addEventListener('click', async () => {
+        clearTimeout(reset);
+
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = 'Скопировано';
+          status.textContent = 'Команда скопирована в буфер обмена.';
+        } catch {
+          const selection = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          button.textContent = 'Выделено';
+          status.textContent = 'Команда выделена. Нажми Command+C, чтобы скопировать.';
+        }
+
+        reset = setTimeout(() => {
+          button.textContent = 'Копировать';
+          status.textContent = '';
+        }, 2500);
+      });
+    }
+  </script>
+</body>
+</html>
