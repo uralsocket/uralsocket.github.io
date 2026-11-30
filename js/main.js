@@ -1,28 +1,19 @@
 const translations = {
     en: {
-        'scene.navigation': 'Sections',
-        'scene.intro': 'Introduction',
-        'scene.work': 'Projects',
         'hero.switch': 'Switch to drone operator',
         'hero.line1':    'Gleb Karavaev',
         'hero.line2':    'Full-cycle video editor',
         'hero.desc':     'I handle the full post-production process, from editing and motion graphics to sound design and color grading.',
         'hero.btn1':     'View projects',
-        'hero.btn2':     'Discuss project',
+        'hero.telegram': 'Message me on Telegram',
+        'hero.roleDestination': 'Aerial filmmaking',
+        'portfolio.back': 'Back to home',
+        'about.title': 'How I work',
+        'about.body': 'I’ve spent over a decade in video production, moving from camera work to editing. I use AI for specific production tasks, explain my decisions, and work through feedback even on tight deadlines.',
 
         'portfolio.h2':  'Selected projects',
         'portfolio.keys': 'Tab to focus a frame, use left or right to skim. Enter plays the video and Escape pauses.',
 
-        'hud.top.h3':    '10 years of experience',
-        'hud.top.p':     '10 years in video production. I evolved from a camera operator to an editor—I know the entire pipeline from the inside out.',
-        'hud.lt.h3':     'AI Integration',
-        'hud.lt.p':      'Implementing AI since 2022. I use up-to-date models and know exactly which tool fits a specific situation.',
-        'hud.lb.h3':     'Background',
-        'hud.lb.p':      'No traditional film school. I grew through self-education, on-set experience, and working with strong teams. I apply new knowledge immediately.',
-        'hud.rt.h3':     'Handling feedback',
-        'hud.rt.p':      'I take feedback constructively, argue my creative choices, and keep calm on complex projects.',
-        'hud.rb.h3':     'Zero burnout',
-        'hud.rb.p':      'I live a real life, recharge between projects, and don\'t go crazy over work. My presence guarantees 100% dedication.',
 
         'more.title': 'What else I do',
         'more.close': 'Close',
@@ -32,29 +23,20 @@ const translations = {
         'more.life': 'An interactive calendar that makes the scale of a lifetime visible in days.',
     },
     ru: {
-        'scene.navigation': 'Разделы',
-        'scene.intro': 'Вступление',
-        'scene.work': 'Работы',
         'hero.switch': 'Переключиться на оператора квадрокоптера',
         'hero.line1':    'Глеб Караваев',
         'hero.line2':    'Режиссёр монтажа полного цикла',
         'hero.desc':     'Беру на себя весь постпродакшн: монтаж, моушн-графику, саунд-дизайн и цветокоррекцию.',
         'hero.btn1':     'Смотреть проекты',
-        'hero.btn2':     'Обсудить проект',
+        'hero.telegram': 'Написать в Telegram',
+        'hero.roleDestination': 'Аэросъёмка',
+        'portfolio.back': 'На главную',
+        'about.title': 'Как я работаю',
+        'about.body': 'Больше 10 лет в видеопроизводстве: начинал оператором, затем ушёл в монтаж. Подключаю ИИ там, где он помогает решить задачу. Объясняю решения и спокойно работаю с правками, даже когда сроки горят.',
 
         'portfolio.h2':  'Избранные проекты',
         'portfolio.keys': 'Tab выбирает кадр, стрелки влево и вправо проматывают. Enter запускает видео, Escape ставит на паузу.',
 
-        'hud.top.h3':    '10 лет опыта',
-        'hud.top.p':     'Работаю в производстве видео 10 лет. Вырос из оператора и ушел в монтаж — отлично знаю весь пайплайн изнутри.',
-        'hud.lt.h3':     'Работа с ИИ',
-        'hud.lt.p':      'Внедряю ИИ в работу с 2022 года. Использую актуальные модели и точно понимаю, какой инструмент уместен в конкретной ситуации.',
-        'hud.lb.h3':     'Бэкграунд',
-        'hud.lb.p':      'Не заканчивал ВГИК. Вырос на самообучении, опыте площадки и работе с сильными командами. Сразу применяю новые знания на практике.',
-        'hud.rt.h3':     'Работа с правками',
-        'hud.rt.p':      'Конструктивно воспринимаю комментарии, аргументирую свои решения и сохраняю спокойствие на сложных проектах.',
-        'hud.rb.h3':     'Без выгорания',
-        'hud.rb.p':      'Живу жизнь, умею перезагружаться между проектами и не схожу с ума от работы. Мое участие в проекте гарантирует 100% отдачу.',
 
         'more.title': 'Чем я ещё занимаюсь',
         'more.close': 'Закрыть',
@@ -71,34 +53,18 @@ const droneCopy = {
         'hero.switch': 'Switch to post-production',
         'hero.desc': 'I shoot aerial footage for film, advertising and documentaries. I plan the flight around the subject, light and how the shot will cut.',
         'hero.btn1': 'View aerial work',
+        'hero.roleDestination': 'Post-production',
+        'about.body': 'I’ve been flying since 2022. I choose the route, light and drone to suit the brief, and shoot with the edit in mind. My aerial work includes projects for Elevation, ZVUK and BYD.',
         'portfolio.h2': 'Aerial work',
-        'hud.top.h3': 'Built for the edit',
-        'hud.top.p': 'I think through where the shot begins, how it moves and how it will cut into the next frame.',
-        'hud.lt.h3': 'Flight planning',
-        'hud.lt.p': 'I work from the brief, check the location and choose a flight path that serves the shot.',
-        'hud.lb.h3': 'Architecture',
-        'hud.lb.p': 'I use height, perspective and slow reveals to show how buildings fit into their surroundings.',
-        'hud.rt.h3': 'Motion and scale',
-        'hud.rt.p': 'I use tracking, orbits and overheads to follow the subject and make the scale of a location readable.',
-        'hud.rb.h3': 'Light and timing',
-        'hud.rb.p': 'I choose when to fly based on the angle of the light, visibility and what the scene needs.',
     },
     ru: {
         'hero.line2': 'Оператор квадрокоптера',
         'hero.switch': 'Переключиться на постпродакшн',
         'hero.desc': 'Снимаю с воздуха для кино, рекламы и документальных проектов. Планирую полёт под задачу кадра, свет и будущий монтаж.',
         'hero.btn1': 'Смотреть аэросъёмку',
+        'hero.roleDestination': 'Постпродакшн',
+        'about.body': 'Снимаю с дрона с 2022 года. Подбираю маршрут, свет и дрон под задачу и заранее думаю, как кадр ляжет в монтаж. Среди проектов — работы для Elevation, ZVUK и BYD.',
         'portfolio.h2': 'Аэросъёмка',
-        'hud.top.h3': 'Кадр для монтажа',
-        'hud.top.p': 'Заранее думаю, с чего начнётся план, как он будет двигаться и чем склеится со следующим.',
-        'hud.lt.h3': 'Подготовка полёта',
-        'hud.lt.p': 'Отталкиваюсь от брифа, проверяю локацию и подбираю траекторию под задачу кадра.',
-        'hud.lb.h3': 'Архитектура',
-        'hud.lb.p': 'Высотой, перспективой и плавным раскрытием показываю здание в контексте локации.',
-        'hud.rt.h3': 'Движение и масштаб',
-        'hud.rt.p': 'Использую пролёты, облёты и верхние планы, чтобы показать объект в движении и раскрыть масштаб места.',
-        'hud.rb.h3': 'Свет и время съёмки',
-        'hud.rb.p': 'Подбираю время вылета по направлению света, видимости и задаче сцены.',
     },
 };
 
@@ -201,7 +167,7 @@ function transitionRole(session, next, url) {
     const direction = next === 'drone' ? 1 : -1;
     const hero = document.querySelector('.hero');
     const { left, top, width, height } = hero.getBoundingClientRect();
-    const controls = [...document.querySelectorAll('.hud-block, .hero-buttons > *, .role-switch, .lang-switch, .scene-nav')];
+    const controls = [...document.querySelectorAll('.hero-about, .hero-buttons > *, .role-switch, .lang-switch, .hero-utilities')];
     const copy = [...document.querySelectorAll('.hero-role [data-i18n], .hero .body-text [data-i18n]')];
     const images = [...hero.querySelectorAll('.hero-bg > div')];
     const incoming = images.find(element => element.classList.contains(`hero-${next}-photo`));
@@ -293,52 +259,10 @@ window.addEventListener('popstate', () => {
     applyMode(modeFromUrl());
 });
 
-const hero = document.querySelector('.hero');
-const heroObserver = new IntersectionObserver(([entry]) => {
-    hero.classList.toggle('hero-visible', entry.isIntersecting);
-});
-heroObserver.observe(hero);
-
-for (const [index, bubble] of [...document.querySelectorAll('.hud-block')].entries()) {
-    const details = bubble.querySelector('.hud-desc');
-    const heading = bubble.querySelector('h3');
-    heading.id = 'hud-title-' + index;
-    details.id = 'hud-details-' + index;
-    bubble.setAttribute('role', 'button');
-    bubble.setAttribute('aria-labelledby', heading.id);
-    bubble.setAttribute('aria-controls', details.id);
-    let pinned = false;
-    let hovered = false;
-    function syncBubble() {
-        const expanded = pinned || hovered;
-        bubble.toggleAttribute('data-hud-open', expanded);
-        bubble.setAttribute('aria-expanded', String(expanded));
-        details.setAttribute('aria-hidden', String(!expanded));
-    }
-    bubble.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse') { hovered = true; syncBubble(); }
-    });
-    bubble.addEventListener('pointerleave', () => { hovered = false; syncBubble(); });
-    bubble.addEventListener('click', () => { pinned = !pinned; syncBubble(); });
-    bubble.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && pinned) {
-            pinned = false;
-            hovered = false;
-            syncBubble();
-        }
-        if ((event.key === 'Enter' || event.key === ' ') && !event.defaultPrevented) {
-            event.preventDefault();
-            pinned = !pinned;
-            syncBubble();
-        }
-    });
-    syncBubble();
-}
-
 // Magnetic movement is local to the element under the pointer.
 const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-for (const element of document.querySelectorAll('.btn-primary, .btn-secondary, .role-switch, .hud-block')) {
-    const strength = element.classList.contains('hud-block') ? .09 : .15;
+for (const element of document.querySelectorAll('.btn-primary, .btn-secondary, .role-switch')) {
+    const strength = .15;
     let frame = 0;
     let point = null;
     let anchor = null;
