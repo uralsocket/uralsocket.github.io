@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#BCB1A2">
+  <title>PGR42 — мало букв, много тебя</title>
+  <meta name="description" content="Карманный пейджер для твоих людей. Послания до 42 символов на главном экране iPhone. Публичная бета в TestFlight и инструкция подключения друзей через iCloud.">
+  <link rel="canonical" href="https://gleb.day/pgr42/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="PGR42 — мало букв, много тебя">
+  <meta property="og:description" content="Поддержать. Признаться. Просто быть рядом. 42 символа на главном экране твоего человека.">
+  <meta property="og:url" content="https://gleb.day/pgr42/">
+  <meta property="og:image" content="https://gleb.day/pgr42/assets/icon.png">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/PressStart2P-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/Tiny5-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержимому</a>
+  <header class="site-header wrap">
+    <a class="brand" href="#" aria-label="PGR42 — в начало">
+      <img src="assets/icon.svg" width="54" height="54" alt="">
+      <span>PGR42<small>42 is the answer</small></span>
+    </a>
+    <nav aria-label="Навигация">
+      <a href="#how">Как работает</a>
+      <a href="#connect">Подключить друга</a>
+      <a class="nav-beta" href="https://testflight.apple.com/join/9vMEMCpr">TestFlight</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pixel-dot" aria-hidden="true"></span> ПУБЛИЧНАЯ БЕТА / iPHONE</p>
+        <h1 id="hero-title">Мало букв.<br>Много тебя<span class="cursor" aria-hidden="true">_</span></h1>
+        <p class="hero-description">Карманный пейджер для твоих людей.<br>Пара тёплых слов — прямо на главном экране.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="https://testflight.apple.com/join/9vMEMCpr">Установить бету</a>
+          <a class="text-link" href="#connect">Как добавить друга</a>
+        </div>
+        <p class="micro">iOS 17+ · iCloud · 42 символа</p>
+      </div>
+      <div class="hero-art">
+        <div class="screen-top"><span>ЛИЧНАЯ ЧАСТОТА</span><span>19:42</span></div>
+        <div class="home-screen">
+          <div class="widget" id="hero-widget" aria-label="Демонстрация среднего виджета PGR42">
+            <svg class="folder-art" aria-hidden="true"></svg>
+            <div class="widget-tabs" role="group" aria-label="Выбрать записку">
+              <button type="button" data-hero="0" aria-pressed="true">МИРА</button>
+              <button type="button" data-hero="1" aria-pressed="false">МАКС</button>
+              <button type="button" data-hero="2" aria-pressed="false">ЛЕРА</button>
+            </div>
+            <div class="widget-body">
+              <p class="widget-message" id="hero-message">Ты справишься. Я в тебя верю.</p>
+              <div class="widget-meta"><span>RX 19:42</span><button class="mini-button" id="hero-reply" type="button">ОТВЕТИТЬ</button></div>
+            </div>
+          </div>
+          <p class="home-caption">Одна записка.<br>Всегда перед глазами.</p>
+          <div class="screen-bottom" aria-hidden="true"><span>[ PGR . 42 ]</span><span>············</span></div>
+        </div>
+        <p class="art-caption">Нажми на имя — поймай другой сигнал</p>
+      </div>
+    </section>
+
+    <section class="spirit wrap" aria-labelledby="spirit-title">
+      <div class="big-number" aria-hidden="true">42<span>символа</span></div>
+      <div class="spirit-copy">
+        <p class="eyebrow">КОРОТКО, КАК ТОГДА</p>
+        <h2 id="spirit-title">Дух старого пейджера.<br>Для близости сегодня.</h2>
+        <p>Когда-то всё важное нужно было уместить в одно короткое сообщение. И каждое слово что-то значило. PGR42 возвращает это чувство: выбираешь человека, пишешь самое главное, передаёшь.</p>
+      </div>
+    </section>
+
+    <section class="notes-section wrap" aria-labelledby="notes-title">
+      <div class="section-heading"><h2 id="notes-title">Есть что передать.</h2><p>Повод может быть совсем маленьким.</p></div>
+      <div class="notes">
+        <button class="note" type="button" data-note="0">
+          <span class="note-tab">ПОДДЕРЖАТЬ</span><span class="note-symbol" aria-hidden="true">[ ! ]</span>
+          <span class="note-message">Ты справишься.<br>Я в тебя верю.</span><span class="note-bottom">Перед важным днём</span>
+        </button>
+        <button class="note" type="button" data-note="1">
+          <span class="note-tab">ПРИЗНАТЬСЯ</span><span class="note-symbol" aria-hidden="true">&lt; 3</span>
+          <span class="note-message">Люблю тебя.<br>Даже в понедельник.</span><span class="note-bottom">Любимому человеку</span>
+        </button>
+        <button class="note" type="button" data-note="2">
+          <span class="note-tab">БЫТЬ РЯДОМ</span><span class="note-symbol" aria-hidden="true">[ + ]</span>
+          <span class="note-message">Ну что, кофе?<br>Я у твоего дома.</span><span class="note-bottom">Другу без повода</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="how-section" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow">ПОПРОБУЙ ЗДЕСЬ</p><h2 id="how-title">Выбери. Напиши.<br>Передай.</h2></div><p>Папка — это человек.<br>Внутри — его последняя записка<br>и место для твоего ответа.</p></div>
+        <div class="demo-layout">
+          <div class="app-demo" aria-label="Интерактивная демонстрация приложения">
+            <div class="app-header"><span>PGR42<small>42 is the answer</small></span><a href="#connect" aria-label="Как добавить контакт"><b>+</b><span>КОНТАКТ</span></a></div>
+            <div class="cabinet" id="cabinet"></div>
+            <p class="app-footer">Choose, read, wright, answer</p>
+          </div>
+          <div class="transfer-side">
+            <div class="transfer-label"><span class="pixel-dot" aria-hidden="true"></span><span id="transfer-status" role="status">ТВОЯ ЗАПИСКА НА ЭКРАНЕ ДРУГА</span></div>
+            <div class="signal-line" id="signal-line" aria-hidden="true"><span></span></div>
+            <div class="widget recipient-widget" id="recipient-widget" aria-label="Как друг увидит твою записку">
+              <svg class="folder-art" aria-hidden="true"></svg>
+              <div class="widget-tabs" aria-hidden="true"><span>ТЫ</span><span>МАКС</span><span>ЛЕРА</span></div>
+              <div class="widget-body"><p class="widget-message" id="recipient-message" aria-live="polite">Напиши пару слов. Здесь появится твоя записка.</p><div class="widget-meta"><span id="recipient-time">RX --:--</span><span class="mini-button">ОТВЕТИТЬ</span></div></div>
+            </div>
+            <p class="demo-caption">До 42 символов. Только текст.<br>Каждая новая записка заменяет предыдущую.</p>
+            <p class="micro demo-disclaimer">Это демонстрация: текст остаётся в браузере<br>и никому не отправляется.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="connect-section wrap" id="connect" aria-labelledby="connect-title">
+      <div class="section-heading"><div><p class="eyebrow">ПОДКЛЮЧЕНИЕ КОНТАКТА</p><h2 id="connect-title">Одна ссылка.<br>Два человека.</h2></div><p>Подключаетесь через iCloud.<br>Один приглашает, другой принимает.<br>После этого можно писать друг другу.</p></div>
+      <div class="guide-layout">
+        <ol class="guide-steps" aria-label="Порядок подключения">
+          <li><button type="button" class="guide-step active" data-step="0" aria-pressed="true"><span class="step-number">1</span><span><strong>Установите PGR42 вдвоём</strong><span>На каждом iPhone установите TestFlight, затем PGR42 по ссылке ниже. Проверьте, что в настройках iPhone выполнен вход в iCloud.</span></span></button></li>
+          <li><button type="button" class="guide-step" data-step="1" aria-pressed="false"><span class="step-number">2</span><span><strong>Создай контакт у себя</strong><span>Открой PGR42, нажми «+ КОНТАКТ», введи имя друга и нажми «ПРИГЛАСИТЬ ЧЕРЕЗ iCloud».</span></span></button></li>
+          <li><button type="button" class="guide-step" data-step="2" aria-pressed="false"><span class="step-number">3</span><span><strong>Отправь приглашение</strong><span>В системном окне Apple выбери «Добавить участника» (Add Participant). Укажи друга и отправь приглашение, например через «Сообщения».</span></span></button></li>
+          <li><button type="button" class="guide-step" data-step="3" aria-pressed="false"><span class="step-number">4</span><span><strong>Друг принимает — вы на связи</strong><span>Друг открывает полученную ссылку на своём iPhone и принимает приглашение. Откройте PGR42, выберите папку и передайте первую записку.</span></span></button></li>
+        </ol>
+        <div class="guide-visual">
+          <div class="guide-display" id="guide-display" aria-live="polite"></div>
+          <div class="guide-progress" aria-hidden="true"><span class="active"></span><span></span><span></span><span></span></div>
+          <p class="micro">Нажми на шаг — посмотри, что делать</p>
+        </div>
+      </div>
+      <div class="pairing-note"><span aria-hidden="true">[ i ]</span><p><strong>На одну пару нужно одно приглашение.</strong> Не приглашайте друг друга с обоих телефонов: так создаются разные папки. Если у друга папка называется «ДРУГ», удержи её и выбери «Переименовать».</p></div>
+    </section>
+
+    <section class="faq-section wrap" aria-labelledby="faq-title">
+      <h2 id="faq-title">Ещё пара слов.</h2>
+      <div class="faq-list">
+        <details><summary>Как добавить виджет на главный экран?</summary><p>Удержи свободное место на главном экране iPhone. Открой меню добавления виджетов, найди PGR42 и выбери средний виджет. Он показывает записку целиком и ярлыки трёх последних контактов. Кнопка «Ответить» открывает поле ввода в приложении.</p></details>
+        <details><summary>Нужны номер телефона и регистрация?</summary><p>Отдельной регистрации в PGR42 нет. Для подключения и обмена записками каждому нужен свой аккаунт iCloud и интернет. Номер телефона в самом PGR42 вводить не нужно.</p></details>
+        <details><summary>Как переименовать или удалить контакт?</summary><p>Удержи папку в приложении и выбери «Переименовать» или «Удалить контакт». Имя папки меняется только у тебя.</p></details>
+        <details><summary>Если записка не появилась?</summary><p>Проверьте интернет и откройте PGR42 на обоих iPhone. Убедитесь, что вы приняли одно и то же приглашение. Обновление виджета в фоне может происходить с задержкой. Если проблема повторяется, отправьте отзыв через TestFlight.</p></details>
+      </div>
+    </section>
+
+    <section class="beta-section wrap" id="beta" aria-labelledby="beta-title">
+      <div class="beta-stamp">PUBLIC<br>BETA</div>
+      <div class="beta-copy"><p class="eyebrow">ПЕЙДЖЕР ЖДЁТ ТВОЕГО СИГНАЛА</p><h2 id="beta-title">Передай что-нибудь<br>хорошее.</h2><p>Сейчас идёт публичное бета-тестирование.<br>Попробуй PGR42 с близким человеком, а впечатления<br class="desktop-br"> и ошибки отправляй через TestFlight.</p></div>
+      <div class="beta-actions"><a class="button primary" href="https://testflight.apple.com/join/9vMEMCpr">Открыть TestFlight</a><a class="text-link" href="https://apps.apple.com/app/testflight/id899247664">Сначала установить TestFlight</a><span class="micro">Для iPhone с iOS 17 и новее</span></div>
+    </section>
+  </main>
+  <footer class="site-footer wrap"><a href="https://gleb.day/">gleb.day</a><span>PGR42 · 42 is the answer</span><a href="#connect">Инструкция подключения</a></footer>
+</body>
+</html>
