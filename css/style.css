@@ -700,9 +700,38 @@ button { font: inherit; color: inherit; cursor: pointer; }
     mask-image: radial-gradient(circle at 4px 4px, black 0 3px, transparent 3.5px);
     mask-size: 9px 9px;
 }
+.more-art--glph {
+    background: repeating-linear-gradient(0deg, transparent 0 3px, #fff1 3px 4px),
+        radial-gradient(ellipse at 50% 32%, #343834, #080908 73%);
+}
+.more-art--pgr42 { background: radial-gradient(ellipse at 50% 25%, #45433c, #151512 76%); }
+.more-art--glph img, .more-art--pgr42 img {
+    width: 33%;
+    max-height: 72%;
+    object-fit: contain;
+    filter: drop-shadow(0 9px 14px #0008);
+}
+.more-art--ytmp4 {
+    background: var(--content-ytmp4-cover, radial-gradient(ellipse at 50% 24%, #343e30, #10130f 76%)) center / cover;
+    container-type: inline-size;
+}
+.more-art--ytmp4[style*="--content-ytmp4-cover"] span { visibility: hidden; }
+.more-art--ytmp4 span {
+    padding: .42em .64em;
+    border: 1px solid #55634c;
+    border-radius: .4em;
+    background: #0d100c;
+    color: #d8ed9c;
+    font: 600 clamp(.75rem, 8cqi, 1.5rem)/1.2 ui-monospace, Menlo, monospace;
+    box-shadow: 0 9px 22px #0006;
+}
+.more-art--ytmp4 b { color: #81966c; font-weight: inherit; }
 .more-info { padding: .85rem 1rem 1.05rem; }
 .more-info h3 { margin-bottom: .24rem; font-size: 1.17rem; font-weight: 640; letter-spacing: -.025em; }
 .more-info p { line-height: 1.45; font-size: .91rem; color: #c6cec0; }
+@media (min-width: 681px) {
+    .more-cards .more-art { max-height: clamp(7rem, calc((100dvh - 30rem) / 2), 12rem); }
+}
 @media (max-width: 680px) {
     .more-dialog { width: calc(100vw - 1.5rem); max-height: calc(100dvh - 1.5rem); }
     .more-panel { max-height: calc(100dvh - 1.5rem); }

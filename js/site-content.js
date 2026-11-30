@@ -157,6 +157,7 @@
             'drone-wide': 'Фото аэросъёмки · широкое',
             'drone-tall': 'Фото аэросъёмки · вертикальное',
             'life-cover': 'Обложка «Календаря жизни»',
+            'ytmp4-cover': 'Обложка ytmp4',
         };
         for (const element of document.querySelectorAll('[data-content-image]')) {
             const slot = element.dataset.contentImage;
