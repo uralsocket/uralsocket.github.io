@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151714">
-  <meta name="description" content="Настройка ytmp4 в Терминале macOS. Скачивай список видео с YouTube в папку «Загрузки» в формате MP4.">
+  <meta name="description" content="Настройка ytmp4 в Терминале macOS. Скачивай видео с YouTube, Instagram, TikTok и VK Видео в папку «Загрузки» в формате MP4.">
   <title>ytmp4 — скачивание видео на Mac · gleb.day</title>
   <link rel="canonical" href="https://gleb.day/ytmp4/">
   <style>
@@ -151,7 +151,7 @@
   <main class="shell">
     <div class="intro">
       <h1>ytmp4</h1>
-      <p>Скопируй ссылки на YouTube и скачай видео в MP4 одной командой в Терминале macOS.</p>
+      <p>Скачивай видео с YouTube, Instagram, TikTok и VK Видео в MP4 одной командой в Терминале macOS.</p>
     </div>
     <section class="terminal" aria-labelledby="terminal-title">
       <h2 class="terminal__bar" id="terminal-title">
@@ -171,8 +171,8 @@
 </div>
         </div>
         <div class="step">
-          <h3>Добавь команду в zsh</h3>
-          <p>Вставь весь блок целиком и нажми Enter. Строка <code>ytmp4: function</code> подтвердит, что команда доступна.</p>
+          <h3>Установи или обнови команду</h3>
+          <p>Скопируй и вставь весь блок в «Терминал». Если <code>ytmp4</code> уже установлена, этот блок её обновит. Строка <code>ytmp4: function</code> подтвердит, что команда доступна.</p>
           <div class="command">
   <div class="command__bar">
     <span class="prompt" aria-hidden="true">%</span>
@@ -180,7 +180,7 @@
   </div>
   <pre tabindex="0" aria-label="настройка команды ytmp4"><code id="install">ytmp4() (
   local -a cookie_opts urls
-  local matches
+  local matches youtube instagram tiktok vk
 
   if [[ ${1-} == --safari ]]; then
     cookie_opts=(--cookies-from-browser safari)
@@ -189,9 +189,13 @@
 
   urls=(&quot;$@&quot;)
   if (( ${#urls} == 0 )); then
-    matches=$(/usr/bin/pbpaste | /usr/bin/grep -Eo &#x27;https?://((www\.|m\.)?youtube\.com/(watch\?([^[:space:]&lt;&gt;&quot;&amp;]+&amp;)*v=|(shorts|live)/)|youtu\.be/)[A-Za-z0-9_-]{11}&#x27;)
+    youtube=&#x27;((www\.|m\.)?youtube\.com/(watch\?([^[:space:]&lt;&gt;&quot;&amp;]+&amp;)*v=|(shorts|live)/)|youtu\.be/)[A-Za-z0-9_-]{11}&#x27;
+    instagram=&#x27;(www\.|m\.)?instagram\.com/(reels?|p|tv)/[A-Za-z0-9_-]+&#x27;
+    tiktok=&#x27;((www\.|m\.)?tiktok\.com/(@[A-Za-z0-9._-]+/video/[0-9]+|t/[A-Za-z0-9_-]+)|(vm|vt)\.tiktok\.com/[A-Za-z0-9_-]+)&#x27;
+    vk=&#x27;(www\.|m\.)?(vkvideo\.ru|vk\.(com|ru))/(video|clip)-?[0-9]+_[0-9]+&#x27;
+    matches=$(/usr/bin/pbpaste | /usr/bin/grep -Eo &quot;https?://($youtube|$instagram|$tiktok|$vk)&quot;)
     if [[ -z $matches ]]; then
-      print -u2 &#x27;Скопируй одну или несколько ссылок YouTube.&#x27;
+      print -u2 &#x27;Скопируй ссылки на видео с YouTube, Instagram, TikTok или VK Видео.&#x27;
       return 1
     fi
     urls=(&quot;${(@f)matches}&quot;)
@@ -204,15 +208,38 @@
     -- &quot;${urls[@]}&quot;
 )
 
-ytmp4_config=&quot;${ZDOTDIR:-$HOME}/.zshrc&quot;
-if ! /usr/bin/grep -Fqx &#x27;# ytmp4 clipboard downloader&#x27; &quot;$ytmp4_config&quot; 2&gt;/dev/null; then
+(
+  config=&quot;${ZDOTDIR:-$HOME}/.zshrc&quot;
+  config=&quot;${config:A}&quot;
+  updated=$(/usr/bin/mktemp &quot;${config}.XXXXXX&quot;) || exit 1
+  trap &#x27;/bin/rm -f -- &quot;$updated&quot;&#x27; EXIT
+
+  if [[ -f $config ]]; then
+    /bin/cp -p &quot;$config&quot; &quot;$updated&quot; || exit 1
+    /usr/bin/awk &#x27;
+      /^# ytmp4 clipboard downloader$/ {
+        if (block || getline &lt;= 0 || $0 !~ /^ytmp4[[:space:]]*\(/) {
+          invalid = 1
+          exit
+        }
+        block = 1
+        next
+      }
+      block &amp;&amp; /^[})]$/ { block = 0; next }
+      !block { print }
+      END { if (block || invalid) exit 1 }
+    &#x27; &quot;$config&quot; &gt; &quot;$updated&quot; || {
+      print -u2 &#x27;Не удалось обновить старый блок ytmp4 в .zshrc.&#x27;
+      exit 1
+    }
+  fi
+
   {
     printf &#x27;\n# ytmp4 clipboard downloader\n&#x27;
     functions ytmp4
-  } &gt;&gt; &quot;$ytmp4_config&quot;
-fi
-unset ytmp4_config
-whence -w ytmp4</code></pre>
+  } &gt;&gt; &quot;$updated&quot; &amp;&amp;
+    /bin/mv -f -- &quot;$updated&quot; &quot;$config&quot;
+) &amp;&amp; whence -w ytmp4</code></pre>
 </div>
         </div>
         <div class="step">
@@ -233,7 +260,7 @@ whence -w ytmp4</code></pre>
       <div class="tips">
         <div class="tip">
           <h3>Несколько роликов из списка</h3>
-          <p>Скопируй весь список и запусти <code>ytmp4</code>. Можно копировать вместе с нумерацией и текстом. Ссылки на отдельные видео внутри плейлистов скачиваются по одной.</p>
+          <p>Скопируй весь список и запусти <code>ytmp4</code>. Ссылки с разных платформ можно смешивать и копировать вместе с нумерацией и текстом.</p>
         </div>
         <div class="tip">
           <h3>Конкретная ссылка</h3>
@@ -247,8 +274,8 @@ whence -w ytmp4</code></pre>
 </div>
         </div>
         <div class="tip">
-          <h3>Ролик требует входа в YouTube</h3>
-          <p>Войди в YouTube в Safari и проверь, что ролик открывается. Затем скопируй ссылку и запусти команду с <code>--safari</code>.</p>
+          <h3>Ролик требует входа</h3>
+          <p>Войди на нужную платформу в Safari и проверь, что ролик открывается. Затем скопируй ссылку и запусти команду с <code>--safari</code>.</p>
           <div class="command">
   <div class="command__bar">
     <span class="prompt" aria-hidden="true">%</span>
@@ -257,6 +284,10 @@ whence -w ytmp4</code></pre>
   <pre tabindex="0" aria-label="скачивание с авторизацией Safari"><code id="safari">ytmp4 --safari</code></pre>
 </div>
           <p>Если при чтении cookies появится <code>Operation not permitted</code>, разрешение для Терминала находится в разделе «Системные настройки → Конфиденциальность и безопасность → Полный доступ к диску». После изменения разрешения перезапусти Терминал через ⌘Q.</p>
+        </div>
+        <div class="tip">
+          <h3>Водяной знак в TikTok</h3>
+          <p>Команда сохраняет доступный видеопоток. Если знак уже вшит в кадр или доступна только версия со знаком, он сохранится.</p>
         </div>
         <div class="tip">
           <h3>Уже есть MKV или WebM</h3>
