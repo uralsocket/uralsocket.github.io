@@ -251,6 +251,56 @@ export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
     </div>
           <p>Если терминал использует Bash, открой общую справку командой <code>~/.local/bin/help</code>. Справка по отдельным командам доступна через <code>ytmp4 --help</code> и <code>getfiles --help</code>.</p>
         </div>
+        <div class="tip">
+          <h3>Как удалить alloader</h3>
+          <p>Заверши загрузки и вставь весь блок в Терминал. Он удалит установленные команды и файлы alloader. Скачанные файлы, очередь GetFiles и пакеты Homebrew сохранятся.</p>
+          <div class="command">
+      <div class="command__bar">
+        <span class="prompt" aria-hidden="true">%</span>
+        <button class="copy" type="button" data-copy="uninstall" aria-label="Копировать — удаление alloader">Копировать</button>
+      </div>
+      <pre tabindex="0" aria-label="удаление alloader"><code id="uninstall">/bin/bash &lt;&lt;&#x27;ALLOADER_REMOVE&#x27;
+set -eu
+base=&quot;$HOME/.local/share/gleb-downloads&quot;
+
+if [ -d &quot;$base&quot; ]; then
+  if ! /bin/mkdir &quot;$base/install.lock&quot; 2&gt;/dev/null; then
+    printf &#x27;%s\n&#x27; &#x27;Заверши установку alloader и повтори удаление.&#x27; &gt;&amp;2
+    exit 1
+  fi
+  trap &#x27;/bin/rmdir &quot;$base/install.lock&quot;&#x27; EXIT
+fi
+
+for name in ytmp4 getfiles help; do
+  launcher=&quot;$HOME/.local/bin/$name&quot;
+  if [ -f &quot;$launcher&quot; ] &amp;&amp; [ ! -L &quot;$launcher&quot; ] &amp;&amp;
+    /usr/bin/grep -Fxq &#x27;base = Path.home() / &quot;.local/share/gleb-downloads&quot;&#x27; &quot;$launcher&quot; &amp;&amp;
+    /usr/bin/grep -Fxq &#x27;from commands import main&#x27; &quot;$launcher&quot;; then
+    /bin/rm &quot;$launcher&quot;
+  fi
+done
+
+if [ -d &quot;$base/install.lock&quot; ]; then
+  /bin/rm -rf &quot;$base/releases&quot;
+  /bin/rm -f &quot;$base/tools/cmrd&quot;
+  /bin/rmdir &quot;$base/tools&quot; 2&gt;/dev/null || true
+  /bin/rmdir &quot;$base/install.lock&quot;
+  trap - EXIT
+  /bin/rmdir &quot;$base&quot; 2&gt;/dev/null || true
+fi
+
+printf &#x27;%s\n&#x27; &#x27;alloader удалён.&#x27;
+ALLOADER_REMOVE</code></pre>
+    </div>
+          <p>Если хочешь также сбросить папку загрузок и очистить очередь GetFiles, выполни следующую команду. Эти данные общие с отдельной установкой GetFiles.</p>
+          <div class="command">
+      <div class="command__bar">
+        <span class="prompt" aria-hidden="true">%</span>
+        <button class="copy" type="button" data-copy="reset" aria-label="Копировать — очистка настроек и очереди GetFiles">Копировать</button>
+      </div>
+      <pre tabindex="0" aria-label="очистка настроек и очереди GetFiles"><code id="reset">/bin/rm -f &quot;${GETFILES_STATE_DIR:-$HOME/Library/Application Support/GetFiles}/config.json&quot; &quot;${GETFILES_STATE_DIR:-$HOME/Library/Application Support/GetFiles}/queue.json&quot;</code></pre>
+    </div>
+        </div>
       </div>
     </details>
     <p class="sr-only" id="copy-status" role="status"></p>
