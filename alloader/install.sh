@@ -62,13 +62,14 @@ fetch() {
 
 checked_asset() {
   local filename=$1 checksum=$2
-  fetch "$site/$filename?v=addfad4354d39104" "$stage/$filename"
+  fetch "$site/$filename?v=77749a286710cc8c" "$stage/$filename"
   printf '%s  %s\n' "$checksum" "$stage/$filename" | /usr/bin/shasum -a 256 -c - >/dev/null
 }
 
 printf '%s\n' 'Проверяю файлы установки…'
-checked_asset getfiles.py 9ca01678ed7a97aacf2caa10adb2b237303cc0c6c151b7e559ebca3f134fe60f
-checked_asset commands.py 8052b44a0ea6d8f5c2d207ead2cfbd88b0ac5e617d0b68c63ecc5dbf5b04537d
+checked_asset getfiles.py 489583e7fc4c8ece9aa09997ec5ce8cdbd37cc47cef912103282361af1e06a75
+checked_asset commands.py 1884ef868ba54d0b57491404741253dbbc516df04b274e97da3e97b3b196667a
+checked_asset clipboard_links.py acdf46076276ff2af40027d9f94f705768f7f9bab97066e0855b423aa8035cab
 
 brew="$brew_prefix/bin/brew"
 if [ ! -x "$brew" ]; then
@@ -98,10 +99,10 @@ fi
 "$runtime_bin/aria2c" --version >/dev/null
 "$runtime_bin/deno" --version >/dev/null
 
-release="$base/releases/addfad4354d39104"
+release="$base/releases/77749a286710cc8c"
 if [ ! -d "$release" ]; then
   /bin/mkdir "$stage/release"
-  /bin/mv "$stage/getfiles.py" "$stage/commands.py" "$stage/release/"
+  /bin/mv "$stage/getfiles.py" "$stage/commands.py" "$stage/clipboard_links.py" "$stage/release/"
   /bin/mv "$stage/release" "$release"
 fi
 
@@ -123,7 +124,7 @@ sys.path.insert(0, str(base / "releases" / "RELEASE_ID"))
 from commands import main
 raise SystemExit(main(Path(__file__).name, sys.argv[1:]))
 PYTHON
-  } | /usr/bin/sed -e "s|RUNTIME_BIN|$runtime_bin|g" -e 's|RELEASE_ID|addfad4354d39104|g' > "$stage/$name"
+  } | /usr/bin/sed -e "s|RUNTIME_BIN|$runtime_bin|g" -e 's|RELEASE_ID|77749a286710cc8c|g' > "$stage/$name"
   /bin/chmod 755 "$stage/$name"
 done
 

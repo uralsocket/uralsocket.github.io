@@ -7,6 +7,8 @@ import subprocess
 import sys
 from urllib.parse import urlsplit
 
+from clipboard_links import clipboard_links
+
 
 def show_help(args):
     if args and args[0] in {"getfiles", "ytmp4"}:
@@ -31,7 +33,7 @@ def show_help(args):
   getfiles retry [ID]       Продолжить незавершённую загрузку
   getfiles --help           Показать параметры getfiles
 
-Скопируй одну или несколько ссылок и запусти нужную команду.
+Скопируй ссылки, текст документа или файл в Finder и запусти нужную команду.
 Папку для обеих команд можно задать при установке или через getfiles config.""")
     return 0
 
@@ -60,12 +62,10 @@ def ytmp4(args):
     options = parser.parse_args(args)
     links = options.links
     if not links:
-        text = subprocess.check_output(["/usr/bin/pbpaste"], text=True)
-        candidates = re.findall(r'https?://[^\s<>“”"«»]+', text)
-        links = [link for value in candidates if video_url(link := value.rstrip(".,;!)]}"))]
+        links = [link for link in clipboard_links() if video_url(link)]
     links = list(dict.fromkeys(links))
     if not links:
-        parser.error("Скопируй ссылки на видео или передай их аргументами.")
+        parser.error("Скопируй ссылки на видео, текст или файл с такими ссылками.")
     from getfiles import DEFAULT, STATE, Failure, destination, read_json
     output = Path(read_json(STATE / "config.json", {"root": DEFAULT})["root"]).expanduser()
     try:
