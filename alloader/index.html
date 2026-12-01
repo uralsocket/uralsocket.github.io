@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151714">
-  <meta name="description" content="alloader скачивает видео и файлы из Терминала на Mac. Один установщик для ytmp4, getfiles и help.">
+  <meta name="description" content="alloader для Mac скачивает целые публичные папки из облака с докачкой и сохраняет видео с YouTube, Instagram, TikTok и VK Видео в MP4.">
   <title>alloader для macOS · gleb.day</title>
   <link rel="canonical" href="https://gleb.day/alloader/">
   <style>
@@ -169,6 +169,17 @@
     @media (max-width: 25rem) {
       .usage div { grid-template-columns: 5.5rem 1fr; gap: .4rem; }
     }
+    .intro h2 { max-width: 34rem; margin: 1.05rem auto 0; font-size: clamp(1.35rem, 4vw, 2.15rem); line-height: 1.18; text-wrap: balance; }
+    .intro-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .65rem 1.1rem; margin-top: 1.25rem; }
+    .intro-action { padding: .5rem .85rem; border: 1px solid var(--accent); border-radius: .45rem; background: var(--accent); color: #161c12; text-decoration: none; font-weight: 680; }
+    .intro-action:hover { color: #161c12; filter: brightness(1.12); }
+    .intro .release-status { font-size: .875rem; margin-top: .7rem; }
+    .capabilities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-bottom: 1.2rem; }
+    .capabilities article { padding: .95rem 0 0; border-top: 1px solid var(--edge); }
+    .capabilities h2 { font-size: 1rem; }
+    .capabilities p { margin-top: .35rem; color: var(--muted); }
+    #install-alloader, #examples { scroll-margin-top: 1rem; }
+    @media (max-width: 34rem) { .capabilities { grid-template-columns: minmax(0, 1fr); gap: .9rem; } }
 </style>
 </head>
 <body>
@@ -176,9 +187,25 @@
   <main class="shell">
     <div class="intro">
       <h1>alloader</h1>
-      <p>Скачивай видео и файлы из Терминала на Mac. Один установщик настраивает обе команды и справку.</p>
+      <h2>Скачивай папки из облака и видео по списку ссылок</h2>
+      <p>Прислали папку на 300 ГБ с исходниками? Скопируй публичную ссылку, выбери папку на Mac или внешнем диске и скачай всё содержимое. Если владелец открыл скачивание по ссылке, можно обойтись без входа в аккаунт, подписки и приложения облака.</p>
+      <div class="intro-actions">
+        <a class="intro-action" href="#install-alloader">Установить для Терминала</a>
+        <a href="#examples">Посмотреть команды</a>
+      </div>
+      <p class="release-status">Версия для меню-бара macOS готовится к публикации.</p>
     </div>
-    <section class="terminal" aria-labelledby="terminal-title">
+    <section class="capabilities" aria-label="Возможности alloader">
+      <article>
+        <h2>Забери папку целиком</h2>
+        <p>Скачивай по прямым ссылкам и из публичных папок Яндекс Диска, Google Drive, Облака Mail, Jottacloud и СберДиска. Сохраняется структура папок. Видно, сколько файлов уже скачалось. Если загрузка прервётся, можно продолжить оставшееся.</p>
+      </article>
+      <article>
+        <h2>Скачай видео списком</h2>
+        <p>Вставь сразу несколько ссылок с YouTube, Instagram, TikTok или VK Видео. Готовые ролики сохранятся в MP4. Ссылки можно брать из текста или из документов Word, Pages и Markdown.</p>
+      </article>
+    </section>
+    <section class="terminal" id="install-alloader" aria-labelledby="terminal-title">
       <h2 class="terminal__bar" id="terminal-title">
         <span class="lights" aria-hidden="true"><span></span><span></span><span></span></span>
         <span>Терминал · macOS</span>
@@ -212,7 +239,7 @@ export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
         </div>
       </div>
     </section>
-    <details class="help">
+    <details class="help" id="examples">
       <summary>Примеры команд и подсказки</summary>
       <div class="tips">
         <div class="tip">
@@ -324,6 +351,10 @@ ALLOADER_REMOVE</code></pre>
     }
     folderInput.addEventListener('input', updateInstallCommand);
     updateInstallCommand();
+
+    document.querySelector('a[href="#examples"]').addEventListener('click', () => {
+      document.getElementById('examples').open = true;
+    });
 
     const status = document.querySelector('#copy-status');
 
