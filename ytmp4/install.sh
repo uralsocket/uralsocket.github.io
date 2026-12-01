@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [ "$(/usr/bin/uname -s)" != Darwin ]; then
-  printf '%s\n' 'Этот установщик предназначен для macOS.' >&2
+  printf '%s\n' 'Установщик alloader предназначен для macOS.' >&2
   exit 1
 fi
 
@@ -62,13 +62,13 @@ fetch() {
 
 checked_asset() {
   local filename=$1 checksum=$2
-  fetch "$site/$filename?v=caf0de9383e116ba" "$stage/$filename"
+  fetch "$site/$filename?v=3a53854218c1f766" "$stage/$filename"
   printf '%s  %s\n' "$checksum" "$stage/$filename" | /usr/bin/shasum -a 256 -c - >/dev/null
 }
 
 printf '%s\n' 'Проверяю файлы установки…'
 checked_asset getfiles.py 9ca01678ed7a97aacf2caa10adb2b237303cc0c6c151b7e559ebca3f134fe60f
-checked_asset commands.py 843cc7702df139940104b1813d66708b03ee9c158a6d96853a38bf95b4525d7f
+checked_asset commands.py 8052b44a0ea6d8f5c2d207ead2cfbd88b0ac5e617d0b68c63ecc5dbf5b04537d
 
 brew="$brew_prefix/bin/brew"
 if [ ! -x "$brew" ]; then
@@ -98,7 +98,7 @@ fi
 "$runtime_bin/aria2c" --version >/dev/null
 "$runtime_bin/deno" --version >/dev/null
 
-release="$base/releases/caf0de9383e116ba"
+release="$base/releases/3a53854218c1f766"
 if [ ! -d "$release" ]; then
   /bin/mkdir "$stage/release"
   /bin/mv "$stage/getfiles.py" "$stage/commands.py" "$stage/release/"
@@ -123,7 +123,7 @@ sys.path.insert(0, str(base / "releases" / "RELEASE_ID"))
 from commands import main
 raise SystemExit(main(Path(__file__).name, sys.argv[1:]))
 PYTHON
-  } | /usr/bin/sed -e "s|RUNTIME_BIN|$runtime_bin|g" -e 's|RELEASE_ID|caf0de9383e116ba|g' > "$stage/$name"
+  } | /usr/bin/sed -e "s|RUNTIME_BIN|$runtime_bin|g" -e 's|RELEASE_ID|3a53854218c1f766|g' > "$stage/$name"
   /bin/chmod 755 "$stage/$name"
 done
 
@@ -148,6 +148,6 @@ case "${SHELL:-/bin/zsh}" in
     fi ;;
 esac
 
-printf '\n%s\n\n' 'Установка завершена. Доступны три команды:'
+printf '\n%s\n\n' 'alloader установлен. Доступны три команды:'
 "$bin/help" | /usr/bin/sed -n '3,5p'
 printf '\nПапка загрузки: %s\n' "$destination"

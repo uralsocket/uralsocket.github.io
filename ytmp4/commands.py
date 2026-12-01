@@ -1,4 +1,4 @@
-"""Commands for the gleb.day Downloads terminal tools."""
+"""Commands for alloader."""
 import argparse
 from pathlib import Path
 import re
@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 def show_help(args):
     if args and args[0] in {"getfiles", "ytmp4"}:
         return main(args[0], ["--help"])
-    print("""Команды загрузки для macOS
+    print("""alloader — команды загрузки для macOS
 
   ytmp4                    Скачать видео из буфера обмена в MP4
   getfiles                 Скачать файлы по ссылкам из буфера обмена

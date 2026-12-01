@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151714">
-  <meta name="description" content="Две команды для загрузки видео и файлов на Mac. Единый установщик для ytmp4, getfiles и help.">
-  <title>Загрузки для macOS · gleb.day</title>
+  <meta name="description" content="alloader скачивает видео и файлы из Терминала на Mac. Один установщик для ytmp4, getfiles и help.">
+  <title>alloader для macOS · gleb.day</title>
   <link rel="canonical" href="https://gleb.day/ytmp4/">
   <style>
     :root {
@@ -168,7 +168,7 @@
   <header class="shell"><a class="home" href="/" aria-label="gleb.day, главная страница">gleb.day</a></header>
   <main class="shell">
     <div class="intro">
-      <h1>Загрузки</h1>
+      <h1>alloader</h1>
       <p>Скачивай видео и файлы из Терминала на Mac. Один установщик настраивает обе команды и справку.</p>
     </div>
     <section class="terminal" aria-labelledby="terminal-title">
@@ -178,7 +178,7 @@
       </h2>
       <div class="terminal__body">
         <div class="step">
-          <h3>Установи команды</h3>
+          <h3>Установи alloader</h3>
           <p>Вставь блок целиком в Терминал и нажми Enter. Если Homebrew ещё не установлен, скрипт запустит его официальный установщик. Он может попросить подтверждение или пароль. Затем скрипт скачает зависимости и выведет три команды.</p>
           <div class="folder-setting">
             <label for="download-folder">Папка для видео и файлов</label>
@@ -190,10 +190,10 @@
         <span class="prompt" aria-hidden="true">%</span>
         <button class="copy" type="button" data-copy="install" aria-label="Копировать — установка команд">Копировать</button>
       </div>
-      <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/ytmp4/install.sh?v=caf0de9383e116ba) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
+      <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/ytmp4/install.sh?v=3a53854218c1f766) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
     </div>
-          <p class="source"><a href="./install.sh?v=caf0de9383e116ba">Посмотреть скрипт установки</a></p>
+          <p class="source"><a href="./install.sh?v=3a53854218c1f766">Посмотреть установщик alloader</a></p>
         </div>
         <div class="step">
           <h3>Скопируй ссылку и запусти нужную команду</h3>
@@ -253,7 +253,7 @@ export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
   <script>
     const folderInput = document.getElementById('download-folder');
     const installCommand = document.getElementById('install');
-    const installPrefix = "/bin/bash -c 'setup=$(/usr/bin/curl -fsSL https://gleb.day/ytmp4/install.sh?v=caf0de9383e116ba) && /bin/bash -c \"$setup\" -- \"$1\"' -- ";
+    const installPrefix = "/bin/bash -c 'setup=$(/usr/bin/curl -fsSL https://gleb.day/ytmp4/install.sh?v=3a53854218c1f766) && /bin/bash -c \"$setup\" -- \"$1\"' -- ";
     const installSuffix = " &&\nexport PATH=\"$HOME/.local/bin:$PATH\"";
     function updateInstallCommand() {
       const path = folderInput.value || '~/Downloads';
