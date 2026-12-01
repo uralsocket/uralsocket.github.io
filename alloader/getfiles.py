@@ -989,8 +989,9 @@ def run_job(job, save):
 
 
 def clipboard():
-    result = subprocess.run(["/usr/bin/pbpaste"], capture_output=True, text=True, check=True)
-    return list(dict.fromkeys(match.rstrip(".,;!)]}»") for match in re.findall(r'https?://[^\s<>"«]+', result.stdout)))
+    from clipboard_links import clipboard_links
+
+    return clipboard_links()
 
 
 BROWSER_HOST = "day.gleb.getfiles"
@@ -1196,7 +1197,7 @@ def main():
     if options.list:
         links = args or clipboard()
         if not links:
-            raise Failure("Скопируй публичную ссылку или передай её аргументом.")
+            raise Failure("Скопируй публичную ссылку, текст или файл с такими ссылками.")
         ok = True
         for link in dict.fromkeys(links):
             try:
@@ -1280,7 +1281,7 @@ def main():
 
         links = args or clipboard()
         if not links:
-            raise Failure("Скопируй публичную ссылку или передай её аргументом.")
+            raise Failure("Скопируй публичную ссылку, текст или файл с такими ссылками.")
         root = Path(options.to or settings["root"]).expanduser().absolute()
         ok = True
         selected = []

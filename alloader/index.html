@@ -190,13 +190,13 @@
         <span class="prompt" aria-hidden="true">%</span>
         <button class="copy" type="button" data-copy="install" aria-label="Копировать — установка команд">Копировать</button>
       </div>
-      <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=addfad4354d39104) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
+      <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=77749a286710cc8c) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
     </div>
-          <p class="source"><a href="./install.sh?v=addfad4354d39104">Посмотреть установщик alloader</a></p>
+          <p class="source"><a href="./install.sh?v=77749a286710cc8c">Посмотреть установщик alloader</a></p>
         </div>
         <div class="step">
-          <h3>Скопируй ссылку и запусти нужную команду</h3>
+          <h3>Скопируй ссылку или документ и запусти команду</h3>
           <dl class="usage">
             <div><dt>ytmp4</dt><dd>YouTube, Instagram, TikTok и VK Видео в MP4.</dd></div>
             <div><dt>getfiles</dt><dd>Файлы и публичные облачные папки с докачкой.</dd></div>
@@ -208,6 +208,11 @@ export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
     <details class="help">
       <summary>Примеры команд и подсказки</summary>
       <div class="tips">
+        <div class="tip">
+          <h3>Ссылки из документа</h3>
+          <p>Скопируй текст из Word или Pages, либо выдели один или несколько файлов в Finder и нажми ⌘C. Затем введи <code>ytmp4</code> для видео или <code>getfiles</code> для файлов. Команды извлекут ссылки, в том числе спрятанные за текстом гиперссылки.</p>
+          <p>Можно копировать файлы Word, Pages, Markdown, TXT, RTF и HTML. Для файла <code>.pages</code> нужно приложение Pages. При первом запуске macOS может попросить разрешить Терминалу управлять Pages. Для текста из открытого документа достаточно ⌘C.</p>
+        </div>
         <div class="tip">
           <h3>Скачать видео по ссылке</h3>
           <p>Скопируй одну или несколько ссылок и запусти <code>ytmp4</code> без аргументов. Готовые MP4 появятся в выбранной папке.</p>
@@ -253,7 +258,7 @@ export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
   <script>
     const folderInput = document.getElementById('download-folder');
     const installCommand = document.getElementById('install');
-    const installPrefix = "/bin/bash -c 'setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=addfad4354d39104) && /bin/bash -c \"$setup\" -- \"$1\"' -- ";
+    const installPrefix = "/bin/bash -c 'setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=77749a286710cc8c) && /bin/bash -c \"$setup\" -- \"$1\"' -- ";
     const installSuffix = " &&\nexport PATH=\"$HOME/.local/bin:$PATH\"";
     function updateInstallCommand() {
       const path = folderInput.value || '~/Downloads';
