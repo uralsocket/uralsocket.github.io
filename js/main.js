@@ -32,7 +32,7 @@ const translations = {
         'more.life': 'An interactive calendar that makes the scale of a lifetime visible in days.',
         'more.glph': 'Live ASCII wallpapers and a screensaver for macOS, with nine scenes drawn by code.',
         'more.pgr42': 'A pocket pager for sending messages of up to 42 characters to a friend’s iPhone Home Screen.',
-        'more.ytmp4': 'A Mac Terminal tool for downloading a list of YouTube videos as MP4 files.',
+        'more.ytmp4': 'Download videos, files and public cloud folders from Terminal on macOS.',
     },
     ru: {
         'scene.navigation': 'Разделы',
@@ -67,7 +67,7 @@ const translations = {
         'more.life': 'Интерактивный календарь, в котором видно, как складывается жизнь из дней.',
         'more.glph': 'Живые ASCII-обои и заставка для macOS. Девять сцен, которые рисуются кодом.',
         'more.pgr42': 'Карманный пейджер для коротких посланий до 42 символов прямо на экран «Домой» iPhone.',
-        'more.ytmp4': 'Утилита для Терминала macOS, которая скачивает видео из списка YouTube-ссылок в MP4.',
+        'more.ytmp4': 'Скачивай видео, файлы и публичные облачные папки из Терминала macOS.',
     }
 };
 
