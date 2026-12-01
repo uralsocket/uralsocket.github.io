@@ -165,15 +165,10 @@
     .usage dt { font: 650 .95rem var(--mono); color: var(--accent); }
     .usage dd { margin: 0; color: var(--muted); }
     .shell footer { font-size: .875rem; color: var(--muted); }
-    .source { margin-top: 1rem; font-size: .875rem; }
     @media (max-width: 25rem) {
       .usage div { grid-template-columns: 5.5rem 1fr; gap: .4rem; }
     }
     .intro h2 { max-width: 34rem; margin: 1.05rem auto 0; font-size: clamp(1.35rem, 4vw, 2.15rem); line-height: 1.18; text-wrap: balance; }
-    .intro-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .65rem 1.1rem; margin-top: 1.25rem; }
-    .intro-action { padding: .5rem .85rem; border: 1px solid var(--accent); border-radius: .45rem; background: var(--accent); color: #161c12; text-decoration: none; font-weight: 680; }
-    .intro-action:hover { color: #161c12; filter: brightness(1.12); }
-    .intro .release-status { font-size: .875rem; margin-top: .7rem; }
     .capabilities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-bottom: 1.2rem; }
     .capabilities article { padding: .95rem 0 0; border-top: 1px solid var(--edge); }
     .capabilities h2 { font-size: 1rem; }
@@ -188,12 +183,6 @@
     <div class="intro">
       <h1>alloader</h1>
       <h2>Скачивай папки из облака и видео по списку ссылок</h2>
-      <p>Прислали папку на 300 ГБ с исходниками? Скопируй публичную ссылку, выбери папку на Mac или внешнем диске и скачай всё содержимое. Если владелец открыл скачивание по ссылке, можно обойтись без входа в аккаунт, подписки и приложения облака.</p>
-      <div class="intro-actions">
-        <a class="intro-action" href="#install-alloader">Установить для Терминала</a>
-        <a href="#examples">Посмотреть команды</a>
-      </div>
-      <p class="release-status">Версия для меню-бара macOS готовится к публикации.</p>
     </div>
     <section class="capabilities" aria-label="Возможности alloader">
       <article>
@@ -227,7 +216,6 @@
       <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=77749a286710cc8c) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
     </div>
-          <p class="source"><a href="./install.sh?v=77749a286710cc8c">Посмотреть установщик alloader</a></p>
         </div>
         <div class="step">
           <h3>Скопируй ссылку или документ и запусти команду</h3>
@@ -351,10 +339,6 @@ ALLOADER_REMOVE</code></pre>
     }
     folderInput.addEventListener('input', updateInstallCommand);
     updateInstallCommand();
-
-    document.querySelector('a[href="#examples"]').addEventListener('click', () => {
-      document.getElementById('examples').open = true;
-    });
 
     const status = document.querySelector('#copy-status');
 
