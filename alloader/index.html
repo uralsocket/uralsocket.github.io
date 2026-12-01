@@ -97,6 +97,8 @@
       padding: .25rem .8rem .8rem;
       max-height: 12.5rem;
       overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
       color: #e2e7d9;
       font: .875rem/1.55 var(--mono);
       scrollbar-color: #696f5d #0d100c;
@@ -128,7 +130,12 @@
     details[open] summary { border-radius: .9rem .9rem 0 0; border-bottom: 1px solid var(--edge); }
     details[open] summary::after { transform: rotate(225deg); }
     summary:hover { color: var(--accent); }
-    .tips { padding: clamp(1rem, 3vw, 1.6rem); display: grid; gap: 1.25rem; }
+    .tips {
+      padding: clamp(1rem, 3vw, 1.6rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .sr-only {
       position: absolute;
