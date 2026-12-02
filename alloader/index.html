@@ -187,7 +187,7 @@
     <section class="capabilities" aria-label="Возможности alloader">
       <article>
         <h2>Забери папку целиком</h2>
-        <p>Скачивай по прямым ссылкам и из публичных папок Яндекс Диска, Google Drive, Облака Mail, Jottacloud и СберДиска. Сохраняется структура папок. Видно, сколько файлов уже скачалось. Если загрузка прервётся, можно продолжить оставшееся.</p>
+        <p>Скачивай по прямым ссылкам и из публичных папок Яндекс Диска, Google Drive, Облака Mail, Jottacloud и СберДиска. Сохраняется структура папок. Видно, сколько файлов уже скачалось. Если загрузка прервётся, можно продолжить оставшееся. Передачи WeTransfer с несколькими файлами сохраняются одним ZIP-архивом.</p>
       </article>
       <article>
         <h2>Скачай видео списком</h2>
@@ -202,7 +202,7 @@
       <div class="terminal__body">
         <div class="step">
           <h3>Установи alloader</h3>
-          <p>Вставь блок целиком в Терминал и нажми Enter. Если Homebrew ещё не установлен, скрипт запустит его официальный установщик. Он может попросить подтверждение или пароль. Затем скрипт скачает зависимости и выведет три команды.</p>
+          <p>Вставь блок целиком в Терминал и нажми Enter. Если Homebrew ещё не установлен, скрипт запустит его официальный установщик. Он может попросить подтверждение или пароль. Затем скрипт скачает зависимости и выведет три команды. Для обновления alloader запусти эту же команду с нужной папкой.</p>
           <div class="folder-setting">
             <label for="download-folder">Папка для видео и файлов</label>
             <input id="download-folder" type="text" value="~/Downloads" spellcheck="false" aria-describedby="folder-hint">
@@ -213,7 +213,7 @@
         <span class="prompt" aria-hidden="true">%</span>
         <button class="copy" type="button" data-copy="install" aria-label="Копировать — установка команд">Копировать</button>
       </div>
-      <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=77749a286710cc8c) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
+      <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=df780403f3569edb) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
     </div>
         </div>
@@ -252,7 +252,7 @@ export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
         </div>
         <div class="tip">
           <h3>Скачать файл или публичную папку</h3>
-          <p><code>getfiles</code> принимает прямые ссылки, Google Drive, Яндекс Диск, Облако Mail, Jottacloud и СберДиск. Файлы сохраняются в ту же папку, что и видео.</p>
+          <p><code>getfiles</code> принимает прямые ссылки, Google Drive, Яндекс Диск, Облако Mail, Jottacloud, СберДиск и публичные ссылки WeTransfer, включая <code>we.tl</code>. Файлы сохраняются в ту же папку, что и видео.</p>
           <div class="command">
       <div class="command__bar">
         <span class="prompt" aria-hidden="true">%</span>
@@ -330,7 +330,7 @@ ALLOADER_REMOVE</code></pre>
   <script>
     const folderInput = document.getElementById('download-folder');
     const installCommand = document.getElementById('install');
-    const installPrefix = "/bin/bash -c 'setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=77749a286710cc8c) && /bin/bash -c \"$setup\" -- \"$1\"' -- ";
+    const installPrefix = "/bin/bash -c 'setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=df780403f3569edb) && /bin/bash -c \"$setup\" -- \"$1\"' -- ";
     const installSuffix = " &&\nexport PATH=\"$HOME/.local/bin:$PATH\"";
     function updateInstallCommand() {
       const path = folderInput.value || '~/Downloads';

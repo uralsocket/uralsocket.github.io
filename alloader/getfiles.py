@@ -31,9 +31,12 @@ DEFAULT = str(Path.home() / "Downloads")
 STATE = Path(os.environ.get("GETFILES_STATE_DIR", Path.home() / "Library/Application Support/GetFiles"))
 API = "https://cloud-api.yandex.net/v1/disk/public/resources"
 YANDEX_REGIONAL_HOSTS = {"disk.yandex.kz", "disk.yandex.uz"}
+WETRANSFER_ORIGIN = "https://wetransfer.com"
+WETRANSFER_HOSTS = {"wetransfer.com", "www.wetransfer.com"}
 RETRY_HTTP = {408, 425, 429, 500, 502, 503, 504}
 DISK_ERRORS = {errno.ENOSPC, errno.EIO, errno.EROFS, errno.ENODEV, errno.EDQUOT}
 MAIL_LINKS = {}
+WETRANSFER_DOWNLOADS = {}
 WORKER_FDS = ()
 
 
@@ -517,8 +520,58 @@ def jotta_download(link, entry):
     return url, {"Content-Type": "application/x-www-form-urlencoded"}, form
 
 
+def wetransfer_download(link):
+    share = urlsplit(link)
+    if share.hostname == "we.tl":
+        with request(share._replace(scheme="https", netloc="we.tl", fragment="").geturl()) as response:
+            share = urlsplit(response.geturl())
+    match = re.fullmatch(
+        r"/downloads/([a-zA-Z0-9_-]+)/(?:([a-zA-Z0-9_-]+)/)?([a-zA-Z0-9_-]+)/?",
+        share.path,
+    )
+    if share.hostname not in WETRANSFER_HOSTS or not match:
+        raise Failure("WeTransfer: нужна ссылка на передачу формата we.tl или wetransfer.com/downloads/…")
+    transfer_id, recipient_id, security_hash = match.groups()
+    payload = {"intent": "entire_transfer", "security_hash": security_hash}
+    if recipient_id:
+        payload["recipient_id"] = recipient_id
+    headers = {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "Origin": WETRANSFER_ORIGIN,
+        "X-Requested-With": "XMLHttpRequest",
+    }
+    try:
+        with request(f"{WETRANSFER_ORIGIN}/api/v4/transfers/{transfer_id}/download",
+                     headers, json.dumps(payload).encode()) as response:
+            if response.headers.get_content_type() != "application/json":
+                raise Failure("WeTransfer вернул страницу вместо ссылки на скачивание. Проверь передачу в браузере.")
+            result = json.load(response)
+    except HTTPError as error:
+        if error.code in {404, 410}:
+            error.close()
+            raise Failure("WeTransfer: передача не найдена или срок ссылки истёк.") from None
+        if error.code in {401, 403, 422}:
+            error.close()
+            raise Failure("WeTransfer: скачивание недоступно. Проверь в браузере, нужен ли пароль или вход в аккаунт.") from None
+        raise
+    direct = result.get("direct_link") if isinstance(result, dict) else None
+    if not isinstance(direct, str) or not direct.startswith("https://"):
+        raise Failure("WeTransfer не выдал ссылку на скачивание. Проверь доступ к передаче в браузере.")
+    return safe_url(direct)
+
+
+def wetransfer_items(link):
+    url = wetransfer_download(link)
+    meta = probe(url)
+    entry = item(meta.pop("name"), **meta)
+    WETRANSFER_DOWNLOADS[link] = (url, meta)
+    return [entry]
+
+
 def provider(link):
-    host = urlsplit(link).hostname.lower()
+    share = urlsplit(link)
+    host = share.hostname.lower()
     if host in {"drive.google.com", "docs.google.com", "drive.usercontent.google.com"}:
         return "google"
     if host in YANDEX_REGIONAL_HOSTS or host in {"disk.yandex.ru", "disk.yandex.com", "disk.360.yandex.ru", "yadi.sk"}:
@@ -529,6 +582,8 @@ def provider(link):
         return "jotta"
     if (host == "sberdisk.ru" or host.endswith(".sberdisk.ru")) and urlsplit(link).path.startswith("/s/"):
         return "sber"
+    if host == "we.tl" or (host in WETRANSFER_HOSTS and share.path.startswith("/downloads/")):
+        return "wetransfer"
     return "http"
 
 
@@ -545,6 +600,8 @@ def list_items(job):
         files = jotta_items(link)
     elif kind == "sber":
         files = sber_items(link)
+    elif kind == "wetransfer":
+        files = wetransfer_items(link)
     else:
         meta = probe(link)
         files = [item(meta.pop("name"), **meta)]
@@ -879,6 +936,10 @@ def transfer(job, entry, part, save, progress):
         return transfer_http(url, part, entry, save, progress, headers, body)
     if kind == "sber":
         return transfer_http(entry["remote"], part, entry, save, progress)
+    if kind == "wetransfer":
+        cached = WETRANSFER_DOWNLOADS.pop(job["url"], None)
+        url, meta = cached if cached else (wetransfer_download(job["url"]), None)
+        return transfer_http(url, part, entry, save, progress, meta=meta)
     if kind == "yandex":
         url = get_json(API + "/download", {"public_key": job["url"], "path": entry["remote"]})["href"]
     elif kind == "mail":
@@ -912,7 +973,8 @@ def run_file(job, entry, root, save, progress):
                 break
             except HTTPError as error:
                 if attempt == 2 or (error.code not in RETRY_HTTP and
-                                     not (job["provider"] in {"yandex", "mail", "jotta"} and error.code in {401, 403, 410})):
+                                     not (job["provider"] in {"yandex", "mail", "jotta", "wetransfer"}
+                                          and error.code in {401, 403, 410})):
                     raise
                 error.close()
                 if job["provider"] == "mail":
@@ -1247,10 +1309,14 @@ def main():
             atomic_json(queue_path, jobs)
 
         for job in jobs:
+            if job["provider"] != "http" or job["files"] is not None or job.get("explicit_direct"):
+                continue
             share = urlsplit(job["url"])
-            if (job["provider"] == "http" and job["files"] is None and not job.get("explicit_direct")
-                    and share.hostname in YANDEX_REGIONAL_HOSTS and share.path.startswith(("/d/", "/i/"))):
+            if share.hostname in YANDEX_REGIONAL_HOSTS and share.path.startswith(("/d/", "/i/")):
                 job["provider"] = "yandex"
+                save()
+            elif provider(job["url"]) == "wetransfer":
+                job["provider"] = "wetransfer"
                 save()
 
         browser_jobs = import_browser_jobs(jobs, save)
