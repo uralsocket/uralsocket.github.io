@@ -213,7 +213,7 @@
         <span class="prompt" aria-hidden="true">%</span>
         <button class="copy" type="button" data-copy="install" aria-label="Копировать — установка команд">Копировать</button>
       </div>
-      <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=df780403f3569edb) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
+      <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=cf9ff7242443e970) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
     </div>
         </div>
@@ -330,7 +330,7 @@ ALLOADER_REMOVE</code></pre>
   <script>
     const folderInput = document.getElementById('download-folder');
     const installCommand = document.getElementById('install');
-    const installPrefix = "/bin/bash -c 'setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=df780403f3569edb) && /bin/bash -c \"$setup\" -- \"$1\"' -- ";
+    const installPrefix = "/bin/bash -c 'setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=cf9ff7242443e970) && /bin/bash -c \"$setup\" -- \"$1\"' -- ";
     const installSuffix = " &&\nexport PATH=\"$HOME/.local/bin:$PATH\"";
     function updateInstallCommand() {
       const path = folderInput.value || '~/Downloads';

@@ -1,5 +1,7 @@
 """Extract links from macOS clipboard items and local documents."""
 import base64
+import csv
+import io
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -120,6 +122,33 @@ def read_text(data):
     return data.decode("utf-8-sig")
 
 
+class HTMLCharset(HTMLParser):
+    charset = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "meta" or self.charset:
+            return
+        attrs = dict(attrs)
+        self.charset = (attrs.get("charset") or "").strip() or None
+        if not self.charset and (attrs.get("http-equiv") or "").strip().lower() == "content-type":
+            match = re.search(r"""(?:^|;)\s*charset\s*=\s*['"]?([\w.-]+)""", attrs.get("content") or "", re.IGNORECASE | re.ASCII)
+            if match:
+                self.charset = match.group(1)
+
+
+def read_html(data):
+    if data.startswith((b"\xef\xbb\xbf", b"\xff\xfe", b"\xfe\xff")):
+        return read_text(data)
+    parser = HTMLCharset()
+    parser.feed(data[:1024].decode("latin-1"))
+    if parser.charset:
+        try:
+            return data.decode(parser.charset, errors="replace")
+        except (LookupError, UnicodeError):
+            pass
+    return read_text(data)
+
+
 def word_links(path):
     links = []
     with ZipFile(path) as archive:
@@ -128,7 +157,14 @@ def word_links(path):
             if re.fullmatch(r"word/(?:document|header\d+|footer\d+|footnotes|endnotes|comments)\.xml", name):
                 root = ElementTree.fromstring(archive.read(entry))
                 for paragraph in root.findall(".//{*}p"):
-                    value = "".join(node.text or "" for node in paragraph.findall(".//{*}t"))
+                    namespace = paragraph.tag.rpartition("}")[0] + "}" if "}" in paragraph.tag else ""
+                    text_tag = namespace + "t"
+                    separators = {namespace + tag for tag in ("br", "cr", "tab", "ptab")}
+                    value = "".join(
+                        (node.text or "") if node.tag == text_tag else " "
+                        for node in paragraph.iter()
+                        if node.tag == text_tag or node.tag in separators
+                    )
                     links.extend(text_links(value))
                 for instruction in root.findall(".//{*}instrText"):
                     links.extend(text_links(instruction.text or ""))
@@ -179,10 +215,13 @@ def document_links(path):
     if extension in {".rtf", ".rtfd", ".doc", ".odt"}:
         return converted_html(path=path)
     if extension in {".html", ".htm"}:
-        return html_links(read_text(path.read_bytes()))
+        return html_links(read_html(path.read_bytes()))
     if extension == ".webloc":
         return [plistlib.loads(path.read_bytes()).get("URL", "")]
-    if extension in {".txt", ".md", ".markdown", ".csv", ".url"}:
+    if extension == ".csv":
+        rows = csv.reader(io.StringIO(read_text(path.read_bytes()), newline=""))
+        return [link for row in rows for field in row for link in text_links(field)]
+    if extension in {".txt", ".md", ".markdown", ".url"}:
         return list(text_links(read_text(path.read_bytes())))
     raise ValueError("Этот формат не поддерживается. Скопируй текст из документа или сохрани его как Word, Markdown или TXT.")
 
