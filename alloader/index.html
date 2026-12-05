@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151714">
-  <meta name="description" content="alloader для Mac скачивает целые публичные папки из облака с докачкой и сохраняет видео с YouTube, Instagram, TikTok и VK Видео в MP4.">
+  <meta name="description" content="alloader для Mac скачивает целые публичные папки из облака с докачкой и сохраняет видео с YouTube, Instagram, TikTok, VK Видео и Rutube в MP4.">
   <title>alloader для macOS · gleb.day</title>
   <link rel="canonical" href="https://gleb.day/alloader/">
   <style>
@@ -191,7 +191,7 @@
       </article>
       <article>
         <h2>Скачай видео списком</h2>
-        <p>Вставь сразу несколько ссылок с YouTube, Instagram, TikTok или VK Видео. Готовые ролики сохранятся в MP4. Ссылки можно брать из текста или из документов Word, Pages и Markdown.</p>
+        <p>Вставь сразу несколько ссылок с YouTube, Instagram, TikTok, VK Видео или Rutube. Готовые ролики сохранятся в MP4. Ссылки можно брать из текста или из документов Word, Pages и Markdown.</p>
       </article>
     </section>
     <section class="terminal" id="install-alloader" aria-labelledby="terminal-title">
@@ -213,14 +213,14 @@
         <span class="prompt" aria-hidden="true">%</span>
         <button class="copy" type="button" data-copy="install" aria-label="Копировать — установка команд">Копировать</button>
       </div>
-      <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=cf9ff7242443e970) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
+      <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=9d8d067070532641) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
     </div>
         </div>
         <div class="step">
           <h3>Скопируй ссылку или документ и запусти команду</h3>
           <dl class="usage">
-            <div><dt>ytmp4</dt><dd>YouTube, Instagram, TikTok и VK Видео в MP4.</dd></div>
+            <div><dt>ytmp4</dt><dd>YouTube, Instagram, TikTok, VK Видео и Rutube в MP4.</dd></div>
             <div><dt>getfiles</dt><dd>Файлы и публичные облачные папки с докачкой.</dd></div>
             <div><dt>help</dt><dd>Список команд, параметров и примеров.</dd></div>
           </dl>
@@ -330,7 +330,7 @@ ALLOADER_REMOVE</code></pre>
   <script>
     const folderInput = document.getElementById('download-folder');
     const installCommand = document.getElementById('install');
-    const installPrefix = "/bin/bash -c 'setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=cf9ff7242443e970) && /bin/bash -c \"$setup\" -- \"$1\"' -- ";
+    const installPrefix = "/bin/bash -c 'setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=9d8d067070532641) && /bin/bash -c \"$setup\" -- \"$1\"' -- ";
     const installSuffix = " &&\nexport PATH=\"$HOME/.local/bin:$PATH\"";
     function updateInstallCommand() {
       const path = folderInput.value || '~/Downloads';

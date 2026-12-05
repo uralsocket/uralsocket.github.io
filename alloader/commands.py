@@ -51,12 +51,14 @@ def video_url(link):
         return path.startswith("/t/") or bool(re.match(r"/@[^/]+/video/[0-9]+", path))
     if host and re.fullmatch(r"(?:(?:www|m)\.)?(?:vkvideo\.ru|vk\.(?:com|ru))", host):
         return bool(re.match(r"/(?:video|clip)-?[0-9]+_[0-9]+", path))
+    if host == "rutube.ru":
+        return bool(re.fullmatch(r"/(?:video(?:/private)?|(?:play/)?embed)/[0-9a-z]{32}/?", path))
     return False
 
 
 def ytmp4(args):
     parser = argparse.ArgumentParser(prog="ytmp4", description="Скачать видео в MP4 в выбранную папку.",
-                                     epilog="Без аргументов принимает ссылки YouTube, Instagram, TikTok и VK Видео из буфера.")
+                                     epilog="Без аргументов принимает ссылки YouTube, Instagram, TikTok, VK Видео и Rutube из буфера.")
     parser.add_argument("--safari", action="store_true", help="использовать сессию Safari")
     parser.add_argument("links", metavar="ССЫЛКА", nargs="*")
     options = parser.parse_args(args)
