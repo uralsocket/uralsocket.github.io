@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Обряды-наряды 2027 — предложение по монтажу</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="masthead">
+    <a href="https://gleb.day/">Глеб Караваев</a>
+    <span>Коммерческое предложение</span>
+  </header>
+  <main class="proposal">
+    <div class="hero proposal-hero">
+      <div class="hero-content">
+        <p class="eyebrow">«Город встреч» · лето 2027</p>
+        <h1>Обряды-<wbr>наряды</h1>
+        <p class="hero-copy">Смонтирую два экспресс-ролика о фестивале и отдельное промо примерно на 20 секунд. Работаю с материалом, предоставленным клиентом.</p>
+      </div>
+    </div>
+
+    <section class="wrap" aria-labelledby="examples">
+      <h2 id="examples">Работы 2026 года</h2>
+      <div class="examples">
+        <article>
+          <video controls playsinline preload="none" src="media/express.mp4" poster="media/express.jpg" aria-label="Короткий экспресс-ролик с фестиваля 2026 года"></video>
+          <div class="example-heading">
+            <h3>Короткий экспресс</h3>
+            <time datetime="PT1M41S">1:41</time>
+          </div>
+          <p>Динамичная нарезка первого дня фестиваля с хороводами, костюмами, вечерней сценой и реакциями зрителей.</p>
+        </article>
+        <article>
+          <video controls playsinline preload="none" src="media/report.mp4" poster="media/report.jpg" aria-label="Развёрнутый отчётный ролик с фестиваля 2026 года"></video>
+          <div class="example-heading">
+            <h3>Развёрнутый экспресс</h3>
+            <time datetime="PT3M26S">3:26</time>
+          </div>
+          <p>Нарезка из материалов двух дней фестиваля с репликами участников, эпизодами из мастерских, показом костюмов и концертным финалом.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="rates">
+      <h2 id="rates">Стоимость монтажа</h2>
+      <dl class="rates">
+        <div>
+          <dt>Два экспресс-ролика
+            <p>Короткий — около 1,5–2 минут, развёрнутый — около 3–3,5 минут.</p>
+          </dt>
+          <dd>50&nbsp;000&nbsp;₽</dd>
+        </div>
+        <div>
+          <dt>Проморолик
+            <p>Около 20 секунд. Соберу отдельный монтаж вокруг одной идеи и добавлю нужный текст по брифу. В стоимость входят две версии — вертикальная (9:16) и горизонтальная (16:9).</p>
+          </dt>
+          <dd>25&nbsp;000&nbsp;₽</dd>
+        </div>
+        <div class="total">
+          <dt>Всего за три ролика</dt>
+          <dd>75&nbsp;000&nbsp;₽</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="wrap" aria-labelledby="workflow">
+      <h2 id="workflow">Как работаем</h2>
+      <div class="conditions">
+        <article>
+          <h3>Сроки сдачи экспрессов</h3>
+          <dl class="deadlines">
+            <div>
+              <dt>Короткий экспресс</dt>
+              <dd>До <time datetime="12:00">12:00</time> на следующий день после первого съёмочного дня</dd>
+            </div>
+            <div>
+              <dt>Развёрнутый экспресс</dt>
+              <dd>К вечеру на следующий день после второго съёмочного дня</dd>
+            </div>
+          </dl>
+          <p>К указанному сроку отправляю смонтированный ролик на согласование. Операторы передают все материалы за каждый день не позднее <time datetime="01:00">01:00</time> в ночь после съёмки. Время местное.</p>
+          <p>Если материалы приходят позже, согласуем новый срок сдачи.</p>
+        </article>
+        <article>
+          <h3>Что входит</h3>
+          <p>Отбор материала, монтаж, подбор музыки, обработка звука и цвета, титры и логотипы по готовым материалам. Два раунда правок на каждый ролик. На каждый раунд клиент присылает один общий список замечаний.</p>
+          <p>До старта согласуем дату выхода промо и материалы для него.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap contact-footer">
+    <h2 id="contact-heading">Связаться со мной</h2>
+    <nav class="contacts" aria-labelledby="contact-heading">
+      <a class="btn-secondary" href="https://t.me/uralsocket">Телеграм</a>
+      <a class="btn-secondary" href="https://vk.ru/id1112455836">ВКонтакте</a>
+    </nav>
+  </footer>
+  <script>
+    const players = document.querySelectorAll('video');
+    for (const player of players) {
+      player.addEventListener('play', () => {
+        for (const other of players) {
+          if (other !== player) other.pause();
+        }
+      });
+    }
+  </script>
+</body>
+</html>

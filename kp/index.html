@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Коммерческие предложения — Глеб Караваев</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <a href="https://gleb.day/">Глеб Караваев</a>
+  </header>
+  <main class="portal">
+    <div class="portal-content">
+      <h1>Коммерческие предложения</h1>
+      <form id="proposal-access" novalidate>
+        <label for="proposal-code">Код предложения</label>
+        <div class="code-controls">
+          <input id="proposal-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="code-status">
+          <button class="btn-primary" type="submit">Открыть КП</button>
+        </div>
+        <p class="form-status" id="code-status" role="status"></p>
+      </form>
+    </div>
+  </main>
+  <script src="portal.js"></script>
+</body>
+</html>
