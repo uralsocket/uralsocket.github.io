@@ -17,8 +17,10 @@
   <link rel="preload" href="assets/PressStart2P-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=2">
   <script src="site.js" defer></script>
+<link rel="stylesheet" href="../css/site-glass.css?v=2">
+<script type="module" src="../js/site-glass.js?v=2"></script>
 </head>
-<body>
+<body data-glass-theme="pgr42">
   <a class="skip" href="#main">К содержимому</a>
   <header class="site-header wrap">
     <a class="brand" href="#" aria-label="PGR42 — в начало">
@@ -28,7 +30,7 @@
     <nav aria-label="Навигация">
       <a href="#how">Как работает</a>
       <a href="#connect">Подключить друга</a>
-      <a class="nav-beta" href="https://testflight.apple.com/join/9vMEMCpr">TestFlight</a>
+      <a class="nav-beta" href="https://testflight.apple.com/join/9vMEMCpr" data-site-glass="primary">TestFlight</a>
     </nav>
   </header>
 
@@ -39,7 +41,7 @@
         <h1 id="hero-title">Мало букв.<br>Много тебя<span class="cursor" aria-hidden="true">_</span></h1>
         <p class="hero-description">Карманный пейджер для твоих людей.<br>Пара тёплых слов — прямо на главном экране.</p>
         <div class="hero-actions">
-          <a class="button primary" href="https://testflight.apple.com/join/9vMEMCpr">Установить бету</a>
+          <a class="button primary" href="https://testflight.apple.com/join/9vMEMCpr" data-site-glass="primary">Установить бету</a>
           <a class="text-link" href="#connect">Как добавить друга</a>
         </div>
         <p class="micro">iOS 17+ · iCloud · 42 символа</p>
@@ -148,9 +150,9 @@
     <section class="beta-section wrap" id="beta" aria-labelledby="beta-title">
       <div class="beta-stamp">PUBLIC<br>BETA</div>
       <div class="beta-copy"><p class="eyebrow">ПЕЙДЖЕР ЖДЁТ ТВОЕГО СИГНАЛА</p><h2 id="beta-title">Передай что-нибудь<br>хорошее.</h2><p>Сейчас идёт публичное бета-тестирование.<br>Попробуй PGR42 с близким человеком, а впечатления<br class="desktop-br"> и ошибки отправляй через TestFlight.</p></div>
-      <div class="beta-actions"><a class="button primary" href="https://testflight.apple.com/join/9vMEMCpr">Открыть TestFlight</a><a class="text-link" href="https://apps.apple.com/app/testflight/id899247664">Сначала установить TestFlight</a><span class="micro">Для iPhone с iOS 17 и новее</span></div>
+      <div class="beta-actions"><a class="button primary" href="https://testflight.apple.com/join/9vMEMCpr" data-site-glass="primary">Открыть TestFlight</a><a class="text-link" href="https://apps.apple.com/app/testflight/id899247664">Сначала установить TestFlight</a><span class="micro">Для iPhone с iOS 17 и новее</span></div>
     </section>
   </main>
-  <footer class="site-footer wrap"><a href="https://gleb.day/">gleb.day</a><span>PGR42 · 42 is the answer</span><a href="#connect">Инструкция подключения</a></footer>
+  <footer class="site-footer wrap"><a href="https://gleb.day/" class="site-home-control" data-site-glass="clear">gleb.day</a><span>PGR42 · 42 is the answer</span><a href="#connect">Инструкция подключения</a></footer>
 </body>
 </html>

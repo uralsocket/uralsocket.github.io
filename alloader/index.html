@@ -176,9 +176,11 @@
     #install-alloader, #examples { scroll-margin-top: 1rem; }
     @media (max-width: 34rem) { .capabilities { grid-template-columns: minmax(0, 1fr); gap: .9rem; } }
 </style>
+<link rel="stylesheet" href="../css/site-glass.css?v=2">
+<script type="module" src="../js/site-glass.js?v=2"></script>
 </head>
-<body>
-  <header class="shell"><a class="home" href="/" aria-label="gleb.day, главная страница">gleb.day</a></header>
+<body data-glass-theme="alloader">
+  <header class="shell"><a class="home site-home-control" href="/" aria-label="gleb.day, главная страница" data-site-glass="clear">gleb.day</a></header>
   <main class="shell">
     <div class="intro">
       <h1>alloader</h1>
@@ -211,7 +213,7 @@
           <div class="command">
       <div class="command__bar">
         <span class="prompt" aria-hidden="true">%</span>
-        <button class="copy" type="button" data-copy="install" aria-label="Копировать — установка команд">Копировать</button>
+        <button class="copy site-round-control" type="button" data-copy="install" aria-label="Копировать — установка команд" data-site-glass="primary">Копировать</button>
       </div>
       <pre tabindex="0" aria-label="установка команд"><code id="install">/bin/bash -c &#x27;setup=$(/usr/bin/curl -fsSL https://gleb.day/alloader/install.sh?v=9d8d067070532641) &amp;&amp; /bin/bash -c &quot;$setup&quot; -- &quot;$1&quot;&#x27; -- &#x27;~/Downloads&#x27; &amp;&amp;
 export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
@@ -241,7 +243,7 @@ export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
           <div class="command">
       <div class="command__bar">
         <span class="prompt" aria-hidden="true">%</span>
-        <button class="copy" type="button" data-copy="video" aria-label="Копировать — пример скачивания видео">Копировать</button>
+        <button class="copy site-round-control" type="button" data-copy="video" aria-label="Копировать — пример скачивания видео" data-site-glass="primary">Копировать</button>
       </div>
       <pre tabindex="0" aria-label="пример скачивания видео"><code id="video">ytmp4 &#x27;https://www.youtube.com/watch?v=VIDEO_ID&#x27;</code></pre>
     </div>
@@ -256,7 +258,7 @@ export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
           <div class="command">
       <div class="command__bar">
         <span class="prompt" aria-hidden="true">%</span>
-        <button class="copy" type="button" data-copy="files" aria-label="Копировать — скачивание ссылок из буфера в Загрузки">Копировать</button>
+        <button class="copy site-round-control" type="button" data-copy="files" aria-label="Копировать — скачивание ссылок из буфера в Загрузки" data-site-glass="primary">Копировать</button>
       </div>
       <pre tabindex="0" aria-label="скачивание ссылок из буфера в Загрузки"><code id="files">getfiles --to &quot;$HOME/Downloads&quot;</code></pre>
     </div>
@@ -267,7 +269,7 @@ export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
           <div class="command">
       <div class="command__bar">
         <span class="prompt" aria-hidden="true">%</span>
-        <button class="copy" type="button" data-copy="help" aria-label="Копировать — общая справка">Копировать</button>
+        <button class="copy site-round-control" type="button" data-copy="help" aria-label="Копировать — общая справка" data-site-glass="primary">Копировать</button>
       </div>
       <pre tabindex="0" aria-label="общая справка"><code id="help">help</code></pre>
     </div>
@@ -279,7 +281,7 @@ export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
           <div class="command">
       <div class="command__bar">
         <span class="prompt" aria-hidden="true">%</span>
-        <button class="copy" type="button" data-copy="uninstall" aria-label="Копировать — удаление alloader">Копировать</button>
+        <button class="copy site-round-control" type="button" data-copy="uninstall" aria-label="Копировать — удаление alloader" data-site-glass="primary">Копировать</button>
       </div>
       <pre tabindex="0" aria-label="удаление alloader"><code id="uninstall">/bin/bash &lt;&lt;&#x27;ALLOADER_REMOVE&#x27;
 set -eu
@@ -318,7 +320,7 @@ ALLOADER_REMOVE</code></pre>
           <div class="command">
       <div class="command__bar">
         <span class="prompt" aria-hidden="true">%</span>
-        <button class="copy" type="button" data-copy="reset" aria-label="Копировать — очистка настроек и очереди GetFiles">Копировать</button>
+        <button class="copy site-round-control" type="button" data-copy="reset" aria-label="Копировать — очистка настроек и очереди GetFiles" data-site-glass="primary">Копировать</button>
       </div>
       <pre tabindex="0" aria-label="очистка настроек и очереди GetFiles"><code id="reset">/bin/rm -f &quot;${GETFILES_STATE_DIR:-$HOME/Library/Application Support/GetFiles}/config.json&quot; &quot;${GETFILES_STATE_DIR:-$HOME/Library/Application Support/GetFiles}/queue.json&quot;</code></pre>
     </div>

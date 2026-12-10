@@ -1,0 +1,3 @@
+Liquid Glass UI — https://github.com/bilalgursen/liquid-glass
+Revision: bd3f6213581817b8f376e4183882c1b5e5683b1c
+Original files from src/components/liquid-glass. See LICENSE.

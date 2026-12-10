@@ -9,3 +9,4 @@ exclude:
   - js/project-wall.js
   - js/gallery-settings.mjs
   - css/style_legacy*.css
+  - js/vendor/liquid-glass
