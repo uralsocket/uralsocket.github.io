@@ -8,7 +8,7 @@
         document.documentElement.dataset.portfolioMode = new URLSearchParams(location.search).get('mode') === 'drone' ? 'drone' : 'post';
     </script>
     <link rel="stylesheet" href="css/style.css?v=22">
-<link rel="stylesheet" href="css/site-glass.css?v=6">
+<link rel="stylesheet" href="css/site-glass.css?v=7">
 <script type="module" src="js/site-glass.js?v=3"></script>
 </head>
 <body data-glass-theme="portfolio">
@@ -76,9 +76,9 @@
         </section>
 
         <section id="portfolio" data-scene="work" class="portfolio-section" aria-labelledby="portfolio-title">
-            <div class="portfolio-heading" data-glass-bar="heading">
+            <div class="portfolio-heading">
                 <h2 id="portfolio-title"><span data-i18n="portfolio.h2">Selected projects</span><span id="portfolio-playing-title" hidden></span></h2>
-                <button class="btn-secondary" type="button" aria-haspopup="dialog" aria-controls="contact" aria-expanded="false" data-i18n="hero.btn2" data-site-glass="clear">Discuss project</button>
+                <button class="btn-secondary" type="button" aria-haspopup="dialog" aria-controls="contact" aria-expanded="false" data-i18n="hero.btn2">Discuss project</button>
             </div>
             <p id="portfolio-keys" class="sr-only" data-i18n="portfolio.keys">Tab to focus a frame, use left or right to skim. Enter plays the video and Escape pauses.</p>
             <div class="project-gallery" id="project-gallery" role="region" aria-labelledby="portfolio-title" aria-describedby="portfolio-keys">
