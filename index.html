@@ -8,16 +8,16 @@
         document.documentElement.dataset.portfolioMode = new URLSearchParams(location.search).get('mode') === 'drone' ? 'drone' : 'post';
     </script>
     <link rel="stylesheet" href="css/style.css?v=22">
-<link rel="stylesheet" href="css/site-glass.css?v=2">
-<script type="module" src="js/site-glass.js?v=2"></script>
+<link rel="stylesheet" href="css/site-glass.css?v=5">
+<script type="module" src="js/site-glass.js?v=3"></script>
 </head>
 <body data-glass-theme="portfolio">
 
     <header class="header">
         <div class="header-actions">
-            <div class="lang-switch" id="lang-switch">
+            <div class="lang-switch" id="lang-switch" data-glass-bar="group" data-site-lens="bar">
                 <button type="button" class="lang-opt" data-lang="en" lang="en" aria-label="English">EN</button>
-                <span class="divider" aria-hidden="true">/</span>
+
                 <button type="button" class="lang-opt" data-lang="ru" lang="ru" aria-label="Русский">RU</button>
             </div>
         </div>
@@ -68,7 +68,7 @@
                     <span class="hero-description-measure" data-measure-mode="drone" aria-hidden="true"></span>
                 </p>
                 <div class="hero-buttons">
-                    <a href="#portfolio" class="btn-primary" data-i18n="hero.btn1" data-site-glass="primary">View projects</a>
+                    <a href="#portfolio" class="btn-primary" data-i18n="hero.btn1" data-site-glass="primary" data-site-lens="primary">View projects</a>
                     <button class="btn-secondary" type="button" aria-haspopup="dialog" aria-controls="contact" aria-expanded="false" data-i18n="hero.btn2" data-site-glass="clear">Discuss project</button>
                     <button class="btn-secondary" id="more-trigger" type="button" aria-haspopup="dialog" aria-controls="more-projects" aria-expanded="false" data-i18n="more.title" data-site-glass="clear">What else I do</button>
                 </div>
@@ -76,7 +76,7 @@
         </section>
 
         <section id="portfolio" data-scene="work" class="portfolio-section" aria-labelledby="portfolio-title">
-            <div class="portfolio-heading">
+            <div class="portfolio-heading" data-glass-bar="heading">
                 <h2 id="portfolio-title"><span data-i18n="portfolio.h2">Selected projects</span><span id="portfolio-playing-title" hidden></span></h2>
                 <button class="btn-secondary" type="button" aria-haspopup="dialog" aria-controls="contact" aria-expanded="false" data-i18n="hero.btn2" data-site-glass="clear">Discuss project</button>
             </div>
@@ -86,9 +86,9 @@
         </section>
     </main>
 
-    <nav class="scene-nav" aria-label="Sections" data-i18n-label="scene.navigation" hidden>
-        <a href="#intro" aria-label="Introduction" data-i18n-label="scene.intro"></a>
-        <a href="#portfolio" aria-label="Projects" data-i18n-label="scene.work"></a>
+    <nav class="scene-nav" data-glass-bar="group" data-site-lens="bar" aria-label="Sections" data-i18n-label="scene.navigation" hidden>
+        <a href="#intro" aria-label="Introduction" data-i18n-label="scene.intro"><span data-i18n="scene.intro">Introduction</span></a>
+        <a href="#portfolio" aria-label="Projects" data-i18n-label="scene.work"><span data-i18n="scene.work">Projects</span></a>
     </nav>
 
     <dialog id="more-projects" class="more-dialog" aria-labelledby="more-title">
@@ -162,7 +162,7 @@
                 <h2 id="contact-title" data-i18n="hero.btn2">Discuss project</h2>
                 <button class="more-close" type="button" aria-label="Close" data-i18n-label="more.close" data-site-glass="clear"></button>
             </div>
-            <div class="contact-links">
+            <div class="contact-links" data-glass-bar="group">
                 <a href="https://t.me/uralsocket" target="_blank" rel="noopener noreferrer" class="btn-secondary" data-site-glass="clear">Telegram</a>
                 <a href="mailto:uralsocket@gmail.com" class="btn-secondary" data-site-glass="clear">Email</a>
                 <a href="https://linkedin.com/in/uralsocket/" target="_blank" rel="noopener noreferrer" class="btn-secondary" data-site-glass="clear">LinkedIn</a>

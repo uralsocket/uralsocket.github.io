@@ -176,11 +176,11 @@
     #install-alloader, #examples { scroll-margin-top: 1rem; }
     @media (max-width: 34rem) { .capabilities { grid-template-columns: minmax(0, 1fr); gap: .9rem; } }
 </style>
-<link rel="stylesheet" href="../css/site-glass.css?v=2">
-<script type="module" src="../js/site-glass.js?v=2"></script>
+<link rel="stylesheet" href="../css/site-glass.css?v=5">
+<script type="module" src="../js/site-glass.js?v=3"></script>
 </head>
 <body data-glass-theme="alloader">
-  <header class="shell"><a class="home site-home-control" href="/" aria-label="gleb.day, главная страница" data-site-glass="clear">gleb.day</a></header>
+  <header class="shell" data-glass-bar="top"><a class="home site-home-control" href="/" aria-label="gleb.day, главная страница" data-site-glass="clear">gleb.day</a><nav aria-label="Навигация"><a href="#install-alloader">Установка</a><a href="#examples">Примеры</a></nav></header>
   <main class="shell">
     <div class="intro">
       <h1>alloader</h1>
@@ -371,6 +371,9 @@ ALLOADER_REMOVE</code></pre>
         }, 2500);
       });
     }
-  </script>
+    document.querySelector('header a[href="#examples"]').addEventListener('click', () => {
+    document.getElementById('examples').open = true;
+  });
+</script>
 </body>
 </html>

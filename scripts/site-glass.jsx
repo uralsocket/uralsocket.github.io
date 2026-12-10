@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { GlassLayer } from '../js/vendor/liquid-glass/glass-layer';
 
-const selector = '[data-site-glass]';
+const selector = '[data-site-lens]';
 // Keep native controls in place so the portfolio, translators, and forms retain their events.
 const mounts = new Map();
 let nextKey = 0;
@@ -28,10 +28,10 @@ function draw() {
     const layers = [];
     for (const [control, mount] of mounts) {
         if (!mount.visible || !control.isConnected) continue;
-        const clear = control.dataset.siteGlass === 'clear';
+        const bar = control.dataset.siteLens === 'bar';
         layers.push(createPortal(
-            <GlassLayer material={clear ? 'clear' : 'tinted'} trigger={selector}
-                except={selector} tint={.79} blur={3} optics={clear ? optics : undefined} pull={false} />,
+            <GlassLayer material={bar ? 'clear' : 'tinted'} trigger={selector} swell={!bar}
+                except={selector} tint={.63} blur={5} optics={bar ? optics : undefined} pull={false} />,
             mount.host, mount.key,
         ));
     }
@@ -49,6 +49,7 @@ function connect() {
         if (!mount) {
             const host = document.createElement('span');
             host.className = 'site-glass-lens';
+            host.dataset.glassSkip = '';
             host.dataset.glassHost = '';
             host.setAttribute('aria-hidden', 'true');
             mount = { host, key: String(nextKey++), visible: false };
